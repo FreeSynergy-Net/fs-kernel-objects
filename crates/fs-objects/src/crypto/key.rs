@@ -136,7 +136,10 @@ mod tests {
             panic!("expected Error::Key");
         };
         assert!(msg.contains("32") && msg.contains('5'), "{msg}");
-        assert!(!msg.to_lowercase().contains("b7") && !msg.contains("183"), "{msg}");
+        assert!(
+            !msg.to_lowercase().contains("b7") && !msg.contains("183"),
+            "{msg}"
+        );
     }
 
     #[test]

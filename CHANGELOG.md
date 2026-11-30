@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## Unreleased
+
+- Only the pin changes: `fs-types` lifted to rev cf1b18d76ea6271cc54f5c0bb6f0520806df27cb (v0.0.8), the `fs-release` workflow pin to 7659dcc1074c81c8197af1d204b3425f0d78e6fe. No code change.
+- Auf Deutsch: Nur der Pin aendert sich: `fs-types` auf rev cf1b18d76ea6271cc54f5c0bb6f0520806df27cb (v0.0.8), der `fs-release`-Workflow-Pin auf 7659dcc1074c81c8197af1d204b3425f0d78e6fe. Keine Code-Aenderung.
+
 ## 0.0.11
 
 - fs-types lifted from tag v0.0.6 to rev 722d3ce (one fs-types in the lock). `Attendee` is `#[non_exhaustive]` there: `log_codec::encode` refuses an unknown attendee kind with `Invalid` (`activity_change.attendee`) instead of storing it in part. `.cargo/config.toml` names the registry `freesynergy` (fs-types crates need it).

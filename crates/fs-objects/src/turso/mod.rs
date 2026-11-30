@@ -6,7 +6,7 @@
 mod activities;
 mod codec;
 mod compaction;
-mod encryption;
+pub(crate) mod encryption;
 mod fault;
 mod guard;
 mod identity;

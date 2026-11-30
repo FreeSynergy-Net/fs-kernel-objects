@@ -12,6 +12,8 @@ use super::codec::invalid;
 use super::conn::Conn;
 use super::error::{Error, Result};
 use super::registry::{self, Domain};
+use crate::KeyProvider;
+use crate::turso::encryption;
 
 /// The store.
 pub struct Store {
@@ -48,10 +50,29 @@ impl Store {
     /// # Errors
     /// `Unavailable` when the engine cannot open the file.
     pub async fn open(path: &str, now: i64) -> Result<Self> {
-        let db = Builder::new_local(path)
-            .build()
-            .await
-            .map_err(|e| engine(&e))?;
+        Self::open_builder(Builder::new_local(path), now).await
+    }
+
+    /// Open (creating if needed) the store at `path` with pages and WAL encrypted by the key that `keys` gives for
+    /// `store_name`. Pattern: Strategy (the `KeyProvider` is the strategy for the key), applied by the same adapter
+    /// as the v4 store (`turso::encryption`). An existing file needs the same key. Page 1 stays readable (engine
+    /// rule, ADR 0108 E2).
+    ///
+    /// # Errors
+    /// `Unavailable` when the key cannot be had or is wrong for the file, or the engine cannot open it.
+    pub async fn open_encrypted(
+        path: &str,
+        now: i64,
+        keys: &dyn KeyProvider,
+        store_name: &str,
+    ) -> Result<Self> {
+        let b = encryption::apply(Builder::new_local(path), keys, store_name)
+            .map_err(|e| Error::Unavailable(e.to_string()))?;
+        Self::open_builder(b, now).await
+    }
+
+    async fn open_builder(b: Builder, now: i64) -> Result<Self> {
+        let db = b.build().await.map_err(|e| engine(&e))?;
         let conn = db.connect().map_err(|e| engine(&e))?;
         conn.execute("PRAGMA foreign_keys = ON", ())
             .await

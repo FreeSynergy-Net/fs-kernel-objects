@@ -154,6 +154,7 @@ needle string is on disk in a plain store and absent in an encrypted one; a wron
 The key vault (ADR 0024) will implement `KeyProvider`. Limits: Turso marks this feature experimental, there is no
 passphrase KDF (the provider must supply raw 16/32-byte keys), and rekeying means rewriting the database.
 `EncryptionKey` is a Value Object with resource hygiene (RAII wipe): the bytes live in `fs_types::Secret` (zeroize on drop), there is no `Clone`, `Display` or `Serialize`, `Debug` is redacted, the length is checked in `new` (`Error::Key`, no key content in the message). `StaticKeyProvider::new(key)` keeps the bytes wiped and builds a fresh key per call. Limit: Turso's `EncryptionOpts.hexkey` is a plain `String` that Turso owns; what Turso copies internally is not wiped by us. A wipe is a floor, not a vault (swap, moves before the drop).
+**v5 store (TS-2-pre):** `v5::Store::open_encrypted(path, now, &dyn KeyProvider, store_name)` uses the same adapter (`turso::encryption::apply`): `experimental_encryption` on, key from the provider. Honest limits: page 1 (header) is not encrypted by the engine (ADR 0108 E2), our data and the WAL are (tested with a needle); Turso keeps its own copy of the hex key (we wipe ours only); a wrong key is refused at open. `v5::Store::open` stays plain.
 Sensitive objects (non-empty `envelope.sensitive`) are refused by an unencrypted store (`EncryptionRequired`) unless
 `allow_sensitive_unencrypted` is set.
 

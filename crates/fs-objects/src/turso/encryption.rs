@@ -4,7 +4,7 @@
 //! the adapter that applies the result to the Turso builder.
 
 use super::options::OpenOptions;
-use crate::Result;
+use crate::{KeyProvider, Result};
 
 /// Configure `b` for encryption if the options carry a key provider.
 /// Returns the builder and whether encryption is on.
@@ -15,13 +15,20 @@ pub(super) fn configure(b: turso::Builder, opts: &OpenOptions) -> Result<(turso:
     let Some(kp) = &opts.key_provider else {
         return Ok((b, false));
     };
-    let key = kp.key_for(&opts.store_name)?;
+    Ok((apply(b, kp.as_ref(), &opts.store_name)?, true))
+}
+
+/// Switch `b` to encryption with the key that `kp` gives for `store_name` (shared by the v4 and the v5 store).
+pub(crate) fn apply(
+    b: turso::Builder,
+    kp: &dyn KeyProvider,
+    store_name: &str,
+) -> Result<turso::Builder> {
+    let key = kp.key_for(store_name)?;
     let hex = key.hex();
-    let b = b
-        .experimental_encryption(true)
+    Ok(b.experimental_encryption(true)
         .with_encryption(turso::EncryptionOpts {
             cipher: key.cipher().turso_name().into(),
             hexkey: hex.expose_secret().clone(),
-        });
-    Ok((b, true))
+        }))
 }

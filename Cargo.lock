@@ -640,7 +640,7 @@ dependencies = [
 [[package]]
 name = "fs-types"
 version = "0.0.8"
-source = "git+https://github.com/FreeSynergy-Net/fs-types?rev=cf1b18d76ea6271cc54f5c0bb6f0520806df27cb#cf1b18d76ea6271cc54f5c0bb6f0520806df27cb"
+source = "git+https://github.com/FreeSynergy-Net/fs-types?rev=ddd9e136b316d79dd2f8d0de7964fcbc24f195e0#ddd9e136b316d79dd2f8d0de7964fcbc24f195e0"
 dependencies = [
  "capnp",
  "chrono",

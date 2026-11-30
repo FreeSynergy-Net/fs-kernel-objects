@@ -149,10 +149,11 @@ Version 0.4.0 (schema version 4; the unreleased 0.0.11 line is schema version 5)
 
 Turso's page encryption (`experimental_encryption` + `EncryptionOpts`) works in the embedded engine **without** the sync
 engine (which does not support local encryption; we do not use it). `KeyProvider::key_for(store_name)` returns an
-`EncryptionKey { cipher, key }`; `OpenOptions.key_provider` enables it. The whole file and WAL are encrypted (tested: a
+`EncryptionKey` (`EncryptionKey::new(cipher, bytes)`, read access only via `expose()`); `OpenOptions.key_provider` enables it. The whole file and WAL are encrypted (tested: a
 needle string is on disk in a plain store and absent in an encrypted one; a wrong key cannot read).
 The key vault (ADR 0024) will implement `KeyProvider`. Limits: Turso marks this feature experimental, there is no
 passphrase KDF (the provider must supply raw 16/32-byte keys), and rekeying means rewriting the database.
+`EncryptionKey` is a Value Object with resource hygiene (RAII wipe): the bytes live in `fs_types::Secret` (zeroize on drop), there is no `Clone`, `Display` or `Serialize`, `Debug` is redacted, the length is checked in `new` (`Error::Key`, no key content in the message). `StaticKeyProvider::new(key)` keeps the bytes wiped and builds a fresh key per call. Limit: Turso's `EncryptionOpts.hexkey` is a plain `String` that Turso owns; what Turso copies internally is not wiped by us. A wipe is a floor, not a vault (swap, moves before the drop).
 Sensitive objects (non-empty `envelope.sensitive`) are refused by an unencrypted store (`EncryptionRequired`) unless
 `allow_sensitive_unencrypted` is set.
 

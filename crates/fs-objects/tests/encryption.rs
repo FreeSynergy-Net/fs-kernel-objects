@@ -13,7 +13,7 @@ async fn encryption_at_rest() {
     let secret = "very-secret-needle-0xBEEF";
     let opts = || OpenOptions {
         owner: Some(fs_objects::testing::owner()),
-        key_provider: Some(std::sync::Arc::new(StaticKeyProvider(key()))),
+        key_provider: Some(std::sync::Arc::new(StaticKeyProvider::new(key()))),
         ..Default::default()
     };
     let mut o = card("Pat");
@@ -65,10 +65,9 @@ async fn encrypted_store_rejects_wrong_key() {
     let path = dir.path().join("enc2.db");
     let mk = |k: Vec<u8>| OpenOptions {
         owner: Some(fs_objects::testing::owner()),
-        key_provider: Some(std::sync::Arc::new(StaticKeyProvider(EncryptionKey {
-            cipher: Cipher::Aes256Gcm,
-            key: k,
-        }))),
+        key_provider: Some(std::sync::Arc::new(StaticKeyProvider::new(
+            EncryptionKey::new(Cipher::Aes256Gcm, k).unwrap(),
+        ))),
         ..Default::default()
     };
     {
@@ -84,7 +83,7 @@ async fn encrypted_store_rejects_wrong_key() {
     };
     assert!(ok, "opening/reading with the wrong key must fail");
     assert!(matches!(
-        TursoStore::open_with(dir.path().join("x.db"), mk(vec![1u8; 5])).await,
+        EncryptionKey::new(Cipher::Aes256Gcm, vec![1u8; 5]),
         Err(Error::Key(_))
     ));
 }

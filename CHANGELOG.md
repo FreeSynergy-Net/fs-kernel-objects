@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- BREAKING (0.x, security hardening TS-1): `EncryptionKey` no longer has public fields and no `Clone`; the bytes are wiped on drop (`fs_types::Secret`). Build it with `EncryptionKey::new(cipher, bytes)` (returns `Result`, `Error::Key` on a wrong length, no key content in the message); read with `cipher()` / `expose()`. `StaticKeyProvider(key)` becomes `StaticKeyProvider::new(key)` (no public field; it holds the bytes wiped and builds a fresh key per call). The `KeyProvider` trait is unchanged. The internal hex text of the key is wiped too; the copy Turso receives is Turso's.
+- Auf Deutsch: Bruch (0.x, Haertung TS-1): `EncryptionKey` hat keine oeffentlichen Felder und kein `Clone` mehr, die Bytes werden beim Freigeben ueberschrieben (`fs_types::Secret`). Bauen mit `EncryptionKey::new(cipher, bytes)` (liefert `Result`, `Error::Key` bei falscher Laenge, ohne Schluesselinhalt); lesen mit `cipher()` / `expose()`. `StaticKeyProvider(key)` wird `StaticKeyProvider::new(key)`. Der Trait `KeyProvider` bleibt gleich. Die Kopie, die Turso bekommt, gehoert Turso.
 - Only the pin changes: `fs-types` lifted to rev cf1b18d76ea6271cc54f5c0bb6f0520806df27cb (v0.0.8), the `fs-release` workflow pin to 7659dcc1074c81c8197af1d204b3425f0d78e6fe. No code change.
 - Auf Deutsch: Nur der Pin aendert sich: `fs-types` auf rev cf1b18d76ea6271cc54f5c0bb6f0520806df27cb (v0.0.8), der `fs-release`-Workflow-Pin auf 7659dcc1074c81c8197af1d204b3425f0d78e6fe. Keine Code-Aenderung.
 

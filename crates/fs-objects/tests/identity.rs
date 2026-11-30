@@ -76,7 +76,7 @@ async fn the_facade_and_the_trait_agree_and_is_encrypted_tells_the_truth() {
         .unwrap();
     let opts = OpenOptions {
         owner: Some(fs_objects::testing::owner()),
-        key_provider: Some(std::sync::Arc::new(StaticKeyProvider(key()))),
+        key_provider: Some(std::sync::Arc::new(StaticKeyProvider::new(key()))),
         ..OpenOptions::default()
     };
     let enc = TursoStore::open_with(dir.path().join("e.db"), opts)

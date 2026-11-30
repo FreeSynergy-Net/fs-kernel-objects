@@ -104,7 +104,7 @@ async fn an_encrypted_store_purges_and_reopens() {
     let path = dir.path().join("e.db");
     let opts = || OpenOptions {
         owner: Some(fs_objects::testing::owner()),
-        key_provider: Some(std::sync::Arc::new(StaticKeyProvider(key()))),
+        key_provider: Some(std::sync::Arc::new(StaticKeyProvider::new(key()))),
         ..OpenOptions::default()
     };
     let s = TursoStore::open_with(&path, opts()).await.unwrap();

@@ -48,10 +48,7 @@ pub fn at(h: u32) -> chrono::DateTime<Utc> {
 
 /// A valid AES-256 key for encryption tests.
 pub fn key() -> EncryptionKey {
-    EncryptionKey {
-        cipher: Cipher::Aes256Gcm,
-        key: (0u8..32).collect(),
-    }
+    EncryptionKey::new(Cipher::Aes256Gcm, (0u8..32).collect()).unwrap()
 }
 
 /// The whole activity log as JSON text (to look for content in it).

@@ -263,3 +263,18 @@ async fn the_standard_bodies_refuse() {
         matches!(traits::ActivityLog::changes_by(&f, &ChangeFilter::default()).await, Err(Error::Invalid(m)) if m.contains("changes_by"))
     );
 }
+
+#[test]
+fn a_model_error_becomes_error_invalid_with_the_same_text_through_question_mark() {
+    fn parse(s: &str) -> fs_objects::Result<ObjectId> {
+        Ok(s.parse::<ObjectId>()?)
+    }
+    let why = match "not-a-uuid".parse::<ObjectId>().unwrap_err() {
+        ModelError::Invalid(why) => why,
+        other => panic!("unexpected {other:?}"),
+    };
+    match parse("not-a-uuid") {
+        Err(Error::Invalid(text)) => assert_eq!(text, why),
+        other => panic!("expected Error::Invalid, got {other:?}"),
+    }
+}

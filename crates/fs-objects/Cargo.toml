@@ -4,7 +4,9 @@ description = "Object store for FreeSynergy programs: AS2 envelope + domain cont
 version.workspace = true
 edition.workspace = true
 license.workspace = true
+repository.workspace = true
 rust-version.workspace = true
+publish = ["freesynergy"]
 
 [features]
 # Helpers for the tests of fs-objects and of the programs that embed it (`testing::owner()`).

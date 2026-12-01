@@ -1,6 +1,6 @@
 //! [`ModelError`]: why a value of the object model was refused.
 //!
-//! Pattern: Error enum (plain, hand-written `Display`) — the model has no store, so it has its own small error;
+//! Pattern: none (error list) — the model has no store, so it has its own small error;
 //! `fs-objects` converts it into its `Error::Invalid` (`From`), so callers of the store change nothing.
 
 use std::fmt;

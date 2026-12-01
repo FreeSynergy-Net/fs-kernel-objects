@@ -8,7 +8,7 @@ What is different here: the log is what makes undo and redo work, also after a r
 
 ## What it can do today
 
-Latest tag: `v0.0.9`; the next release is 0.1.0 (two packages: `fs-object-model` and `fs-objects`, from the registry `freesynergy`: `fs-objects = { version = "0.1", registry = "freesynergy" }`).
+Latest tag: `v0.0.10` (0.0.11 was never tagged); the next release is 0.1.0 (two packages: `fs-object-model` and `fs-objects`, from the registry `freesynergy`: `fs-objects = { version = "0.1", registry = "freesynergy" }`).
 
 - Store, read, query and delete objects; filter by type, context, owner and fields; order by name or time; page through results.
 - Change an object and write its log entry in one step, all or nothing.
@@ -36,7 +36,7 @@ Objects is what lets programs share the same kinds of things. It used to be call
 
 ## For developers
 
-- Workspace crate: `fs-objects`. `Store` is a facade over seven small traits (`ObjectRepository`, `ObjectQuery`, `ActivityLog`, `ChangeFeed`, `UndoRedo`, `HistoryRetention`, `StoreInfo`); depend only on the one you need. First backend: `TursoStore`.
+- Workspace crates: `fs-object-model` (ids and envelope, no store) and `fs-objects` (the store). `Store` is a facade over seven small traits (`ObjectRepository`, `ObjectQuery`, `ActivityLog`, `ChangeFeed`, `UndoRedo`, `HistoryRetention`, `StoreInfo`); depend only on the one you need. First backend: `TursoStore`.
 - The shared types of the envelope live in [fs-types](https://github.com/FreeSynergy-Net/fs-types) (0.1, registry `freesynergy`). The ids and the AS2 envelope without a store are the package `fs-object-model` of this repo; `fs-objects` re-exports them.
 - Build and test: `cargo build --workspace` and `cargo test --workspace`.
 - Design, schema and decisions: [DESIGN.md](DESIGN.md).

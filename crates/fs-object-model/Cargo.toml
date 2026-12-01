@@ -6,6 +6,7 @@ edition.workspace = true
 license.workspace = true
 repository.workspace = true
 rust-version.workspace = true
+publish = ["freesynergy"]
 
 [dependencies]
 # No store, no runtime, no database: only the data types and their JSON names.

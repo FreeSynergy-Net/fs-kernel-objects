@@ -23,11 +23,9 @@ fn by() -> By {
 }
 
 async fn owned() -> TursoStore {
-    let o = OpenOptions {
-        allow_sensitive_unencrypted: true,
-        ..OpenOptions::default()
-    }
-    .with_owner(owner());
+    let o = OpenOptions::default()
+        .with_sensitive_unencrypted()
+        .with_owner(owner());
     TursoStore::open_with(":memory:", o).await.unwrap()
 }
 

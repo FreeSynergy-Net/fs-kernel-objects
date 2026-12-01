@@ -30,11 +30,9 @@ async fn v4_file(dir: &Path, objects: Vec<StoredObject>) -> PathBuf {
 }
 
 fn opts() -> OpenOptions {
-    OpenOptions {
-        owner: Some(fs_objects::testing::owner()),
-        allow_sensitive_unencrypted: true,
-        ..OpenOptions::default()
-    }
+    OpenOptions::default()
+        .with_owner(fs_objects::testing::owner())
+        .with_sensitive_unencrypted()
 }
 
 fn good() -> Vec<StoredObject> {

@@ -8,6 +8,7 @@ use crate::{Activity, ActivityId, ActivityKind, Error, ObjectId, Result};
 
 /// An additional log-only activity for [`ObjectRepository::put_and_log`](crate::traits::ObjectRepository::put_and_log).
 #[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
 pub struct LogEntry {
     /// The log-only kind (not `Create`/`Update`/`Delete`/`Undo`).
     pub kind: ActivityKind,

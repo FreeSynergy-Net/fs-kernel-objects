@@ -85,7 +85,7 @@ pub fn new_id(now_ms: i64) -> Result<ObjectId> {
 /// # Errors
 /// `Invalid` when the bytes are not a `UUIDv7` (an id from [`new_id`] always is).
 pub fn to_v4(id: ObjectId) -> crate::Result<crate::ObjectId> {
-    crate::ObjectId::from_uuid(uuid::Uuid::from_bytes(id.0))
+    Ok(crate::ObjectId::from_uuid(uuid::Uuid::from_bytes(id.0))?)
 }
 
 /// The v5 id of a v4 id.

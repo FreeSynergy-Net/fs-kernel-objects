@@ -14,6 +14,7 @@ use crate::Timestamp;
 ///   [`crate::sort_key`]), implemented with `LIKE ... ESCAPE '\'`, so `%`, `_` and `\` in the
 ///   needle are literals. Not available for time fields.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Op {
     /// Equal.
     Eq,
@@ -33,6 +34,7 @@ pub enum Op {
 
 /// Envelope time field usable in a [`Cond::Time`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum TimeField {
     /// Envelope `start_time`.
     Start,
@@ -46,6 +48,7 @@ pub enum TimeField {
 
 /// One filter condition.
 #[derive(Clone, Debug, PartialEq)]
+#[non_exhaustive]
 pub enum Cond {
     /// Some value of the index field `key` satisfies `op value`.
     Index {

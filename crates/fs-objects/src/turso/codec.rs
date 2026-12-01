@@ -20,6 +20,29 @@ fn owner_of(id: &Value, art: &Value) -> Result<Option<PersonRef>> {
         .ok_or_else(|| crate::Error::Backend(format!("bad owner {id}")))
 }
 
+/// The envelope of a row selected with `OBJECT_COLS`. `Envelope` is `#[non_exhaustive]` (it lives in `fs-object-model`),
+/// so it starts from `Envelope::new` and every stored column is set over it.
+fn decode_envelope(row: &[Value], get: &dyn Fn(&str) -> Vec<String>) -> Result<Envelope> {
+    let mut e = Envelope::new(text(&row[2])?, text(&row[3])?);
+    e.id = text(&row[0])?.parse()?;
+    e.iri = opt_text(&row[1])?;
+    e.context = opt_text(&row[4])?;
+    e.attributed_to = opt_text(&row[5])?;
+    e.in_reply_to = opt_text(&row[6])?;
+    e.describes = opt_text(&row[15])?;
+    e.start_time = opt_int(&row[16])?.map(ts_from_micros).transpose()?;
+    e.end_time = opt_int(&row[17])?.map(ts_from_micros).transpose()?;
+    e.published = ts_from_micros(int(&row[7])?)?;
+    e.updated = ts_from_micros(int(&row[8])?)?;
+    e.to = get("to");
+    e.cc = get("cc");
+    e.bto = get("bto");
+    e.bcc = get("bcc");
+    e.audience = get("audience");
+    e.sensitive = serde_json::from_str(&text(&row[14])?)?;
+    Ok(e)
+}
+
 /// Decode a row selected with `OBJECT_COLS` (without the index fields).
 pub(super) fn decode_object(row: &[Value]) -> Result<StoredObject> {
     let addressing: BTreeMap<String, Vec<String>> = serde_json::from_str(&text(&row[13])?)?;
@@ -32,26 +55,7 @@ pub(super) fn decode_object(row: &[Value]) -> Result<StoredObject> {
         _ => None,
     };
     Ok(StoredObject {
-        envelope: Envelope {
-            id: text(&row[0])?.parse()?,
-            iri: opt_text(&row[1])?,
-            object_type: text(&row[2])?,
-            name: text(&row[3])?,
-            context: opt_text(&row[4])?,
-            attributed_to: opt_text(&row[5])?,
-            in_reply_to: opt_text(&row[6])?,
-            describes: opt_text(&row[15])?,
-            start_time: opt_int(&row[16])?.map(ts_from_micros).transpose()?,
-            end_time: opt_int(&row[17])?.map(ts_from_micros).transpose()?,
-            published: ts_from_micros(int(&row[7])?)?,
-            updated: ts_from_micros(int(&row[8])?)?,
-            to: get("to"),
-            cc: get("cc"),
-            bto: get("bto"),
-            bcc: get("bcc"),
-            audience: get("audience"),
-            sensitive: serde_json::from_str(&text(&row[14])?)?,
-        },
+        envelope: decode_envelope(row, &get)?,
         content_type: text(&row[9])?,
         content: serde_json::from_str(&text(&row[10])?)?,
         original,

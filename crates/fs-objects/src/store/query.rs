@@ -8,6 +8,7 @@ use crate::store::cond::{Cond, Op, TimeField};
 
 /// Sort order of [`Query`] results.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Order {
     /// Most recently updated first (default).
     #[default]
@@ -32,6 +33,7 @@ pub enum Order {
 /// (empty = no constraint). Full-text search (tokenised) is not provided; use `Cond` with
 /// `Op::Contains` / `Op::Prefix`.
 #[derive(Clone, Debug, Default)]
+#[non_exhaustive]
 pub struct Query {
     /// Only this AS2 type.
     pub object_type: Option<String>,

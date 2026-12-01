@@ -22,11 +22,9 @@ fn by() -> By {
 }
 
 async fn owned() -> TursoStore {
-    let o = OpenOptions {
-        allow_sensitive_unencrypted: true,
-        ..OpenOptions::default()
-    }
-    .with_owner(owner());
+    let o = OpenOptions::default()
+        .with_sensitive_unencrypted()
+        .with_owner(owner());
     TursoStore::open_with(":memory:", o).await.unwrap()
 }
 
@@ -179,7 +177,10 @@ async fn a_wrong_expect_conflicts_with_the_changed_fields() {
 #[tokio::test]
 async fn a_v4_id_is_refused_by_write_by() {
     let v4 = uuid::Uuid::new_v4();
-    assert!(matches!(ObjectId::from_uuid(v4), Err(Error::Invalid(_))));
+    assert!(matches!(
+        ObjectId::from_uuid(v4),
+        Err(fs_objects::ModelError::Invalid(_))
+    ));
     assert!(v4.to_string().parse::<ObjectId>().is_err());
     let mut o = note("a", "1");
     o.envelope.id = serde_json::from_value(json!(v4.to_string())).unwrap();

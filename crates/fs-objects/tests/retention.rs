@@ -23,14 +23,7 @@ async fn sync_cursor_and_compaction_keep_unsynced() {
     assert_eq!(s.retention().await.unwrap(), Retention::steps(3));
     // nothing synced: nothing removed
     let r = s.compact().await.unwrap();
-    assert_eq!(
-        r,
-        CompactionReport {
-            removed: 0,
-            kept_unsynced: 7,
-            remaining: 10
-        }
-    );
+    assert_eq!((r.removed, r.kept_unsynced, r.remaining), (0, 7, 10));
     // hub acknowledges the first 6
     let log = s
         .activities(&ActivityFilter {

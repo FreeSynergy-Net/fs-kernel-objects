@@ -11,10 +11,10 @@ async fn encryption_at_rest() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("enc.db");
     let secret = "very-secret-needle-0xBEEF";
-    let opts = || OpenOptions {
-        owner: Some(fs_objects::testing::owner()),
-        key_provider: Some(std::sync::Arc::new(StaticKeyProvider::new(key()))),
-        ..Default::default()
+    let opts = || {
+        OpenOptions::default()
+            .with_owner(fs_objects::testing::owner())
+            .with_key_provider(std::sync::Arc::new(StaticKeyProvider::new(key())))
     };
     let mut o = card("Pat");
     o.content = json!({"note": secret});
@@ -31,11 +31,9 @@ async fn encryption_at_rest() {
         std::fs::create_dir(&plain).unwrap();
         let s = TursoStore::open_with(
             plain.join("p.db"),
-            OpenOptions {
-                owner: Some(fs_objects::testing::owner()),
-                allow_sensitive_unencrypted: true,
-                ..Default::default()
-            },
+            OpenOptions::default()
+                .with_owner(fs_objects::testing::owner())
+                .with_sensitive_unencrypted(),
         )
         .await
         .unwrap();
@@ -63,12 +61,12 @@ async fn encryption_at_rest() {
 async fn encrypted_store_rejects_wrong_key() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("enc2.db");
-    let mk = |k: Vec<u8>| OpenOptions {
-        owner: Some(fs_objects::testing::owner()),
-        key_provider: Some(std::sync::Arc::new(StaticKeyProvider::new(
-            EncryptionKey::new(Cipher::Aes256Gcm, k).unwrap(),
-        ))),
-        ..Default::default()
+    let mk = |k: Vec<u8>| {
+        OpenOptions::default()
+            .with_owner(fs_objects::testing::owner())
+            .with_key_provider(std::sync::Arc::new(StaticKeyProvider::new(
+                EncryptionKey::new(Cipher::Aes256Gcm, k).unwrap(),
+            )))
     };
     {
         let s = TursoStore::open_with(&path, mk((0u8..32).collect()))
@@ -106,11 +104,9 @@ async fn sensitive_requires_encryption_by_default() {
     // explicit opt-out
     let s2 = TursoStore::open_with(
         dir.path().join("plain2.db"),
-        OpenOptions {
-            owner: Some(fs_objects::testing::owner()),
-            allow_sensitive_unencrypted: true,
-            ..Default::default()
-        },
+        OpenOptions::default()
+            .with_owner(fs_objects::testing::owner())
+            .with_sensitive_unencrypted(),
     )
     .await
     .unwrap();

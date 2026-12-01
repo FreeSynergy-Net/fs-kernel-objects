@@ -9,6 +9,7 @@ use fs_types::Secret;
 
 /// Ciphers supported by Turso's page encryption.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Cipher {
     /// AES-128-GCM (16-byte key).
     Aes128Gcm,

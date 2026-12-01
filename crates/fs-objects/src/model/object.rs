@@ -40,6 +40,7 @@ pub type IndexFields = BTreeMap<String, Vec<String>>;
 
 /// An object: envelope + domain content (+ optional original).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct StoredObject {
     /// AS2 envelope.
     pub envelope: Envelope,

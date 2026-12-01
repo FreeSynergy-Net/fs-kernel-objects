@@ -48,7 +48,7 @@ for the same concrete type in one scope (calls become ambiguous); use `dyn Objec
 
 ## State
 
-Version 0.4.0 (schema version 4; the unreleased 0.0.11 line is schema version 5).
+Version 0.1.0 (schema version 4; the v5 layer is schema version 5). Two packages: `fs-object-model` (`ObjectId`, `ActivityId`, `Timestamp`, `DpvCategory`, `Envelope`, `ModelError`; no store, no runtime; Pattern: Newtype + plain data) and `fs-objects` (the store; re-exports all of it). `StoreId` stays in `fs-objects`: only the backends make one (`generate` is crate-private) and no wire crate needs it.
 
 | Area | State |
 |---|---|

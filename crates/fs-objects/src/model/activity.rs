@@ -14,6 +14,7 @@ use crate::{ActivityId, Error, ObjectId, Origin, Result, StoredObject, Timestamp
 
 /// AS2 activity kinds recorded in the log (ADR 0020).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum ActivityKind {
     /// Object created (state-changing).
     Create,

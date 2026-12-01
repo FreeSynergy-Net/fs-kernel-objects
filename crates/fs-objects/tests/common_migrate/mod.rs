@@ -37,11 +37,9 @@ impl Drop for Dir {
 }
 
 pub fn opts() -> OpenOptions {
-    OpenOptions {
-        owner: Some(fs_objects::testing::owner()),
-        allow_sensitive_unencrypted: true,
-        ..OpenOptions::default()
-    }
+    OpenOptions::default()
+        .with_owner(fs_objects::testing::owner())
+        .with_sensitive_unencrypted()
 }
 
 pub fn note(title: &str, content: serde_json::Value) -> StoredObject {

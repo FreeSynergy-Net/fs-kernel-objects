@@ -1,4 +1,4 @@
-//! Newtype identifiers: [`ObjectId`] and [`ActivityId`] (`UUIDv7`, ADR 0027).
+//! Newtype identifiers: [`ObjectId`] and [`ActivityId`] (`UUIDv7`, ADR 0027). A refused input is a [`ModelError`](crate::ModelError).
 //!
 //! Pattern: Newtype — distinct id types so an object id can never be passed where an activity id
 //! is expected; the `uuid_id!` macro keeps both definitions identical.
@@ -9,7 +9,7 @@ use std::str::FromStr;
 use serde::{Deserialize, Serialize};
 use uuid::Uuid;
 
-use crate::{Error, Result};
+use crate::{ModelError, Result};
 
 macro_rules! uuid_id {
     ($(#[$m:meta])* $name:ident) => {
@@ -24,7 +24,7 @@ macro_rules! uuid_id {
                 if u.get_version_num() == 7 {
                     Ok(Self(u))
                 } else {
-                    Err(Error::Invalid(format!("{u} is not a UUIDv7")))
+                    Err(ModelError::Invalid(format!("{u} is not a UUIDv7")))
                 }
             }
             /// The underlying UUID.
@@ -34,10 +34,10 @@ macro_rules! uuid_id {
             fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result { self.0.hyphenated().fmt(f) }
         }
         impl FromStr for $name {
-            type Err = Error;
+            type Err = ModelError;
             fn from_str(s: &str) -> Result<Self> {
                 let s = s.strip_prefix("urn:uuid:").unwrap_or(s);
-                let u = Uuid::parse_str(s).map_err(|e| Error::Invalid(e.to_string()))?;
+                let u = Uuid::parse_str(s).map_err(|e| ModelError::Invalid(e.to_string()))?;
                 Self::from_uuid(u)
             }
         }

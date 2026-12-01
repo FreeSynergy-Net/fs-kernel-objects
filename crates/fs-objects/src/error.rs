@@ -9,6 +9,7 @@ pub type Result<T> = std::result::Result<T, Error>;
 
 /// Errors returned by a [`Store`](crate::Store).
 #[derive(Debug, thiserror::Error)]
+#[non_exhaustive]
 pub enum Error {
     /// The object does not exist.
     #[error("object {0} not found")]
@@ -39,5 +40,15 @@ pub enum Error {
 impl From<turso::Error> for Error {
     fn from(e: turso::Error) -> Self {
         Error::Backend(e.to_string())
+    }
+}
+
+impl From<fs_object_model::ModelError> for Error {
+    fn from(e: fs_object_model::ModelError) -> Self {
+        match e {
+            fs_object_model::ModelError::Invalid(why) => Error::Invalid(why),
+            // `ModelError` is `#[non_exhaustive]`: a later kind of refusal is still an invalid input here.
+            other => Error::Invalid(other.to_string()),
+        }
     }
 }

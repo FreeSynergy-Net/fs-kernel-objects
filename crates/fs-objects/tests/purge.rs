@@ -102,10 +102,10 @@ async fn the_bytes_leave_the_database_and_the_write_ahead_log() {
 async fn an_encrypted_store_purges_and_reopens() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("e.db");
-    let opts = || OpenOptions {
-        owner: Some(fs_objects::testing::owner()),
-        key_provider: Some(std::sync::Arc::new(StaticKeyProvider::new(key()))),
-        ..OpenOptions::default()
+    let opts = || {
+        OpenOptions::default()
+            .with_owner(fs_objects::testing::owner())
+            .with_key_provider(std::sync::Arc::new(StaticKeyProvider::new(key())))
     };
     let s = TursoStore::open_with(&path, opts()).await.unwrap();
     let x = note("x", SECRET);

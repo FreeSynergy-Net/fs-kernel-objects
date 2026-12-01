@@ -2,7 +2,16 @@
 
 Version = tag.
 
-## Unreleased
+## 0.1.0
+
+- BREAKING (0.x, W1 "versions instead of rev pins", number scheme 0.N.x: appending = x, a break = N; one bundled clean break):
+  - New package `fs-object-model` (same repo): `ObjectId`, `ActivityId`, `Timestamp`, `DpvCategory`, `Envelope` and the small error `ModelError`, without turso, tokio or a store. `fs-objects` depends on it and re-exports the same names (`fs_objects::ObjectId`, `Envelope`, ... stay valid; `fs_objects::ModelError` is new). Wire crates (fs-rpc) can now depend on the model only. `StoreId` stays in `fs-objects`.
+  - `ObjectId`/`ActivityId`: `from_uuid` and `FromStr` return `ModelError` instead of `fs_objects::Error` (`From<ModelError> for Error` maps it to `Error::Invalid`, so `?` keeps working).
+  - `#[non_exhaustive]` on growing types, so later additions are not breaking: enums `Op`, `TimeField`, `Cond`, `Order`, `Cipher`, `ActivityKind`, `Error`, `ModelError`; structs `Envelope` (build it with `Envelope::new`), `StoredObject` (`StoredObject::new`), `LogEntry` (`new`), `Query` (builders), `OpenOptions` (new builders `with_key_provider`, `with_sensitive_unencrypted`; `with_owner` as before), `CompactionReport`, `LogStats`, `OriginalRef`.
+  - `fs-types` now comes from the registry `freesynergy` (`version = "0.1"`), no git rev. No `Cargo.lock` is committed (library).
+- Written with the help of Claude (Anthropic).
+- Auf Deutsch: Bruch (0.x, W1 "Versionen statt rev-Pins", Zahlenschema 0.N.x, ein gebuendelter sauberer Bruch): Neues Paket `fs-object-model` im selben Repo (`ObjectId`, `ActivityId`, `Timestamp`, `DpvCategory`, `Envelope`, `ModelError`, ohne Store und ohne turso/tokio); `fs-objects` haengt daran und re-exportiert dieselben Namen, `StoreId` bleibt in `fs-objects`. `from_uuid`/`FromStr` liefern `ModelError` statt `Error`. `#[non_exhaustive]` an wachsenden Typen (siehe oben); `Envelope`, `StoredObject`, `OpenOptions` u. a. werden ueber `new`/Builder gebaut. `fs-types` kommt aus der Registry `freesynergy`; kein `Cargo.lock` im Repo. Geschrieben mit Hilfe von Claude (Anthropic).
+
 
 - New (TS-2-pre): `v5::Store::open_encrypted(path, now, &dyn KeyProvider, store_name)` opens the v5 store with page encryption (Turso `experimental_encryption`), through the same adapter as the v4 store (`turso::encryption::apply`, shared with `configure`). `open` is unchanged. A wrong or missing key is refused at open (`Unavailable`). Page 1 stays unencrypted (engine rule); the needle test searches file and WAL. `fs-types` pin raised to rev ddd9e136b316d79dd2f8d0de7964fcbc24f195e0 (still v0.0.8; only `SecretId` is new). Suggested version: 0.0.12 (additive).
 - Auf Deutsch: Neu (TS-2-pre): `v5::Store::open_encrypted(path, now, &dyn KeyProvider, store_name)` oeffnet den v5-Speicher mit Seitenverschluesselung (Turso `experimental_encryption`), ueber denselben Adapter wie der v4-Speicher (`turso::encryption::apply`, gemeinsam mit `configure`). `open` bleibt gleich. Ein falscher oder fehlender Schluessel wird beim Oeffnen abgelehnt (`Unavailable`). Seite 1 bleibt unverschluesselt (Regel der Engine); der Nadel-Test durchsucht Datei und WAL. Pin `fs-types` auf rev ddd9e136b316d79dd2f8d0de7964fcbc24f195e0 (weiter v0.0.8; nur `SecretId` ist neu). Versionsvorschlag: 0.0.12 (additiv).

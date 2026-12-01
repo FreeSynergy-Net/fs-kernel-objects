@@ -29,11 +29,9 @@ fn selfowned(mut o: StoredObject) -> StoredObject {
 }
 
 async fn owned() -> TursoStore {
-    let o = OpenOptions {
-        allow_sensitive_unencrypted: true,
-        ..OpenOptions::default()
-    }
-    .with_owner(person("aa"));
+    let o = OpenOptions::default()
+        .with_sensitive_unencrypted()
+        .with_owner(person("aa"));
     TursoStore::open_with(":memory:", o).await.unwrap()
 }
 

@@ -11,6 +11,7 @@ use crate::{Error, ObjectId, Result};
 
 /// Where a large original lives: a content hash into the blob table, not bytes in the log.
 #[derive(Clone, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct OriginalRef {
     /// SHA-256 of the bytes, lower-case hex. Equal bytes are stored once.
     pub hash: String,

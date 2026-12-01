@@ -15,7 +15,10 @@ pub type Timestamp = DateTime<Utc>;
 pub type DpvCategory = String;
 
 /// The ActivityStreams 2.0 envelope of an object (ADR 0020). Always has a `name` (ADR 0032).
+///
+/// `#[non_exhaustive]`: AS2 properties are added over time, so build it with [`Envelope::new`] and set the fields.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct Envelope {
     /// Internal id (`UUIDv7`).
     pub id: ObjectId,

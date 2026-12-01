@@ -45,6 +45,7 @@ impl Retention {
 
 /// Outcome of a compaction run.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct CompactionReport {
     /// Log entries removed.
     pub removed: usize,
@@ -56,6 +57,7 @@ pub struct CompactionReport {
 
 /// Size of the log, to show "history size" in UIs (ADR 0042).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct LogStats {
     /// Entries in the log.
     pub entries: usize,

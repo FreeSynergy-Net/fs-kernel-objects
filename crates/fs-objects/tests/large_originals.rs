@@ -17,11 +17,9 @@ fn message(name: &str) -> StoredObject {
 }
 
 async fn encrypted(dir: &std::path::Path) -> TursoStore {
-    let opts = OpenOptions {
-        owner: Some(fs_objects::testing::owner()),
-        key_provider: Some(std::sync::Arc::new(StaticKeyProvider::new(key()))),
-        ..OpenOptions::default()
-    };
+    let opts = OpenOptions::default()
+        .with_owner(fs_objects::testing::owner())
+        .with_key_provider(std::sync::Arc::new(StaticKeyProvider::new(key())));
     TursoStore::open_with(dir.join("e.db"), opts).await.unwrap()
 }
 

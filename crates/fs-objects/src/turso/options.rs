@@ -9,6 +9,7 @@ use crate::{KeyProvider, PersonRef};
 
 /// Options for opening a [`TursoStore`](super::TursoStore).
 #[derive(Clone)]
+#[non_exhaustive]
 pub struct OpenOptions {
     /// Name handed to the key provider (default `"fs-objects"`).
     pub store_name: String,
@@ -26,6 +27,20 @@ pub struct OpenOptions {
 }
 
 impl OpenOptions {
+    /// Builder: set the key provider (an encrypted store).
+    #[must_use]
+    pub fn with_key_provider(mut self, provider: Arc<dyn KeyProvider>) -> Self {
+        self.key_provider = Some(provider);
+        self
+    }
+
+    /// Builder: accept sensitive objects in an unencrypted store (ADR 0029 opt-out).
+    #[must_use]
+    pub fn with_sensitive_unencrypted(mut self) -> Self {
+        self.allow_sensitive_unencrypted = true;
+        self
+    }
+
     /// Builder: set the owner of the store.
     #[must_use]
     pub fn with_owner(mut self, owner: PersonRef) -> Self {

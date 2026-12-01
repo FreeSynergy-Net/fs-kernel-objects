@@ -20,16 +20,16 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: FreeSynergy-Net/fs-release/actions/setup-rust@a4b82ba6a8d8be547f30ed8548b7a10da59a594d
+      - uses: FreeSynergy-Net/fs-release/actions/setup-rust@b84ef681d93c80420526701b07fcb9e06b8d04d5
         with:
           cache-key: semver
       - name: semver fs-object-model
-        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a4b82ba6a8d8be547f30ed8548b7a10da59a594d
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@b84ef681d93c80420526701b07fcb9e06b8d04d5
         with:
           package: fs-object-model
           version: "0.1.0"
       - name: semver fs-objects
-        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@a4b82ba6a8d8be547f30ed8548b7a10da59a594d
+        uses: FreeSynergy-Net/fs-release/actions/semver-baseline@b84ef681d93c80420526701b07fcb9e06b8d04d5
         with:
           package: fs-objects
           version: "0.1.0"

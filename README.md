@@ -8,7 +8,7 @@ What is different here: the log is what makes undo and redo work, also after a r
 
 ## What it can do today
 
-Latest tag: `v0.0.10` (0.0.11 was never tagged); the next release is 0.1.0 (two packages: `fs-object-model` and `fs-objects`, from the registry `freesynergy`: `fs-objects = { version = "0.1", registry = "freesynergy" }`).
+Two packages (`fs-object-model` and `fs-objects`), from the registry `freesynergy`: `fs-objects = { version = "0.1", registry = "freesynergy" }`. A step key (`By::step_for`) acts once, but only for the same request of the same actor; anything else is `Outcome::StepReused`.
 
 - Store, read, query and delete objects; filter by type, context, owner and fields; order by name or time; page through results.
 - Change an object and write its log entry in one step, all or nothing.

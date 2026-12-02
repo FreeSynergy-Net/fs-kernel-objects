@@ -2,6 +2,16 @@
 
 Version = tag.
 
+## 0.1.1
+
+- New: a step key acts once, but only for the same request of the same actor (Idempotent Receiver with Request Fingerprint, IETF idempotency-key draft §2.7). Before, `write_by`/`revert_by` returned the OLD unit as "replayed" for any call with a known `(run, step)`, whatever the actor or the request.
+  - `By::step_for(run, step, request: &[u8])` sets run and step and `By::print` (new field, SHA-256 hex of `request`; `By` is `non_exhaustive`). `By::step` is deprecated (no fingerprint).
+  - `Outcome::StepReused { by }` (new variant, `Outcome` is `non_exhaustive`): the step is in the log for another actor or another request; nothing was written, `by` is the head of the old unit. One rule for `write_by` and `revert_by`: another actor, or two different fingerprints, is `StepReused`; the same, or an old row or a call without a fingerprint, is a repetition as before. `revert_by` fingerprints itself (`revert` + the change), so a revert with the step of a `write_by` is `StepReused`.
+  - Schema 5 -> 6: column `activities.step_print` (nullable, head of a unit only), added only if missing. `Activity` is unchanged.
+  - ONE-WAY: fs-objects 0.1.0 refuses a file of schema 6 ("newer"). The way back is a backup made before the first open with 0.1.1 (as with 4 -> 5).
+- Written with the help of Claude (Anthropic).
+- Auf Deutsch: Neu: Ein step-Schluessel wirkt einmal, aber nur fuer dieselbe Anfrage desselben Absenders (Idempotent Receiver mit Request-Fingerabdruck). Bisher gab `write_by`/`revert_by` bei jedem bekannten `(run, step)` die ALTE Einheit als Wiederholung zurueck, egal welcher Absender oder welche Anfrage. `By::step_for(run, step, request)` setzt Lauf, Schritt und `By::print` (SHA-256 der Anfrage); `By::step` ist veraltet. `Outcome::StepReused { by }`: der Schritt steht fuer einen anderen Absender oder eine andere Anfrage im Log, nichts geschrieben. Eine Regel fuer `write_by` und `revert_by`; `revert_by` setzt den Fingerabdruck selbst. Schema 5 -> 6: Spalte `activities.step_print` (nullable). EINWEG: fs-objects 0.1.0 oeffnet eine Datei mit Schema 6 nicht mehr; Rueckweg nur ueber eine Sicherung vor dem ersten Oeffnen mit 0.1.1. Geschrieben mit Hilfe von Claude (Anthropic).
+
 ## 0.1.0
 
 - BREAKING (0.x, W1 "versions instead of rev pins", number scheme 0.N.x: appending = x, a break = N; one bundled clean break):

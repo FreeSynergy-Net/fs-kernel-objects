@@ -81,7 +81,7 @@ async fn migration_4_to_5_fills_the_columns() {
     }
     let opts = OpenOptions::default().with_owner(owner());
     let s = TursoStore::open_with(&path, opts).await.unwrap();
-    assert_eq!(s.schema_version(), 5);
+    assert_eq!(s.schema_version(), 6);
     let old = s.get(OLD_OBJECT.parse().unwrap()).await.unwrap().unwrap();
     assert_eq!(old.owner, Some(owner()));
     assert_eq!(old.rev, 1);
@@ -106,7 +106,7 @@ async fn a_step_is_written_once_and_the_index_refuses_a_second_head() {
         .await
         .unwrap();
     let a = note("a", "1");
-    let b = by().step("run-1", "step-1");
+    let b = by().step_for("run-1", "step-1", b"x");
     let first = done(s.write_by(&b, vec![put(a.clone(), None)]).await.unwrap());
     assert!(!first.replayed);
     assert_eq!(first.head.step.as_deref(), Some("step-1"));
@@ -217,9 +217,12 @@ async fn rows_start_unsynced_and_mark_synced_sets_them() {
     let s = owned().await;
     let (a, b) = (note("a", "1"), note("b", "2"));
     let r = done(
-        s.write_by(&by().step("r", "s"), vec![put(a, None), put(b, None)])
-            .await
-            .unwrap(),
+        s.write_by(
+            &by().step_for("r", "s", b"x"),
+            vec![put(a, None), put(b, None)],
+        )
+        .await
+        .unwrap(),
     );
     assert_eq!(r.all.len(), 2);
     assert_eq!(r.all[1].unit, Some(r.head.id));

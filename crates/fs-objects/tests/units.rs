@@ -129,7 +129,7 @@ async fn revert_is_idempotent_by_step_and_knows_gone() {
             .await
             .unwrap(),
     );
-    let b = by("t").step("run", "undo-1");
+    let b = by("t").step_for("run", "undo-1", b"u");
     let first = done(s.revert_by(unit.head.id, &b).await.unwrap());
     assert!(!first.replayed);
     let second = done(s.revert_by(unit.head.id, &b).await.unwrap());
@@ -157,7 +157,7 @@ async fn changes_by_lists_heads_with_filters() {
     let (ia, ic) = (one.envelope.id, three.envelope.id);
     let u1 = done(
         s.write_by(
-            &by("tasks").step("r1", "s1"),
+            &by("tasks").step_for("r1", "s1", b"x"),
             vec![put(one, None), put(two, None)],
         )
         .await

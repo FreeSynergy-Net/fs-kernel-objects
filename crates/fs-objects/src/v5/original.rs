@@ -4,7 +4,6 @@
 //! (`rev = rev_at_import`), never stored (ADR 0085). What a program reads back from its own origin rows stays there.
 
 use fs_types::{BasicValue, LocalDateTime, MediaType, ObjectId, Reference, Revision};
-use sha2::{Digest, Sha256};
 use turso::Value;
 
 use super::codec::{
@@ -38,20 +37,8 @@ pub struct NewOrigin {
     pub original: Option<(Vec<u8>, MediaType)>,
 }
 
-/// Lower-case hex SHA-256 of bytes.
-#[must_use]
-pub fn sha256_hex(bytes: &[u8]) -> String {
-    hex32(&Sha256::digest(bytes).into())
-}
-
-/// Lower-case hex of 32 bytes.
-#[must_use]
-pub fn hex32(b: &[u8; 32]) -> String {
-    b.iter()
-        .map(|x| format!("{x:02x}"))
-        .collect::<Vec<_>>()
-        .concat()
-}
+// The one SHA-256 helper lives in `crate::digest` (shared with `By::step_for`, which is not behind the `v5` feature).
+pub use crate::digest::{hex32, sha256_hex};
 
 /// The `urn:sha256:<hex>` IRI of a kept original.
 #[must_use]

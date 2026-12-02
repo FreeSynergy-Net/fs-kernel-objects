@@ -25,6 +25,7 @@
 )]
 
 mod crypto;
+mod digest;
 mod error;
 pub mod history;
 mod model;

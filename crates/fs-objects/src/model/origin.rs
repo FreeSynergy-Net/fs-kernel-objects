@@ -48,6 +48,8 @@ pub struct By {
     pub context: Option<String>,
     /// The step inside `context`: the same pair is written once (idempotent repetition).
     pub step: Option<String>,
+    /// The fingerprint of the request behind `step` (SHA-256 hex, set by [`By::step_for`]); `None` = unknown.
+    pub print: Option<String>,
 }
 
 impl By {
@@ -59,6 +61,7 @@ impl By {
             origin: Origin::default(),
             context: None,
             step: None,
+            print: None,
         }
     }
     /// Builder: set the origin.
@@ -67,11 +70,25 @@ impl By {
         self.origin = o;
         self
     }
-    /// Builder: set run and step.
+    /// Builder: set run and step, without a fingerprint of the request.
     #[must_use]
+    #[deprecated(
+        note = "use `step_for`: a step without the fingerprint of its request cannot tell a repetition from another request"
+    )]
     pub fn step(mut self, run: &str, step: &str) -> Self {
         self.context = Some(run.into());
         self.step = Some(step.into());
+        self
+    }
+    /// Pattern: Idempotent Receiver with Request Fingerprint (IETF idempotency-key draft §2.7) – set run and step and
+    /// the fingerprint of `request` (what the caller asked for, as stable bytes: not the writes, which carry fresh
+    /// ids and times). The same `(run, step)` with the same actor and the same request is a repetition; with another
+    /// actor or another request the store answers `Outcome::StepReused` and writes nothing.
+    #[must_use]
+    pub fn step_for(mut self, run: &str, step: &str, request: &[u8]) -> Self {
+        self.context = Some(run.into());
+        self.step = Some(step.into());
+        self.print = Some(crate::digest::sha256_hex(request));
         self
     }
 }

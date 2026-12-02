@@ -46,7 +46,7 @@ async fn a_real_version_3_file_migrates_and_everything_new_works() {
     let s = TursoStore::open_with(&path, fs_objects::testing::options())
         .await
         .unwrap();
-    assert_eq!(s.schema_version(), 5);
+    assert_eq!(s.schema_version(), 6);
     assert_old_rows_survive(&s).await;
     let a = note("a", "text");
     s.put(a.clone(), ME).await.unwrap(); // the first logged put used to fail here

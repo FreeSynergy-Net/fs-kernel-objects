@@ -49,6 +49,8 @@ pub(super) struct Meta {
     pub(super) origin: Origin,
     pub(super) context: Option<String>,
     pub(super) step: Option<String>,
+    /// Fingerprint of the request behind `step` (head of a unit only).
+    pub(super) print: Option<String>,
     pub(super) unit: Option<ActivityId>,
 }
 
@@ -145,7 +147,7 @@ impl TursoStore {
             unit: meta.unit,
             revision,
         };
-        insert_activity(&inner.conn, &act).await?;
+        insert_activity(&inner.conn, &act, meta.print.as_deref()).await?;
         if redacted {
             mark_redacted(&inner.conn, id).await?;
         }
@@ -185,7 +187,7 @@ impl TursoStore {
             unit: None,
             revision: 0,
         };
-        insert_activity(&inner.conn, &act).await?;
+        insert_activity(&inner.conn, &act, None).await?;
         inner.last_activity = Some(id);
         Ok(act)
     }

@@ -32,7 +32,9 @@ pub trait UndoRedo: Send + Sync {
     /// Pattern: Command – take back the whole unit of `change` (any of its activities names it) as one new unit written
     /// for `by`. Every object must still stand where the unit left it (compared by `rev`), else `Outcome::Conflict`
     /// and nothing is written; a redacted or missing entry is `Gone`; a unit with an effect outside the store is
-    /// `NotRevertible`. The same `step` twice is the same undo unit (`replayed`). The standard body refuses.
+    /// `NotRevertible`. The same `step` twice is the same undo unit (`replayed`) for the same actor; the store fingerprints the revert
+    /// itself (`revert` + `change`), so a `step` that holds another request (a `write_by`, a revert of another change) or
+    /// belongs to another actor is `Outcome::StepReused` and nothing is written. The standard body refuses.
     async fn revert_by(&self, change: ActivityId, by: &By) -> Result<Outcome> {
         let _ = (change, by);
         Err(Error::Invalid(

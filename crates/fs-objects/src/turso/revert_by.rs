@@ -11,10 +11,12 @@ use super::codec::decode_activity;
 use super::objects::load_object;
 use super::schema::ACTIVITY_COLS;
 use super::sql::collect;
+use super::step::check_step;
 use super::store::{Change, Inner, Meta};
 use super::tx::in_tx;
-use super::write_by::{require_owner, unit_of_step};
+use super::write_by::require_owner;
 use super::write_clash::{clash_between, last_change};
+use crate::digest::sha256_hex;
 use crate::{
     Activity, ActivityId, ActivityKind, By, ChangeSet, Error, Outcome, Recorded, Result,
     StoredObject,
@@ -97,10 +99,15 @@ async fn check_member(inner: &Inner, act: &Activity) -> Result<Checked> {
 impl TursoStore {
     /// Plan and write the inverse of the unit. Caller holds the lock and a transaction.
     async fn revert_unit(&self, inner: &mut Inner, by: &By, change: ActivityId) -> Result<Outcome> {
-        if let (Some(ctx), Some(step)) = (&by.context, &by.step)
-            && let Some(rec) = unit_of_step(&inner.conn, ctx, step).await?
-        {
-            return Ok(Outcome::Done(rec));
+        // The request is fully known here: the fingerprint is the revert of `change`, whatever the caller put in.
+        let mut by = by.clone();
+        by.print = by
+            .step
+            .as_ref()
+            .map(|_| sha256_hex(format!("revert\0{change}").as_bytes()));
+        let by = &by;
+        if let Some(o) = check_step(&inner.conn, by).await?.into_outcome() {
+            return Ok(o);
         }
         let Some(unit) = load_unit(inner, change).await? else {
             return Ok(Outcome::Gone);
@@ -133,6 +140,7 @@ impl TursoStore {
                 origin: by.origin.clone(),
                 context: by.context.clone(),
                 step: if i == 0 { by.step.clone() } else { None },
+                print: if i == 0 { by.print.clone() } else { None },
                 unit: head_id,
             };
             let act = self.apply_with(inner, &by.actor, ch, &meta).await?;

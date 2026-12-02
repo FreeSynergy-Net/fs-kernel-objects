@@ -23,12 +23,16 @@ pub(super) async fn load_activity(c: &Connection, id: ActivityId) -> Result<Opti
     rows.first().map(|r| decode_activity(r)).transpose()
 }
 
-/// Append an activity row.
-pub(super) async fn insert_activity(c: &Connection, a: &Activity) -> Result<()> {
+/// Append an activity row. `print` = the fingerprint of the request behind the step (only the head of a unit has one).
+pub(super) async fn insert_activity(
+    c: &Connection,
+    a: &Activity,
+    print: Option<&str>,
+) -> Result<()> {
     exec(
         c,
         &format!(
-            "INSERT INTO activities ({ACTIVITY_COLS}) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+            "INSERT INTO activities ({ACTIVITY_COLS}, step_print) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
         ),
         vec![
             Value::Text(a.id.to_string()),
@@ -56,6 +60,7 @@ pub(super) async fn insert_activity(c: &Connection, a: &Activity) -> Result<()> 
             a.step.clone().map_or(Value::Null, Value::Text),
             a.unit.map_or(Value::Null, |u| Value::Text(u.to_string())),
             Value::Integer(a.revision as i64),
+            print.map_or(Value::Null, |p| Value::Text(p.into())),
         ],
     )
     .await?;

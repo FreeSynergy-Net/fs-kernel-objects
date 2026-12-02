@@ -8,7 +8,7 @@ use turso::{Connection, Value};
 
 use super::identity::ensure_identity;
 use super::rows::{opt_int, text};
-use super::schema::{INDEXES, SCHEMA, SCHEMA_VERSION, V3_ALTER, V3_TABLES, V5_ALTER};
+use super::schema::{INDEXES, SCHEMA, SCHEMA_VERSION, V3_ALTER, V3_TABLES, V5_ALTER, V6_ALTER};
 use super::sql::{collect, exec};
 use super::tx::in_tx;
 use crate::{Error, PersonRef, Result, art_word, sort_key};
@@ -36,7 +36,10 @@ pub(super) async fn migrate(c: &Connection, owner: Option<&PersonRef>) -> Result
             if current < 4 {
                 v2_to_v4(c).await?;
             }
-            v4_to_v5(c, owner).await?;
+            if current < 5 {
+                v4_to_v5(c, owner).await?;
+            }
+            v5_to_v6(c).await?;
         }
         ensure_identity(c).await?;
         c.execute_batch(INDEXES).await?;
@@ -129,23 +132,7 @@ async fn v2_to_v4(c: &Connection) -> Result<()> {
 /// is opened without one: they read as `owner: None`), revision 1 on objects, and no origin. Unique step index and
 /// the origin indexes come with `INDEXES` right after.
 async fn v4_to_v5(c: &Connection, owner: Option<&PersonRef>) -> Result<()> {
-    // Each column only if missing (a file that was opened half-way, or a test file with a lowered version).
-    for sql in V5_ALTER {
-        let mut words = sql.split_whitespace().skip(2);
-        let (table, column) = (
-            words.next().unwrap_or_default(),
-            words.nth(2).unwrap_or_default(),
-        );
-        let cols = collect(
-            c,
-            &format!("SELECT name FROM pragma_table_info('{table}')"),
-            vec![],
-        )
-        .await?;
-        if !cols.iter().any(|r| text(&r[0]).is_ok_and(|n| n == column)) {
-            exec(c, sql, vec![]).await?;
-        }
-    }
+    add_missing_columns(c, &V5_ALTER).await?;
     if let Some(p) = owner {
         let vals = || {
             vec![
@@ -160,6 +147,34 @@ async fn v4_to_v5(c: &Connection, owner: Option<&PersonRef>) -> Result<()> {
             vals(),
         )
         .await?;
+    }
+    Ok(())
+}
+
+/// 5 -> 6: the `step_print` column (fingerprint of the request behind a step). Old rows stay NULL: a step without a
+/// fingerprint is a repetition as before. One-way: fs-objects 0.1.0 refuses a file of schema 6 as "newer".
+async fn v5_to_v6(c: &Connection) -> Result<()> {
+    add_missing_columns(c, &V6_ALTER).await
+}
+
+/// Run each `ALTER TABLE <t> ADD COLUMN <c> ...` only if the column is missing (a file that was opened half-way, or a
+/// test file with a lowered version).
+async fn add_missing_columns(c: &Connection, alters: &[&str]) -> Result<()> {
+    for sql in alters {
+        let mut words = sql.split_whitespace().skip(2);
+        let (table, column) = (
+            words.next().unwrap_or_default(),
+            words.nth(2).unwrap_or_default(),
+        );
+        let cols = collect(
+            c,
+            &format!("SELECT name FROM pragma_table_info('{table}')"),
+            vec![],
+        )
+        .await?;
+        if !cols.iter().any(|r| text(&r[0]).is_ok_and(|n| n == column)) {
+            exec(c, sql, vec![]).await?;
+        }
     }
     Ok(())
 }

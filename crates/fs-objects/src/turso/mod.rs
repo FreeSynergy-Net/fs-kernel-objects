@@ -28,6 +28,7 @@ mod revert_by;
 mod rows;
 mod schema;
 mod sql;
+mod step;
 mod store;
 mod subscribe;
 mod tx;

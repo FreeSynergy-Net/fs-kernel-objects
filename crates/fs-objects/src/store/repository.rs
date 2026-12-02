@@ -28,7 +28,9 @@ pub trait ObjectRepository: Send + Sync {
     ) -> Result<Vec<Activity>>;
 
     /// Pattern: Unit of Work – write several objects as ONE undo unit in one transaction and record where
-    /// the change comes from (`by`). Rules: a `step` already in the log is not written twice (`replayed`); every
+    /// the change comes from (`by`). Rules: a `step` already in the log is not written twice (`replayed`) when it is the same actor and the same request
+    /// (`By::step_for` fingerprint; a side without a fingerprint counts as the same); another actor or another request
+    /// is `Outcome::StepReused` and nothing is written; every
     /// `expect` is compared with the object's `rev` (a mismatch is `Outcome::Conflict`, nothing is written); a
     /// new object belongs to `by.owner`.
     ///

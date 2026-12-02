@@ -4,55 +4,20 @@
 //! then applied in ONE transaction; the first activity is the head of the unit, the others point to it.
 
 use fs_types::BasicValue as _;
-use turso::{Connection, Value};
+use turso::Connection;
 
 use super::TursoStore;
 use super::activities::last_activity_id;
-use super::codec::decode_activity;
 use super::guard::refuse_unlogged;
 use super::objects::load_object;
 use super::owner::own_urn;
 use super::repository::plan_put;
-use super::schema::ACTIVITY_COLS;
-use super::sql::collect;
+use super::step::check_step;
 use super::store::{Change, Inner, Meta};
 use super::tx::in_tx;
 use super::validate::validate;
 use super::write_clash::check_expect;
 use crate::{Activity, ActivityKind, By, Error, Outcome, Recorded, Result, Write};
-
-/// The head of the unit that holds `(context, step)`, with all its activities, if it is in the log.
-pub(super) async fn unit_of_step(
-    c: &Connection,
-    context: &str,
-    step: &str,
-) -> Result<Option<Recorded>> {
-    let rows = collect(
-        c,
-        &format!("SELECT {ACTIVITY_COLS} FROM activities WHERE context = ? AND step = ? LIMIT 1"),
-        vec![Value::Text(context.into()), Value::Text(step.into())],
-    )
-    .await?;
-    let Some(r) = rows.first() else {
-        return Ok(None);
-    };
-    let head = decode_activity(r)?;
-    let mut all = vec![head.clone()];
-    let rest = collect(
-        c,
-        &format!("SELECT {ACTIVITY_COLS} FROM activities WHERE unit = ? ORDER BY id"),
-        vec![Value::Text(head.id.to_string())],
-    )
-    .await?;
-    for r in &rest {
-        all.push(decode_activity(r)?);
-    }
-    Ok(Some(Recorded {
-        head,
-        all,
-        replayed: true,
-    }))
-}
 
 /// What the planning of one write came to: a change to apply, or a result that ends the call.
 #[allow(clippy::large_enum_variant)] // internal, one value at a time
@@ -156,10 +121,8 @@ impl TursoStore {
         writes: Vec<Write>,
         birth: bool,
     ) -> Result<Outcome> {
-        if let (Some(ctx), Some(step)) = (&by.context, &by.step)
-            && let Some(rec) = unit_of_step(&inner.conn, ctx, step).await?
-        {
-            return Ok(Outcome::Done(rec));
+        if let Some(o) = check_step(&inner.conn, by).await?.into_outcome() {
+            return Ok(o);
         }
         let mut plans = Vec::with_capacity(writes.len());
         for w in writes {
@@ -176,6 +139,7 @@ impl TursoStore {
                 origin: by.origin.clone(),
                 context: by.context.clone(),
                 step: if i == 0 { by.step.clone() } else { None },
+                print: if i == 0 { by.print.clone() } else { None },
                 unit: head_id,
             };
             let act = self.apply_with(inner, &by.actor, ch, &meta).await?;

@@ -2,8 +2,8 @@
 //!
 //! Pattern: none (declarative data) — kept apart so the migration can reuse it.
 
-/// Current schema version (table `schema_version`). 1 = fs-objects 0.1 (no version table), 2 = 0.2/0.3, 3 = unreleased (purge, unlogged marks), 4 = 0.4 (store identity), 5 = owner, revision and origin (this is the SQL version of the v4 file, not the `v5` table layer).
-pub const SCHEMA_VERSION: i64 = 5;
+/// Current schema version (table `schema_version`). 1 = fs-objects 0.1 (no version table), 2 = 0.2/0.3, 3 = unreleased (purge, unlogged marks), 4 = 0.4 (store identity), 5 = owner, revision and origin (this is the SQL version of the v4 file, not the `v5` table layer), 6 = `activities.step_print` (fingerprint of the request behind a step).
+pub const SCHEMA_VERSION: i64 = 6;
 
 pub(super) const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL);
@@ -50,7 +50,8 @@ CREATE TABLE IF NOT EXISTS activities (
     context TEXT,
     step TEXT,
     unit TEXT,
-    revision INTEGER NOT NULL DEFAULT 0
+    revision INTEGER NOT NULL DEFAULT 0,
+    step_print TEXT
 );
 CREATE TABLE IF NOT EXISTS unlogged_ids (object_id TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS purged_objects (object_id TEXT PRIMARY KEY);
@@ -116,3 +117,7 @@ pub(super) const V5_ALTER: [&str; 12] = [
     "ALTER TABLE activities ADD COLUMN unit TEXT",
     "ALTER TABLE activities ADD COLUMN revision INTEGER NOT NULL DEFAULT 0",
 ];
+
+/// Column added to `activities` in version 6 (run by the migration from 5 and older): the fingerprint of the request
+/// behind the step, only on the head of a unit; NULL on older rows (a repetition as before).
+pub(super) const V6_ALTER: [&str; 1] = ["ALTER TABLE activities ADD COLUMN step_print TEXT"];

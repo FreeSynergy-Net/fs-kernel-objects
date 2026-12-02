@@ -64,4 +64,10 @@ pub enum Outcome {
     NotRevertible(String),
     /// The object or its activity is gone.
     Gone,
+    /// Pattern: Idempotent Receiver with Request Fingerprint – the `(run, step)` of `By` is already in the log for
+    /// ANOTHER actor or ANOTHER request; nothing was written. `by` is the head of the old unit.
+    StepReused {
+        /// The head of the unit that holds the step.
+        by: Box<Activity>,
+    },
 }

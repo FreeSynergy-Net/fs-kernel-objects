@@ -2,6 +2,15 @@
 
 Version = tag.
 
+## 0.1.2
+
+- New: `v5::kit` (ADR 0098), the column group of an `fs-types` kit (`PERSON_REF`, `WALL_TIME`, `MEASURE`) built at compile time from the one description in fs-types (no second list of fields).
+  - `kit_cols!`, `kit_checks!` and `kit_add!` (macros) build the columns `<prefix>_<field>`, the group rules ("all or none" of the required fields) and one `ALTER TABLE .. ADD COLUMN ..` per field appended in a kit version. `upto` pins the version of a table, so an appended field is a new step and the fingerprint of the old step stays. `join` joins column arrays; `check_group` is the run-time oracle (`GroupProblem`).
+  - `Col::def()` (column definition text, drawn out of `Table::ddl`, byte-equal; the fingerprints of all existing steps are pinned by a golden test) and `Logical::sql` is a `const fn`. Nothing else changes; existing tables and steps stay as they are.
+  - Requires `fs-types` 0.1.2 (`kit`, `BasicType::LocalDateTime` and `ObjectId`).
+- Written with the help of Claude (Anthropic).
+- Auf Deutsch: Neu: `v5::kit` (ADR 0098), die Spaltengruppe eines `fs-types`-Kits (`PERSON_REF`, `WALL_TIME`, `MEASURE`), zur Kompilierzeit aus der einen Beschreibung in fs-types gebaut (keine zweite Feldliste). `kit_cols!`, `kit_checks!`, `kit_add!` erzeugen Spalten, Gruppenregeln und je angehaengtem Feld ein `ALTER TABLE .. ADD COLUMN ..`; `upto` haelt die Fassung einer Tabelle fest, ein angehaengtes Feld ist ein neuer Schritt, der Fingerabdruck des alten bleibt. `Col::def()` ist aus `Table::ddl` herausgezogen (byte-gleich, Fingerabdruecke aller vorhandenen Schritte per Golden-Test gesichert), `Logical::sql` ist `const fn`. Braucht `fs-types` 0.1.2. Geschrieben mit Hilfe von Claude (Anthropic).
+
 ## 0.1.1
 
 - New: a step key acts once, but only for the same request of the same actor (Idempotent Receiver with Request Fingerprint, IETF idempotency-key draft §2.7). Before, `write_by`/`revert_by` returned the OLD unit as "replayed" for any call with a known `(run, step)`, whatever the actor or the request.

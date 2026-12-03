@@ -37,7 +37,7 @@ pub enum Logical {
 impl Logical {
     /// The engine storage class.
     #[must_use]
-    pub fn sql(self) -> &'static str {
+    pub const fn sql(self) -> &'static str {
         match self {
             Self::Int | Self::Bool | Self::Utc | Self::Local | Self::Date => "INTEGER",
             Self::Real => "REAL",
@@ -103,6 +103,21 @@ impl Col {
         }
     }
 
+    /// The column definition as it stands in `CREATE TABLE` and after `ADD COLUMN`: name, storage class, `NOT NULL`, `CHECK`.
+    #[must_use]
+    pub fn def(&self) -> String {
+        let null = if self.null { "" } else { " NOT NULL" };
+        let check = match self.logical {
+            Logical::Bool => format!(" CHECK ({} IN (0,1))", self.name),
+            Logical::Enum(words) => {
+                let list: Vec<String> = words.iter().map(|w| format!("'{w}'")).collect();
+                format!(" CHECK ({} IN ({}))", self.name, list.join(","))
+            }
+            _ => String::new(),
+        };
+        format!("{} {}{}{}", self.name, self.logical.sql(), null, check)
+    }
+
     /// A column the code computes.
     #[must_use]
     pub const fn derived(name: &'static str, logical: Logical, null: bool) -> Self {
@@ -132,22 +147,7 @@ impl Table {
     /// `CREATE TABLE IF NOT EXISTS ... STRICT` (every v5 table is `STRICT`, section 2.1).
     #[must_use]
     pub fn ddl(&self) -> String {
-        let mut parts: Vec<String> = self
-            .cols
-            .iter()
-            .map(|c| {
-                let null = if c.null { "" } else { " NOT NULL" };
-                let check = match c.logical {
-                    Logical::Bool => format!(" CHECK ({} IN (0,1))", c.name),
-                    Logical::Enum(words) => {
-                        let list: Vec<String> = words.iter().map(|w| format!("'{w}'")).collect();
-                        format!(" CHECK ({} IN ({}))", c.name, list.join(","))
-                    }
-                    _ => String::new(),
-                };
-                format!("{} {}{}{}", c.name, c.logical.sql(), null, check)
-            })
-            .collect();
+        let mut parts: Vec<String> = self.cols.iter().map(Col::def).collect();
         parts.extend(self.constraints.iter().map(|s| (*s).to_owned()));
         format!(
             "CREATE TABLE IF NOT EXISTS {} ({}) STRICT",

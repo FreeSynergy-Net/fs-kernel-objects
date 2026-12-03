@@ -8,3 +8,8 @@ edition = "2024"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/FreeSynergy-Net/fs-objects"
 rust-version = "1.89"
+
+# DEV ONLY (CLAUDE.md 4b): the local head of fs-types 0.1.2 (branch unreviewed/t1c-kit). The landing (C3) drops this
+# block and uses the registry version 0.1.2.
+[patch.freesynergy]
+fs-types = { path = "../wt-t1c-kit/crates/fs-types" }

@@ -1,4 +1,6 @@
 //! Golden fingerprints: what is stored in `fs_step` must not change by the `Col::def` refactor or a kit change.
+//!
+//! Pattern: Golden Master - fixed fingerprints of the stored steps; any drift is a red test.
 
 use fs_types::kit::{MEASURE, PERSON_REF, WALL_TIME};
 

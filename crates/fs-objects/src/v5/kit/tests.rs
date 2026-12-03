@@ -1,4 +1,6 @@
 //! The two required tests of ADR 0098: leaving a field out is red, and appending is a new step.
+//!
+//! Pattern: Test Oracle - the mutant (a dropped field) must turn the check red, the intact group must pass.
 
 use fs_types::kit::{ALL, Kit, KitField, MEASURE, PERSON_REF, WALL_TIME};
 use fs_types::{BasicType as B, PERSON_ART_WORDS};

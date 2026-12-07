@@ -31,13 +31,13 @@ Two packages (`fs-object-model` and `fs-objects`), from the registry `freesynerg
 
 ## Part of FreeSynergy
 
-Objects is what lets programs share the same kinds of things. It used to be called fs-store. FreeSynergy is a family of programs that are free for everyone, forever, and that keep your data yours. The documentation, the manifesto and the overall plan live in [fs-documentation](https://github.com/FreeSynergy/fs-documentation); the reading version is at <https://freesynergy.github.io/fs-documentation/>. Start with the [manifesto](https://freesynergy.github.io/fs-documentation/manifesto/) if you want to know why we do this.
+Objects is what lets programs share the same kinds of things. It used to be called fs-store. FreeSynergy is a family of programs that are free for everyone, forever, and that keep your data yours. The documentation, the manifesto and the overall plan live in [fs-documentation](https://github.com/FreeSynergy-Net/fs-documentation); the reading version is at <https://freesynergy.github.io/fs-documentation/>. Start with the [manifesto](https://freesynergy.github.io/fs-documentation/manifesto/) if you want to know why we do this.
 
 
 ## For developers
 
 - Workspace crates: `fs-object-model` (ids and envelope, no store) and `fs-objects` (the store). `Store` is a facade over seven small traits (`ObjectRepository`, `ObjectQuery`, `ActivityLog`, `ChangeFeed`, `UndoRedo`, `HistoryRetention`, `StoreInfo`); depend only on the one you need. First backend: `TursoStore`.
-- The shared types of the envelope live in [fs-types](https://github.com/FreeSynergy-Net/fs-types) (0.1, registry `freesynergy`). The ids and the AS2 envelope without a store are the package `fs-object-model` of this repo; `fs-objects` re-exports them.
+- The shared types of the envelope live in [fs-types](https://github.com/FreeSynergy-Net/fs-kernel-types) (0.1, registry `freesynergy`). The ids and the AS2 envelope without a store are the package `fs-object-model` of this repo; `fs-objects` re-exports them.
 - Build and test: `cargo build --workspace` and `cargo test --workspace`.
 - Design, schema and decisions: [DESIGN.md](DESIGN.md).
 - Licence: MIT OR Apache-2.0.

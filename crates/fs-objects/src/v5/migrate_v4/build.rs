@@ -89,6 +89,7 @@ fn envelope_row(
         text(&e.name),
         text(&crate::sort_key(&e.name)),
         opt_text(who_text.as_deref()),
+        // By design: a version-4 store has no kind of actor, so "person" is the default here (not an unknown kind).
         who.as_ref().map_or(Value::Null, |_| text("person")),
         Value::Null,
         int(published),

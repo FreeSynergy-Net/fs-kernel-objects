@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## Unreleased
+
+- `fs-object-model`: builds on `wasm32-unknown-unknown`. For this target only, `uuid` gets its feature `js`: random bytes come from Web Crypto, with no fallback. A JavaScript host is required. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: `fs-object-model` baut auf `wasm32-unknown-unknown`. Nur für dieses Ziel bekommt `uuid` das feature `js`: Zufall aus Web Crypto, ohne Ersatzweg. Ein JavaScript-Host ist nötig. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.2.0
 
 - Fix (security): a person kind this version does not know (`PersonArt` is `non_exhaustive`) is refused with `unknown-person-kind` instead of being stored as `person`. Both write paths (store and `v5`). Break: `v5::codec::art_word` and `v5::codec::person_values` now return a `Result`, so this is a break (0.2.0), not a patch. Written with AI help (Claude Sonnet 5.5, worker).

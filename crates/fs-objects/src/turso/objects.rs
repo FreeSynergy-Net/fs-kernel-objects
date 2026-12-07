@@ -10,7 +10,7 @@ use super::codec::decode_object;
 use super::rows::{opt_text_val, opt_ts_val, text};
 use super::schema::OBJECT_COLS;
 use super::sql::{collect, exec};
-use crate::{ObjectId, Result, StoredObject, art_word, sort_key};
+use crate::{ObjectId, Result, StoredObject, sort_key};
 
 /// Fill the `index` map of each object from `index_fields` (in chunks).
 pub(super) async fn attach_index(c: &Connection, objs: &mut [StoredObject]) -> Result<()> {
@@ -94,7 +94,7 @@ pub(super) async fn write_object(c: &Connection, o: &StoredObject) -> Result<()>
             opt_ts_val(e.end_time),
             Value::Text(sort_key(&e.name)),
             Value::Text(o.owner.as_ref().map_or_else(String::new, |p| p.id.canonical())),
-            Value::Text(o.owner.as_ref().map(|p| art_word(p.art)).transpose()?.unwrap_or_default().into()),
+            Value::Text(o.owner.as_ref().map(|p| p.art.word()).unwrap_or_default().into()),
             Value::Integer(o.rev as i64),
         ],
     )

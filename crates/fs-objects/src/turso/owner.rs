@@ -12,13 +12,13 @@ use super::rows::text;
 use super::sql::{collect, exec};
 use super::store::Inner;
 use super::tx::in_tx;
-use crate::{By, Error, Outcome, PersonRef, Result, StoredObject, Write, art_word, person_from};
+use crate::{By, Error, Outcome, PersonRef, Result, StoredObject, Write, person_from};
 use fs_types::PersonArt;
 
 const KEY: &str = "store_owner";
 
-fn encode(p: &PersonRef) -> Result<String> {
-    Ok(format!("{} {}", art_word(p.art)?, p.id.canonical()))
+fn encode(p: &PersonRef) -> String {
+    format!("{} {}", p.art.word(), p.id.canonical())
 }
 
 fn decode(s: &str) -> Result<PersonRef> {
@@ -41,7 +41,7 @@ async fn store(c: &Connection, p: &PersonRef) -> Result<()> {
     exec(
         c,
         "INSERT INTO meta (key, value) VALUES (?, ?)",
-        vec![Value::Text(KEY.into()), Value::Text(encode(p)?)],
+        vec![Value::Text(KEY.into()), Value::Text(encode(p))],
     )
     .await?;
     Ok(())

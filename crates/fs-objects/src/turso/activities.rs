@@ -10,7 +10,7 @@ use super::rows::{int, opt_text, text};
 use super::schema::ACTIVITY_COLS;
 use super::sql::{collect, exec};
 use crate::history::Step;
-use crate::{Activity, ActivityId, Result, art_word};
+use crate::{Activity, ActivityId, Result};
 
 /// Load one activity by id.
 pub(super) async fn load_activity(c: &Connection, id: ActivityId) -> Result<Option<Activity>> {
@@ -51,8 +51,7 @@ pub(super) async fn insert_activity(
             Value::Text(
                 a.owner
                     .as_ref()
-                    .map(|p| art_word(p.art))
-                    .transpose()?
+                    .map(|p| p.art.word())
                     .unwrap_or_default()
                     .into(),
             ),

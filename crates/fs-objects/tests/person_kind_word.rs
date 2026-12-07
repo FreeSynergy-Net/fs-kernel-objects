@@ -1,6 +1,6 @@
 //! A person kind is stored as its own word; a stored word this version does not know is refused, never read as a person.
 //!
-//! The write refusal itself cannot be reached from here: `PersonArt` has no kind without a word today.
+//! The words are `PersonArt::word` of `fs-types`; they are pinned here because stored data uses them.
 
 #![cfg(feature = "v5")]
 

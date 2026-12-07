@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- The words of a person kind are those of `fs-types` (`PersonArt::word` / `from_word`, `PERSON_ART_WORDS`); the three copies here are gone. Stored words unchanged, an unknown word is still refused on read. A new kind now gets its own word from `fs-types` instead of `unknown-person-kind`. Needs an `fs-types` with `from_word`. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Die Woerter der Personenart kommen aus `fs-types`; die drei Kopien hier sind weg. Gespeicherte Woerter unveraendert, ein unbekanntes Wort wird beim Lesen weiter abgelehnt. Eine neue Art bekommt ihr eigenes Wort aus `fs-types` statt `unknown-person-kind`. Braucht ein `fs-types` mit `from_word`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 - Break: `ObjectId` and `ActivityKind` are now those of `fs-types` (re-exported under the same paths; stored and wire form unchanged). `ObjectId` has no `Default` any more; refusing an id or an activity word returns `fs_types::TypeProblem` instead of `ModelError` / `Error::Invalid`. Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch: Bruch: `ObjectId` und `ActivityKind` sind jetzt die aus `fs-types` (unter denselben Pfaden; gespeicherte Form und Wire-Form unveraendert). `ObjectId` hat kein `Default` mehr; eine abgelehnte id oder ein abgelehntes Wort liefert `fs_types::TypeProblem`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 

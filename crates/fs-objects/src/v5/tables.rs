@@ -9,7 +9,7 @@ use super::spec::{
 };
 
 /// The kinds of a person reference (AS2 names).
-pub const ART: &[&str] = &["profile", "person", "group", "organization"];
+pub const ART: &[&str] = fs_types::PERSON_ART_WORDS;
 /// The kinds of an activity.
 pub const KINDS: &[&str] = &[
     "Create",

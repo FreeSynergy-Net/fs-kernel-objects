@@ -11,7 +11,7 @@ use super::rows::{opt_int, text};
 use super::schema::{INDEXES, SCHEMA, SCHEMA_VERSION, V3_ALTER, V3_TABLES, V5_ALTER, V6_ALTER};
 use super::sql::{collect, exec};
 use super::tx::in_tx;
-use crate::{Error, PersonRef, Result, art_word, sort_key};
+use crate::{Error, PersonRef, Result, sort_key};
 
 /// Bring the database to [`SCHEMA_VERSION`]: create it, or migrate a 0.1 database.
 pub(super) async fn migrate(c: &Connection, owner: Option<&PersonRef>) -> Result<()> {
@@ -134,7 +134,7 @@ async fn v2_to_v4(c: &Connection) -> Result<()> {
 async fn v4_to_v5(c: &Connection, owner: Option<&PersonRef>) -> Result<()> {
     add_missing_columns(c, &V5_ALTER).await?;
     if let Some(p) = owner {
-        let art = art_word(p.art)?;
+        let art = p.art.word();
         let vals = || vec![Value::Text(p.id.canonical()), Value::Text(art.into())];
         exec(c, "UPDATE objects SET owner_id = ?, owner_art = ?", vals()).await?;
         exec(

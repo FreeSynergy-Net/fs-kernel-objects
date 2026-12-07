@@ -134,12 +134,8 @@ async fn v2_to_v4(c: &Connection) -> Result<()> {
 async fn v4_to_v5(c: &Connection, owner: Option<&PersonRef>) -> Result<()> {
     add_missing_columns(c, &V5_ALTER).await?;
     if let Some(p) = owner {
-        let vals = || {
-            vec![
-                Value::Text(p.id.canonical()),
-                Value::Text(art_word(p.art).into()),
-            ]
-        };
+        let art = art_word(p.art)?;
+        let vals = || vec![Value::Text(p.id.canonical()), Value::Text(art.into())];
         exec(c, "UPDATE objects SET owner_id = ?, owner_art = ?", vals()).await?;
         exec(
             c,

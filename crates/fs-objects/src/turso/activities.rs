@@ -51,7 +51,10 @@ pub(super) async fn insert_activity(
             Value::Text(
                 a.owner
                     .as_ref()
-                    .map_or_else(String::new, |p| art_word(p.art).into()),
+                    .map(|p| art_word(p.art))
+                    .transpose()?
+                    .unwrap_or_default()
+                    .into(),
             ),
             Value::Text(a.origin.program.clone()),
             Value::Text(a.origin.instance.clone()),

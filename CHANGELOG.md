@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## Unreleased
+
+- Fix (security): a person kind this version does not know (`PersonArt` is `non_exhaustive`) is refused with `unknown-person-kind` instead of being stored as `person`. Both write paths (store and `v5`). Break: `v5::codec::art_word` and `v5::codec::person_values` now return a `Result`, so the next version is a break (0.2.0), not a patch. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Fix (Sicherheit): eine Personenart, die diese Fassung nicht kennt, wird mit `unknown-person-kind` abgelehnt, statt als `person` gespeichert zu werden. Beide Schreibwege (Store und `v5`). Bruch: `v5::codec::art_word` und `v5::codec::person_values` liefern jetzt ein `Result`, die naechste Fassung ist also ein Bruch (0.2.0). Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.1.2
 
 - New: `v5::kit` (ADR 0098), the column group of an `fs-types` kit (`PERSON_REF`, `WALL_TIME`, `MEASURE`) built at compile time from the one description in fs-types (no second list of fields).

@@ -52,7 +52,7 @@ pub async fn insert(
     owner: &PersonRef,
     now: i64,
 ) -> Result<()> {
-    let [pid, part, pabzug] = person_values(owner);
+    let [pid, part, pabzug] = person_values(owner)?;
     let n = Value::Null;
     c.insert(
         &OBJECTS,

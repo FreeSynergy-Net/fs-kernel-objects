@@ -196,11 +196,18 @@ const ARTS: [(PersonArt, &str); 4] = [
     (PersonArt::Organization, "organization"),
 ];
 /// The stored word of a person kind.
-#[must_use]
-pub fn art_word(a: PersonArt) -> &'static str {
-    ARTS.iter()
-        .find(|(x, _)| *x == a)
-        .map_or("person", |(_, w)| w)
+///
+/// # Errors
+/// `Invalid` (`person.art`, `unknown-person-kind`) for a kind this version does not know (`PersonArt` is
+/// `non_exhaustive`): refused, never written as another.
+pub fn art_word(a: PersonArt) -> Result<&'static str> {
+    Ok(match a {
+        PersonArt::Profile => "profile",
+        PersonArt::Person => "person",
+        PersonArt::Group => "group",
+        PersonArt::Organization => "organization",
+        _ => return Err(invalid("person.art", "unknown-person-kind")),
+    })
 }
 /// The person kind of a stored word.
 pub fn art_of(word: &str) -> Result<PersonArt> {
@@ -210,13 +217,15 @@ pub fn art_of(word: &str) -> Result<PersonArt> {
         .ok_or_else(|| damaged("person art"))
 }
 /// The three columns of a `PERSON` (id, art, abzug).
-#[must_use]
-pub fn person_values(p: &PersonRef) -> [Value; 3] {
-    [
+///
+/// # Errors
+/// `Invalid` for a person kind without a stored word, see [`art_word`].
+pub fn person_values(p: &PersonRef) -> Result<[Value; 3]> {
+    Ok([
         text(&p.id.canonical()),
-        text(art_word(p.art)),
+        text(art_word(p.art)?),
         p.abzug.map_or(Value::Null, id_value),
-    ]
+    ])
 }
 /// The `PERSON` stored from column `at` on.
 pub fn person_of(row: &Row, at: usize) -> Result<PersonRef> {

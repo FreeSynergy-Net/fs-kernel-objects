@@ -13,11 +13,20 @@ const ARTS: [(PersonArt, &str); 4] = [
     (PersonArt::Organization, "organization"),
 ];
 
-/// The stored word of a person kind.
-pub(crate) fn art_word(a: PersonArt) -> &'static str {
-    ARTS.iter()
-        .find(|(x, _)| *x == a)
-        .map_or("person", |(_, w)| w)
+/// The stored word of a person kind. A kind this version does not know (`PersonArt` is `non_exhaustive`) is refused,
+/// never written as another.
+pub(crate) fn art_word(a: PersonArt) -> crate::Result<&'static str> {
+    Ok(match a {
+        PersonArt::Profile => "profile",
+        PersonArt::Person => "person",
+        PersonArt::Group => "group",
+        PersonArt::Organization => "organization",
+        _ => {
+            return Err(crate::Error::Invalid(
+                "person.art: unknown-person-kind".into(),
+            ));
+        }
+    })
 }
 
 /// The person kind of a stored word.
@@ -51,7 +60,7 @@ pub(crate) mod option {
         match p {
             Some(p) => Text {
                 id: p.id.canonical(),
-                art: art_word(p.art).into(),
+                art: art_word(p.art).map_err(serde::ser::Error::custom)?.into(),
             }
             .serialize(s),
             None => s.serialize_none(),
@@ -67,5 +76,23 @@ pub(crate) mod option {
         person_from(&t.id, &t.art)
             .map(Some)
             .ok_or_else(|| serde::de::Error::custom("bad person reference"))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ARTS, art_of, art_word, person_from};
+
+    #[test]
+    fn every_stored_word_is_written_and_read_as_itself_and_no_other_word_is_read() {
+        for (art, word) in ARTS {
+            assert_eq!(art_word(art).unwrap(), word);
+            assert_eq!(art_of(word), Some(art));
+        }
+        let id = "urn:uuid:01927f00-0000-7000-8000-000000000001";
+        for word in ["machine", "", "Person"] {
+            assert_eq!(art_of(word), None, "{word:?}");
+            assert!(person_from(id, word).is_none(), "{word:?}");
+        }
     }
 }

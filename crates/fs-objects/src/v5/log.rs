@@ -119,7 +119,7 @@ pub async fn log(
         return Ok(());
     }
     let aid = id_text(new_id(now)?);
-    let [pid, part, pabzug] = person_values(actor);
+    let [pid, part, pabzug] = person_values(actor)?;
     let row = vec![
         text(&aid),
         text(kind.word()),

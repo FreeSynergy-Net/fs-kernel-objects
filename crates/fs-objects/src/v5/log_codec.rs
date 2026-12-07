@@ -96,12 +96,12 @@ pub fn encode(v: Option<&LogValue>) -> Result<(Option<&'static str>, [Value; SID
             "iri"
         }
         LogValue::Person(p) => {
-            let [a, b, d] = person_values(p);
+            let [a, b, d] = person_values(p)?;
             (c[3], c[4], c[5]) = (a, b, d);
             "person"
         }
         LogValue::Attendee(Attendee::Actor(p)) => {
-            let [a, b, d] = person_values(p);
+            let [a, b, d] = person_values(p)?;
             c[6] = text("actor");
             (c[7], c[8], c[9]) = (a, b, d);
             "attendee"

@@ -28,6 +28,6 @@ fn ids_dates_times_and_persons_round_trip() {
         art: PersonArt::Group,
         abzug: Some(id),
     };
-    let v = person_values(&p);
+    let v = person_values(&p).unwrap();
     assert_eq!(person_of(&v.to_vec(), 0).unwrap(), p);
 }

@@ -43,6 +43,12 @@ impl From<turso::Error> for Error {
     }
 }
 
+impl From<fs_types::TypeProblem> for Error {
+    fn from(e: fs_types::TypeProblem) -> Self {
+        Error::Invalid(e.to_string())
+    }
+}
+
 impl From<fs_object_model::ModelError> for Error {
     fn from(e: fs_object_model::ModelError) -> Self {
         match e {

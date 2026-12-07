@@ -83,7 +83,7 @@ pub(super) async fn load_steps(c: &Connection, actor: &str) -> Result<Vec<Step>>
         .map(|r| {
             Ok(Step {
                 id: text(&r[0])?.parse()?,
-                kind: text(&r[1])?.parse()?,
+                kind: crate::kind_of(&text(&r[1])?)?,
                 target: opt_text(&r[2])?.map(|s| s.parse()).transpose()?,
                 redacted: int(&r[3])? != 0,
             })

@@ -10,6 +10,8 @@ publish = ["freesynergy"]
 
 [dependencies]
 # No store, no runtime, no database: only the data types and their JSON names.
+# The one `ObjectId` of the family (OM-10).
+fs-types = { version = "0.1.2", registry = "freesynergy", features = ["serde", "v7"] }
 serde = { version = "1", features = ["derive"] }
 uuid = { version = "1", features = ["v7", "serde"] }
 chrono = { version = "0.4", default-features = false, features = ["std", "clock", "serde"] }

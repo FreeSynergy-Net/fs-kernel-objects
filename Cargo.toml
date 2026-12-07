@@ -2,6 +2,10 @@
 resolver = "2"
 members = ["crates/fs-object-model", "crates/fs-objects"]
 
+# Branch only, never on main: `ObjectId` / `ActivityKind` of fs-types are not released yet (0.6.0 bundle, OM-10).
+[patch.freesynergy]
+fs-types = { git = "https://github.com/FreeSynergy-Net/fs-kernel-types", rev = "8f965b4bf334f7e8c135b15cbc1e6aded058c235" }
+
 [workspace.package]
 version = "0.2.0"
 edition = "2024"

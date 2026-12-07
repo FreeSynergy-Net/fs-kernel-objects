@@ -80,16 +80,16 @@ pub fn new_id(now_ms: i64) -> Result<ObjectId> {
     Ok(ObjectId(b))
 }
 
-/// The v4 id of a v5 id (the only place where `uuid` shows: the edge to the v4 API).
+/// The v4 id of a v5 id: the same type, checked for version 7 at the edge to the v4 API.
 ///
 /// # Errors
 /// `Invalid` when the bytes are not a `UUIDv7` (an id from [`new_id`] always is).
 pub fn to_v4(id: ObjectId) -> crate::Result<crate::ObjectId> {
-    Ok(crate::ObjectId::from_uuid(uuid::Uuid::from_bytes(id.0))?)
+    Ok(crate::ObjectId::from_uuid(id.as_uuid())?)
 }
 
 /// The v5 id of a v4 id.
 #[must_use]
 pub fn from_v4(id: crate::ObjectId) -> ObjectId {
-    ObjectId(*id.as_uuid().as_bytes())
+    id
 }

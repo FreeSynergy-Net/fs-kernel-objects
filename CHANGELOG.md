@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## Unreleased
+
+- Break: `ObjectId` and `ActivityKind` are now those of `fs-types` (re-exported under the same paths; stored and wire form unchanged). `ObjectId` has no `Default` any more; refusing an id or an activity word returns `fs_types::TypeProblem` instead of `ModelError` / `Error::Invalid`. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Bruch: `ObjectId` und `ActivityKind` sind jetzt die aus `fs-types` (unter denselben Pfaden; gespeicherte Form und Wire-Form unveraendert). `ObjectId` hat kein `Default` mehr; eine abgelehnte id oder ein abgelehntes Wort liefert `fs_types::TypeProblem`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.2.0
 
 - Fix (security): a person kind this version does not know (`PersonArt` is `non_exhaustive`) is refused with `unknown-person-kind` instead of being stored as `person`. Both write paths (store and `v5`). Break: `v5::codec::art_word` and `v5::codec::person_values` now return a `Result`, so this is a break (0.2.0), not a patch. Written with AI help (Claude Sonnet 5.5, worker).

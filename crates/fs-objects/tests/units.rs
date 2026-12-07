@@ -266,10 +266,10 @@ async fn the_standard_bodies_refuse() {
 
 #[test]
 fn a_model_error_becomes_error_invalid_with_the_same_text_through_question_mark() {
-    fn parse(s: &str) -> fs_objects::Result<ObjectId> {
-        Ok(s.parse::<ObjectId>()?)
+    fn parse(s: &str) -> fs_objects::Result<ActivityId> {
+        Ok(s.parse::<ActivityId>()?)
     }
-    let why = match "not-a-uuid".parse::<ObjectId>().unwrap_err() {
+    let why = match "not-a-uuid".parse::<ActivityId>().unwrap_err() {
         ModelError::Invalid(why) => why,
         other => panic!("unexpected {other:?}"),
     };

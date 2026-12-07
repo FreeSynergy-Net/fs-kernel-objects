@@ -47,7 +47,7 @@ pub use model::{
     ObjectId, StoreId, StoredObject, Timestamp,
 };
 pub use model::{By, FieldClash, Origin, Outcome, Recorded, Write};
-pub(crate) use model::{art_word, person_from};
+pub(crate) use model::{art_word, kind_of, person_from};
 pub use store::{
     ActivityFilter, ChangeFilter, CompactionReport, Cond, LargeOriginals, LogEntry, LogStats, Op,
     Order, OriginalRef, PurgeReport, Query, Retention, Store, StoreInfo, TimeField, UndoState,

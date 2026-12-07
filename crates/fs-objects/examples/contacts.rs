@@ -19,7 +19,7 @@ fn s(v: &Value) -> Option<&str> {
 
 /// `urn:uuid:<v7>` -> `ObjectId`, so re-imports update instead of duplicating.
 fn id_from_uid(uid: &str) -> ObjectId {
-    uid.parse().unwrap_or_default()
+    uid.parse().unwrap_or_else(|_| ObjectId::new())
 }
 
 /// ADR 0032: envelope `name` derived from the content (`name.full` in JSContact).

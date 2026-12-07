@@ -69,7 +69,7 @@ pub(super) fn decode_object(row: &[Value]) -> Result<StoredObject> {
 pub(super) fn decode_activity(r: &[Value]) -> Result<Activity> {
     Ok(Activity {
         id: text(&r[0])?.parse()?,
-        kind: text(&r[1])?.parse()?,
+        kind: crate::kind_of(&text(&r[1])?)?,
         object: text(&r[2])?.parse()?,
         actor: text(&r[3])?,
         at: ts_from_micros(int(&r[4])?)?,

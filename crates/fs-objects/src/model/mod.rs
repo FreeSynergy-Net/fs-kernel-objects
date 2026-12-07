@@ -9,6 +9,7 @@ mod person_text;
 mod store_id;
 mod write;
 
+pub(crate) use activity::kind_of;
 pub use activity::{Activity, ActivityKind, ChangeSet};
 pub use fs_object_model::{ActivityId, DpvCategory, Envelope, ObjectId, Timestamp};
 pub use object::{Blob, IndexFields, StoredObject};

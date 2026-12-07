@@ -179,7 +179,7 @@ async fn a_v4_id_is_refused_by_write_by() {
     let v4 = uuid::Uuid::new_v4();
     assert!(matches!(
         ObjectId::from_uuid(v4),
-        Err(fs_objects::ModelError::Invalid(_))
+        Err(fs_types::TypeProblem::BadId)
     ));
     assert!(v4.to_string().parse::<ObjectId>().is_err());
     let mut o = note("a", "1");

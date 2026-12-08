@@ -10,6 +10,7 @@
 #![allow(clippy::many_single_char_names)]
 
 pub mod check;
+mod checksum;
 pub mod codec;
 pub mod conn;
 pub mod envelope;

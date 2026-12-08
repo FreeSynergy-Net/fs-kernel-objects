@@ -6,11 +6,10 @@ use std::collections::HashMap;
 use std::sync::{Mutex, PoisonError};
 
 use async_trait::async_trait;
-use fs_types::{BasicValue, FileRef, MediaType, Reference};
+use fs_types::{BasicValue, FileRef, MediaType};
 
-use super::codec::invalid;
+use super::checksum::Checksum;
 use super::error::{Error, Result};
-use super::original::{hex32, sha256_hex};
 
 /// Read and write files by reference.
 #[async_trait]
@@ -19,6 +18,11 @@ pub trait FileStore: Send + Sync {
     async fn read(&self, f: &FileRef) -> Result<Vec<u8>>;
     /// Keep bytes; the reference carries their checksum.
     async fn write(&self, bytes: Vec<u8>, media: &MediaType) -> Result<FileRef>;
+}
+
+/// The refusal of every store for a reference it has no file for.
+pub(super) fn no_such_file(f: &FileRef) -> Error {
+    Error::Unavailable(format!("no such file {}", f.iri.canonical()))
 }
 
 /// Files in memory (tests, and programs before fs-files is wired in).
@@ -31,22 +35,12 @@ impl MemoryFiles {
     /// # Errors
     /// `Unavailable` when the reference cannot be built (never in practice: it is made from hex).
     pub fn put(&self, bytes: &[u8], media: &MediaType) -> Result<FileRef> {
-        let hex = sha256_hex(bytes);
-        let mut sha = [0_u8; 32];
-        for (i, b) in sha.iter_mut().enumerate() {
-            *b = u8::from_str_radix(&hex[2 * i..2 * i + 2], 16).unwrap_or(0);
-        }
-        let iri = Reference::parse(&format!("urn:sha256:{hex}"))
-            .map_err(|_| Error::Unavailable("no reference for a checksum".into()))?;
+        let file = Checksum::of(bytes).file_ref(media)?;
         self.0
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
-            .insert(iri.canonical(), bytes.to_vec());
-        Ok(FileRef {
-            iri,
-            sha256: sha,
-            media_type: media.clone(),
-        })
+            .insert(file.iri.canonical(), bytes.to_vec());
+        Ok(file)
     }
 }
 
@@ -59,15 +53,7 @@ impl FileStore for MemoryFiles {
             .unwrap_or_else(PoisonError::into_inner)
             .get(&f.iri.canonical())
             .cloned();
-        let bytes = bytes
-            .ok_or_else(|| Error::Unavailable(format!("no such file {}", f.iri.canonical())))?;
-        if sha256_hex(&bytes) != hex32(&f.sha256) {
-            return Err(invalid(
-                "source",
-                "the checksum of the file differs from its reference",
-            ));
-        }
-        Ok(bytes)
+        Checksum::promised(f).admit(bytes.ok_or_else(|| no_such_file(f))?)
     }
 
     async fn write(&self, bytes: Vec<u8>, media: &MediaType) -> Result<FileRef> {

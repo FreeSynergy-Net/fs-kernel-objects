@@ -2,12 +2,14 @@
 #![cfg(feature = "v5")]
 #![allow(clippy::many_single_char_names)]
 
+mod common_files;
 mod common_v5;
 
+use common_files::file_store_conforms;
 use common_v5::{actor, count, domain, id, store};
 use fs_objects::v5::Error;
 use fs_objects::v5::envelope::insert;
-use fs_objects::v5::files::{FileStore, MemoryFiles};
+use fs_objects::v5::files::MemoryFiles;
 use fs_objects::v5::original::{NewOrigin, original_iri, original_of, record, sha256_hex};
 use fs_types::{BasicValue, MediaType, Reference, Revision};
 
@@ -104,17 +106,8 @@ async fn only_the_channels_a_domain_reported_are_accepted() {
 }
 
 #[tokio::test]
-async fn the_memory_file_store_checks_the_checksum() {
-    let f = MemoryFiles::default();
-    let media = MediaType("text/plain".into());
-    let r = f.write(b"hello".to_vec(), &media).await.unwrap();
-    assert_eq!(f.read(&r).await.unwrap(), b"hello");
-    let mut wrong = r.clone();
-    wrong.sha256 = [0; 32];
-    assert!(matches!(f.read(&wrong).await, Err(Error::Invalid(_))));
-    let mut absent = r;
-    absent.iri = Reference::parse("urn:sha256:00").unwrap();
-    assert!(matches!(f.read(&absent).await, Err(Error::Unavailable(_))));
+async fn the_memory_file_store_keeps_the_contract() {
+    file_store_conforms(&MemoryFiles::default()).await;
 }
 
 #[tokio::test]

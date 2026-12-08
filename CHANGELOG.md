@@ -2,7 +2,10 @@
 
 Version = tag.
 
-## Unreleased
+## 0.2.1
+
+- `v5::setting`: step 7 of the domain `settings` (schema version 7): table `settings_program_rule (key, rule: may | global-only)` and `SettingRows::{program_rules, set_program_rule, clear_program_rule}` with `RuleKey` and `RuleRow`. Each change is one transaction with `rev + 1`; the same rule again or clearing an absent one keeps the `rev`. Steps 1 to 6 and their fingerprints are unchanged; `tables::ALL` now lists eleven tables and `tables::STEPS` seven steps (the array lengths in their types changed). ONE WAY: a settings file at step 7 is `Newer` for an older program. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: `v5::setting`: Schritt 7 der Domäne `settings` (Schema 7): die Tabelle `settings_program_rule` (je Schlüssel `may` oder `global-only`) und die Zeilenfunktionen dazu. Jede Änderung ist eine Transaktion mit `rev + 1`; ohne Änderung bleibt die `rev`. `tables::ALL` und `tables::STEPS` sind länger geworden. EINWEG: eine settings-Datei mit Schritt 7 ist für ein älteres Programm `Newer`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 
 - New: `v5::DiskFiles`, the first `FileStore` on disk (a further kind beside `MemoryFiles`): one folder, the name of a file is the SHA-256 of its bytes; written by temporary file and atomic rename; no link is followed at the folder or a file; Unix: folder 0700, files 0600; Windows: the access list of the parent folder. Not encrypted, no purge. The `v5` feature now needs `tempfile`.
 - New: `Col::check` (the column judges its own value); `v5::typed::check_value` stays.

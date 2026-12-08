@@ -69,7 +69,7 @@ async fn ka13_a_failing_integrity_check_is_broken_integrity() {
     let (page, size) = index_page(name).await;
     assert_eq!(
         Store::inspect(name, &DOMAIN).await.unwrap(),
-        Fits { found: 6 }
+        Fits { found: 7 }
     );
     let mut bytes = std::fs::read(&p).unwrap();
     let from = (page - 1) * size + 8; // keep the page header, empty the cells

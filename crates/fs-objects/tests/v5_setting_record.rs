@@ -157,7 +157,7 @@ async fn a_file_at_step_5_gets_step_6_and_keeps_its_rows() {
     };
     let s = SettingRows::open(path, at(3)).await.unwrap();
     let version = "SELECT version FROM fs_domain WHERE prefix = 'settings'";
-    assert_eq!(rows(&s, version).await, vec![vec![Value::Integer(6)]]);
+    assert_eq!(rows(&s, version).await, vec![vec![Value::Integer(7)]]);
     assert_eq!(rows(&s, values).await, old);
     let columns = "SELECT logical FROM fs_column WHERE tbl LIKE 'settings_record_%'";
     let logical = rows(&s, columns).await;

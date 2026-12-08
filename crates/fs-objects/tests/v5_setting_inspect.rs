@@ -7,7 +7,7 @@ mod common_setting;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use common_setting::{DOMAIN7, at, dir, file};
+use common_setting::{DOMAIN8, at, dir, file};
 use fs_objects::v5::Inspect::{Absent, Broken, Fits, Newer};
 use fs_objects::v5::setting::SettingRows;
 use fs_objects::v5::setting::tables::{ALL, DOMAIN, STEPS};
@@ -66,7 +66,7 @@ async fn ka13_inspect_looks_without_touching() {
         let s = SettingRows::open(p.to_str().unwrap(), at(1)).await.unwrap();
         SettingRows::new(&s).await.unwrap().rev().await.unwrap();
     }
-    assert_eq!(looks(&p, &DOMAIN).await, Fits { found: 6 });
+    assert_eq!(looks(&p, &DOMAIN).await, Fits { found: 7 });
     // Half of a valid file (the main file only, 2 KiB of the first page): the engine cannot open it.
     let full = std::fs::read(&p).unwrap();
     let half = d.path().join("half.db");
@@ -111,18 +111,20 @@ async fn ka13_inspect_looks_without_touching() {
             }
         );
     }
-    // Newer: seven steps against six known. Fits: the same file for a program that knows seven.
+    // Newer: eight steps against seven known. Fits: the same file for a program that knows eight.
     let newer = d.path().join("newer.db");
-    valid(&newer, &DOMAIN7).await;
-    assert_eq!(looks(&newer, &DOMAIN).await, Newer { found: 7, known: 6 });
-    assert_eq!(looks(&newer, &DOMAIN7).await, Fits { found: 7 });
+    valid(&newer, &DOMAIN8).await;
+    assert_eq!(looks(&newer, &DOMAIN).await, Newer { found: 8, known: 7 });
+    assert_eq!(looks(&newer, &DOMAIN8).await, Fits { found: 8 });
     // An older file fits a program that knows more; a changed step is `steps`.
-    assert_eq!(looks(&p, &DOMAIN7).await, Fits { found: 6 });
+    assert_eq!(looks(&p, &DOMAIN8).await, Fits { found: 7 });
     let other = Domain::new(
         "settings",
         "x",
         &ALL,
-        &[STEPS[0], STEPS[2], STEPS[1], STEPS[3], STEPS[4], STEPS[5]],
+        &[
+            STEPS[0], STEPS[2], STEPS[1], STEPS[3], STEPS[4], STEPS[5], STEPS[6],
+        ],
     );
     assert_eq!(looks(&p, &other).await, Broken { cause: "steps" });
     // A foreign domain in the file is not ours.
@@ -157,8 +159,8 @@ async fn ka13_inspect_works_on_a_read_only_file_in_a_read_only_folder() {
     let newer = looks(&p, &Domain::new("settings", "x", &ALL, &STEPS[..3])).await;
     set(0o644);
     std::fs::set_permissions(d.path(), std::fs::Permissions::from_mode(0o755)).unwrap();
-    assert_eq!(got, Fits { found: 6 });
-    assert_eq!(newer, Newer { found: 6, known: 3 });
+    assert_eq!(got, Fits { found: 7 });
+    assert_eq!(newer, Newer { found: 7, known: 3 });
 }
 
 /// KA13 (foreign file): a valid SQLite file that is not a store (no registry) is `Broken` and stays byte-identical: looking at

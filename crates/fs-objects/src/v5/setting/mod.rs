@@ -12,6 +12,7 @@ mod rows_index;
 mod rows_instance;
 mod rows_lock;
 mod rows_record;
+mod rows_rule;
 pub mod tables;
 
 use fs_types::{ObjectId, Reference, Utc};
@@ -186,6 +187,19 @@ pub enum Outcome {
         /// The revision (unchanged).
         rev: i64,
     },
+}
+
+/// The key of a program rule: not empty (checked once, in `new`).
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub struct RuleKey(String);
+
+/// The person's stored answer for one key (the program maps it 1:1 to its own).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RuleRow {
+    /// A program may change the setting for itself.
+    May,
+    /// The setting is changed globally only.
+    GlobalOnly,
 }
 
 /// The typed row functions: a borrow of a store on which [`DOMAIN`] is registered (checked once in `new`).

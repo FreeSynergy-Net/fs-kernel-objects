@@ -4,7 +4,7 @@
 
 mod common_setting;
 
-use common_setting::{DOMAIN6, at, dir, file};
+use common_setting::{DOMAIN7, at, dir, file};
 use fs_objects::v5::check::{Rule, typed};
 use fs_objects::v5::setting::tables::{ALL, DOMAIN, STEPS};
 use fs_objects::v5::setting::{PlaceRow, Prim, ScopeRow, SettingRows, Writer};
@@ -19,7 +19,7 @@ const TASKS: Table = Table {
 };
 const TASKS_DOMAIN: Domain = Domain::new("tasks", "t", &[TASKS], &[Step::Create(&[TASKS])]);
 
-const CHANGED: [Step; 5] = [
+const CHANGED: [Step; 6] = [
     STEPS[0],
     Step::Sql(
         "CREATE TRIGGER settings_instance_log_no_update BEFORE UPDATE ON settings_instance_log BEGIN SELECT RAISE(ABORT, 'other'); END",
@@ -27,6 +27,7 @@ const CHANGED: [Step; 5] = [
     STEPS[2],
     STEPS[3],
     STEPS[4],
+    STEPS[5],
 ];
 const OTHER: Domain = Domain::new("settings", "x", &ALL, &CHANGED);
 
@@ -34,9 +35,9 @@ async fn rows(s: &Store, sql: &str) -> Vec<Vec<turso::Value>> {
     s.read().await.query(sql, Vec::new()).await.unwrap()
 }
 
-/// KA1: version 5, seven tables in `fs_column`; registering twice changes nothing.
+/// KA1: version 6, ten tables in `fs_column`; registering twice changes nothing.
 #[tokio::test]
-async fn ka1_domain_registers_once_at_version_5() {
+async fn ka1_domain_registers_once_at_version_6() {
     let s = Store::open(":memory:", 0).await.unwrap();
     s.register_domain(&DOMAIN, 1).await.unwrap();
     let applied = rows(
@@ -59,7 +60,7 @@ async fn ka1_domain_registers_once_at_version_5() {
             "SELECT version FROM fs_domain WHERE prefix = 'settings'"
         )
         .await,
-        vec![vec![turso::Value::Integer(5)]]
+        vec![vec![turso::Value::Integer(6)]]
     );
     assert_eq!(
         rows(
@@ -74,7 +75,7 @@ async fn ka1_domain_registers_once_at_version_5() {
         rows(&s, "SELECT seq FROM fs_step WHERE domain = 'settings'")
             .await
             .len(),
-        5
+        6
     );
     assert_eq!(
         rows(&s, "SELECT id FROM settings_profile").await.len(),
@@ -107,17 +108,17 @@ async fn ka2_a_second_domain_is_refused_in_both_orders() {
     assert!(SettingRows::new(&t).await.is_err(), "not registered");
 }
 
-/// KA12: a store of 6 steps opened by a program of 5 is `Newer`; a changed step 2 is `StepMismatch`.
+/// KA12: a store of 7 steps opened by a program of 6 is `Newer`; a changed step 2 is `StepMismatch`.
 #[tokio::test]
 async fn ka12_newer_store_and_changed_step() {
     let s = Store::open(":memory:", 0).await.unwrap();
-    s.register_domain(&DOMAIN6, 1).await.unwrap();
+    s.register_domain(&DOMAIN7, 1).await.unwrap();
     assert_eq!(
         s.register_domain(&DOMAIN, 2).await,
         Err(Error::Newer {
             domain: "settings".into(),
-            found: 6,
-            known: 5
+            found: 7,
+            known: 6
         })
     );
     let s = Store::open(":memory:", 0).await.unwrap();
@@ -169,14 +170,14 @@ async fn ka16_a_column_is_added_by_a_new_step() {
         .unwrap();
     }
     let s = Store::open(path, 3).await.unwrap();
-    s.register_domain(&DOMAIN6, 4).await.unwrap();
+    s.register_domain(&DOMAIN7, 4).await.unwrap();
     assert_eq!(
         rows(
             &s,
             "SELECT version FROM fs_domain WHERE prefix = 'settings'"
         )
         .await,
-        vec![vec![turso::Value::Integer(6)]]
+        vec![vec![turso::Value::Integer(7)]]
     );
     assert_eq!(
         rows(&s, "SELECT key, v_int, note FROM settings_value").await,

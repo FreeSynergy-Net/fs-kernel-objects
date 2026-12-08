@@ -4,6 +4,7 @@ Version = tag.
 
 ## Unreleased
 
+- `v5::setting`: step 6 of the domain `settings` (schema version 6): tables `settings_record_node`, `settings_record_value`, `settings_record_lock` and the row functions `SettingRows::{records, record_earlier, put_record, remove_record, record_lock, set_record_lock}` with `RecordNode`. Each write is one transaction with `rev + 1`. Steps 1 to 5 and their fingerprints are unchanged; `tables::ALL` now lists ten tables and `tables::STEPS` six steps. ONE WAY: a settings file at step 6 is `Newer` for an older program. Written with AI help (Claude Sonnet 5.5, worker).
 - `fs-object-model`: builds on `wasm32-unknown-unknown`. For this target only, `uuid` gets its feature `js`: random bytes come from Web Crypto, with no fallback. A JavaScript host is required. Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch: `fs-object-model` baut auf `wasm32-unknown-unknown`. Nur für dieses Ziel bekommt `uuid` das feature `js`: Zufall aus Web Crypto, ohne Ersatzweg. Ein JavaScript-Host ist nötig. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 

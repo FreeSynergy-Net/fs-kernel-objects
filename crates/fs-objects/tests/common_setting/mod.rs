@@ -4,7 +4,8 @@
 use std::path::PathBuf;
 
 use fs_objects::v5::setting::tables::{
-    ACTIVE, INSTANCE_LOCK, INSTANCE_LOG, INSTANCE_VALUE, PROFILE, REV, STEPS, VALUE,
+    ACTIVE, INSTANCE_LOCK, INSTANCE_LOG, INSTANCE_VALUE, PROFILE, RECORD_LOCK, RECORD_NODE,
+    RECORD_VALUE, REV, STEPS, VALUE,
 };
 use fs_objects::v5::setting::{Actor, SettingRows};
 use fs_objects::v5::spec::Logical::{Enum, FreeText, Int, Iri, Text, Utc as UtcCol};
@@ -57,10 +58,12 @@ pub fn invalid_is<T: std::fmt::Debug>(
     matches!(r, Err(fs_objects::v5::Error::Invalid(p)) if p.iter().any(|x| x.field == field && x.reason == reason))
 }
 
-/// The five steps plus one more: a column appended to `settings_value`.
+/// The six steps plus one more: a column appended to `settings_value`.
 pub const NOTE_STEP: Step = Step::Sql("ALTER TABLE settings_value ADD COLUMN note TEXT");
-pub const STEPS6: [Step; 6] = [STEPS[0], STEPS[1], STEPS[2], STEPS[3], STEPS[4], NOTE_STEP];
-const VALUE_COLS6: [Col; 12] = [
+pub const STEPS7: [Step; 7] = [
+    STEPS[0], STEPS[1], STEPS[2], STEPS[3], STEPS[4], STEPS[5], NOTE_STEP,
+];
+const VALUE_COLS7: [Col; 12] = [
     Col::req("profile", Int),
     Col::req("scope", Enum(fs_objects::v5::setting::tables::SCOPE)),
     Col::req("program", Text),
@@ -74,17 +77,20 @@ const VALUE_COLS6: [Col; 12] = [
     Col::opt("changed_via", Text),
     Col::opt("note", FreeText),
 ];
-const VALUE6: Table = Table {
-    cols: &VALUE_COLS6,
+const VALUE7: Table = Table {
+    cols: &VALUE_COLS7,
     ..VALUE
 };
-const ALL6: [Table; 7] = [
+const ALL7: [Table; 10] = [
     REV,
     PROFILE,
     ACTIVE,
-    VALUE6,
+    VALUE7,
     INSTANCE_VALUE,
     INSTANCE_LOCK,
     INSTANCE_LOG,
+    RECORD_NODE,
+    RECORD_VALUE,
+    RECORD_LOCK,
 ];
-pub const DOMAIN6: Domain = Domain::new("settings", "six steps", &ALL6, &STEPS6);
+pub const DOMAIN7: Domain = Domain::new("settings", "seven steps", &ALL7, &STEPS7);

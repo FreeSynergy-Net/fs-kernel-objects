@@ -1,7 +1,8 @@
 //! The table family `settings_*` (ADR 0100, PLAN section 5.2): the values of a person, the profile index with tombstones, the
-//! admin's instance defaults, their locks and the append-only instance log. One source for the DDL and for `fs_column`.
+//! admin's instance defaults, their locks, the append-only instance log and the profile records (step 6). One source for the DDL
+//! and for `fs_column`.
 //!
-//! Pattern: Value Object (const table specs), as the typed tables of the programs. Schema version = number of steps = 5.
+//! Pattern: Value Object (const table specs), as the typed tables of the programs. Schema version = number of steps = 6.
 //! Written by Claude (Anthropic) as a probe; see CHANGELOG.
 
 use crate::v5::migrate::Step;
@@ -154,8 +155,65 @@ pub const INSTANCE_LOG: Table = Table {
     indexes: &["CREATE INDEX IF NOT EXISTS settings_instance_log_at ON settings_instance_log (at)"],
 };
 
-/// The seven tables after the last step.
-pub const ALL: [Table; 7] = [
+/// `settings_record_node.slot` and `settings_record_value.slot`: the content now and the one before the last write.
+pub const SLOT: &[&str] = &["now", "earlier"];
+
+/// The records of the kind `Profile` by subject (instance file only; NOT `settings_profile`, the person's named profiles): one
+/// row per node of the record's tree, in pre-order (`seq` 0 = the root, `parent` = the `seq` above). `name` = the root's id.
+pub const RECORD_NODE: Table = Table {
+    name: "settings_record_node",
+    cols: &[
+        Col::req("subject", Text),
+        Col::req("name", FreeText),
+        Col::req("slot", Enum(SLOT)),
+        Col::req("seq", Int),
+        Col::opt("parent", Int),
+        Col::req("id", FreeText),
+        Col::req("kind", Text),
+        Col::req("role", Text),
+        Col::req("kept", Utc),
+    ],
+    constraints: &[
+        "PRIMARY KEY (subject, name, slot, seq)",
+        "CHECK ((seq = 0) = (parent IS NULL))",
+        "CHECK (parent < seq)",
+    ],
+    indexes: &[],
+};
+
+/// The values of one node, in their order (`pos`); they go with their node.
+pub const RECORD_VALUE: Table = Table {
+    name: "settings_record_value",
+    cols: &[
+        Col::req("subject", Text),
+        Col::req("name", FreeText),
+        Col::req("slot", Enum(SLOT)),
+        Col::req("seq", Int),
+        Col::req("pos", Int),
+        Col::req("path", Text),
+        Col::req("text", FreeText),
+    ],
+    constraints: &[
+        "PRIMARY KEY (subject, name, slot, seq, pos)",
+        "FOREIGN KEY (subject, name, slot, seq) REFERENCES settings_record_node(subject, name, slot, seq) ON DELETE CASCADE",
+    ],
+    indexes: &[],
+};
+
+/// The instance's lock on a record name. No foreign key: a lock outlives the removal of its record.
+pub const RECORD_LOCK: Table = Table {
+    name: "settings_record_lock",
+    cols: &[
+        Col::req("subject", Text),
+        Col::req("name", FreeText),
+        Col::req("reason", FreeText),
+    ],
+    constraints: &["PRIMARY KEY (subject, name)", "CHECK (trim(reason) <> '')"],
+    indexes: &[],
+};
+
+/// The seven tables of step 1. Never changes: the fingerprint of step 1 is made of it.
+const FIRST: [Table; 7] = [
     REV,
     PROFILE,
     ACTIVE,
@@ -165,10 +223,27 @@ pub const ALL: [Table; 7] = [
     INSTANCE_LOG,
 ];
 
-/// Schema version = number of steps (`registry.rs:4`) = 5. Later columns: append `Step::Sql("ALTER TABLE ... ADD COLUMN ...")` and
+/// The tables of step 6.
+const RECORDS: [Table; 3] = [RECORD_NODE, RECORD_VALUE, RECORD_LOCK];
+
+/// The ten tables after the last step.
+pub const ALL: [Table; 10] = [
+    REV,
+    PROFILE,
+    ACTIVE,
+    VALUE,
+    INSTANCE_VALUE,
+    INSTANCE_LOCK,
+    INSTANCE_LOG,
+    RECORD_NODE,
+    RECORD_VALUE,
+    RECORD_LOCK,
+];
+
+/// Schema version = number of steps (`registry.rs:4`) = 6. Later columns: append `Step::Sql("ALTER TABLE ... ADD COLUMN ...")` and
 /// update the `Table` above (`fs_column` = shape after the last step). Never RENAME (ADR 0086 addendum, turso bug).
-pub const STEPS: [Step; 5] = [
-    Step::Create(&ALL),
+pub const STEPS: [Step; 6] = [
+    Step::Create(&FIRST),
     Step::Sql(
         "CREATE TRIGGER settings_instance_log_no_update BEFORE UPDATE ON settings_instance_log \
          BEGIN SELECT RAISE(ABORT, 'the instance log is append-only'); END",
@@ -181,9 +256,10 @@ pub const STEPS: [Step; 5] = [
     Step::Sql(
         "INSERT INTO settings_profile (id, name, name_key, created, deleted) VALUES (0, NULL, NULL, 0, NULL)",
     ),
+    Step::Create(&RECORDS),
 ];
 
-/// The domain `settings` (prefix, tables, five steps).
+/// The domain `settings` (prefix, tables, six steps).
 pub const DOMAIN: Domain = Domain::new(
     PREFIX,
     "FreeSynergy settings (ADR 0100): values, profiles, instance defaults, locks, log",

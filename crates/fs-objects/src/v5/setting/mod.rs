@@ -11,6 +11,7 @@ mod rows;
 mod rows_index;
 mod rows_instance;
 mod rows_lock;
+mod rows_record;
 pub mod tables;
 
 use fs_types::{ObjectId, Reference, Utc};
@@ -18,6 +19,7 @@ use fs_types::{ObjectId, Reference, Utc};
 use super::Store;
 
 pub use batch::SettingOp;
+pub use rows_record::RecordNode;
 pub use tables::{DOMAIN, PREFIX};
 
 /// A stored value: the three storage classes (no edge to fs-settings `Raw`; the server maps 1:1).

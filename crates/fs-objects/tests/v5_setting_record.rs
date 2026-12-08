@@ -1,4 +1,4 @@
-//! Profile records, the rows (step 6): cut cases 11 (a failing write changes nothing, one `rev` per write) and 12 (a file at
+//! Profile records, the rows (step 6): cut cases 11 (a failing write changes nothing, one `rev` per write, none for a no-op) and 12 (a file at
 //! step 5 gets step 6 and keeps its rows; no blob column; an empty lock reason is refused), plus the keeping itself.
 #![cfg(feature = "v5")]
 
@@ -123,8 +123,12 @@ async fn a_failing_write_changes_nothing_and_each_write_is_one_rev() {
         Some("b")
     );
     assert_eq!(r.remove_record("settings", "p").await.unwrap(), 5);
-    assert_eq!(r.remove_record("settings", "absent").await.unwrap(), 6);
-    assert_eq!(r.set_record_lock("settings", "p", None).await.unwrap(), 7);
+    // A no-op keeps the rev: an absent or already removed name, a lock that is not there.
+    assert_eq!(r.remove_record("settings", "absent").await.unwrap(), 5);
+    assert_eq!(r.remove_record("settings", "p").await.unwrap(), 5);
+    assert_eq!(r.set_record_lock("settings", "p", None).await.unwrap(), 6);
+    assert_eq!(r.set_record_lock("settings", "p", None).await.unwrap(), 6);
+    assert_eq!(r.rev().await.unwrap(), 6);
 }
 
 /// Case 12.

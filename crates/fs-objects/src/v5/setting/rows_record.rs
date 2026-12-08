@@ -6,7 +6,7 @@
 use fs_types::Utc;
 
 use super::SettingRows;
-use super::prim::bump;
+use super::prim::{bump, revision};
 use super::tables::{RECORD_LOCK, RECORD_NODE, RECORD_VALUE};
 use crate::v5::codec::{damaged, get_int, get_opt_int, get_text, int, invalid, opt_int, text};
 use crate::v5::conn::Conn;
@@ -135,14 +135,15 @@ async fn delete(c: &Conn<'_>, subject: &str, name: &str, slot: &str) -> Result<(
     .map(|_| ())
 }
 
-/// The content now (if there is one) becomes the earlier one; without it the earlier one stays.
-async fn retire(c: &Conn<'_>, subject: &str, name: &str) -> Result<()> {
-    if let Some(old) = load(c, subject, Some(name), NOW).await?.pop() {
-        delete(c, subject, name, EARLIER).await?;
-        delete(c, subject, name, NOW).await?;
-        insert(c, subject, name, EARLIER, &old.nodes, old.at).await?;
-    }
-    Ok(())
+/// The content now (if there is one) becomes the earlier one; without it the earlier one stays. `true` = there was one.
+async fn retire(c: &Conn<'_>, subject: &str, name: &str) -> Result<bool> {
+    let Some(old) = load(c, subject, Some(name), NOW).await?.pop() else {
+        return Ok(false);
+    };
+    delete(c, subject, name, EARLIER).await?;
+    delete(c, subject, name, NOW).await?;
+    insert(c, subject, name, EARLIER, &old.nodes, old.at).await?;
+    Ok(true)
 }
 
 impl SettingRows<'_> {
@@ -189,15 +190,18 @@ impl SettingRows<'_> {
         c.finish(r).await
     }
 
-    /// Removes `name`; its content becomes the earlier one. An absent name keeps everything (still one write).
+    /// Removes `name`; its content becomes the earlier one. Returns the `rev`; an absent name changes nothing and keeps it.
     ///
     /// # Errors
     /// The engine's.
     pub async fn remove_record(&self, subject: &str, name: &str) -> Result<i64> {
         let c = self.store.begin().await?;
         let r = async {
-            retire(&c, subject, name).await?;
-            bump(&c).await
+            if retire(&c, subject, name).await? {
+                bump(&c).await
+            } else {
+                revision(&c).await
+            }
         }
         .await;
         c.finish(r).await
@@ -220,7 +224,7 @@ impl SettingRows<'_> {
         rows.first().map(|r| get_text(r, 0)).transpose()
     }
 
-    /// Sets (`Some` reason) or lifts the lock.
+    /// Sets (`Some` reason) or lifts the lock. Returns the `rev`; lifting a lock that is not there keeps it.
     ///
     /// # Errors
     /// The engine's (an empty reason is refused by the table). Nothing changed then.
@@ -233,18 +237,19 @@ impl SettingRows<'_> {
         let c = self.store.begin().await?;
         let r = async {
             let key = vec![text(subject), text(name)];
-            match reason {
-                Some(why) => {
-                    let mut row = key;
-                    row.push(text(why));
-                    c.upsert(&RECORD_LOCK, &["subject", "name"], row).await?;
-                }
-                None => {
-                    c.exec(
+            if let Some(why) = reason {
+                let mut row = key;
+                row.push(text(why));
+                c.upsert(&RECORD_LOCK, &["subject", "name"], row).await?;
+            } else {
+                let lifted = c
+                    .exec(
                         "DELETE FROM settings_record_lock WHERE subject = ? AND name = ?",
                         key,
                     )
                     .await?;
+                if lifted == 0 {
+                    return revision(&c).await;
                 }
             }
             bump(&c).await

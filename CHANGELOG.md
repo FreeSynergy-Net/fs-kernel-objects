@@ -2,14 +2,12 @@
 
 Version = tag.
 
-## Unreleased
-
-- `v5::setting`: step 6 of the domain `settings` (schema version 6): tables `settings_record_node`, `settings_record_value`, `settings_record_lock` and the row functions `SettingRows::{records, record_earlier, put_record, remove_record, record_lock, set_record_lock}` with `RecordNode`. Each write is one transaction with `rev + 1`. Steps 1 to 5 and their fingerprints are unchanged; `tables::ALL` now lists ten tables and `tables::STEPS` six steps. ONE WAY: a settings file at step 6 is `Newer` for an older program. Written with AI help (Claude Sonnet 5.5, worker).
-- `fs-object-model`: builds on `wasm32-unknown-unknown`. For this target only, `uuid` gets its feature `js`: random bytes come from Web Crypto, with no fallback. A JavaScript host is required. Written with AI help (Claude Sonnet 5.5, worker).
-- Auf Deutsch: `fs-object-model` baut auf `wasm32-unknown-unknown`. Nur für dieses Ziel bekommt `uuid` das feature `js`: Zufall aus Web Crypto, ohne Ersatzweg. Ein JavaScript-Host ist nötig. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
-
 ## 0.2.0
 
+- `v5::setting`: step 6 of the domain `settings` (schema version 6): tables `settings_record_node`, `settings_record_value`, `settings_record_lock` and the row functions `SettingRows::{records, record_earlier, put_record, remove_record, record_lock, set_record_lock}` with `RecordNode`. Each write is one transaction with `rev + 1`; removing an absent record or lifting a lock that is not there changes nothing and keeps the `rev`. Steps 1 to 5 and their fingerprints are unchanged; `tables::ALL` now lists ten tables and `tables::STEPS` six steps. ONE WAY: a settings file at step 6 is `Newer` for an older program. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: `v5::setting`: Schritt 6 der Domäne `settings` (Schema 6): die Tabellen `settings_record_node`, `settings_record_value`, `settings_record_lock` und die Zeilenfunktionen für Profil-Datensätze. Jeder Schreibvorgang ist eine Transaktion mit `rev + 1`; wo sich nichts ändert (Entfernen ohne Datensatz, Entsperren ohne Sperre), bleibt die `rev`. EINWEG: eine settings-Datei mit Schritt 6 ist für ein älteres Programm `Newer`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+- `fs-object-model`: builds on `wasm32-unknown-unknown`. For this target only, `uuid` gets its feature `js`: random bytes come from Web Crypto, with no fallback. A JavaScript host is required. Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: `fs-object-model` baut auf `wasm32-unknown-unknown`. Nur für dieses Ziel bekommt `uuid` das feature `js`: Zufall aus Web Crypto, ohne Ersatzweg. Ein JavaScript-Host ist nötig. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 - Fix (security): a person kind this version does not know (`PersonArt` is `non_exhaustive`) is refused with `unknown-person-kind` instead of being stored as `person`. Both write paths (store and `v5`). Break: `v5::codec::art_word` and `v5::codec::person_values` now return a `Result`, so this is a break (0.2.0), not a patch. Written with AI help (Claude Sonnet 5.5, worker).
 - Auf Deutsch: Fix (Sicherheit): eine Personenart, die diese Fassung nicht kennt, wird mit `unknown-person-kind` abgelehnt, statt als `person` gespeichert zu werden. Beide Schreibwege (Store und `v5`). Bruch: `v5::codec::art_word` und `v5::codec::person_values` liefern jetzt ein `Result`, daher ein Bruch (0.2.0). Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
 

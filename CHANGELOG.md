@@ -2,6 +2,13 @@
 
 Version = tag.
 
+## Unreleased
+
+- New: `v5::DiskFiles`, the first `FileStore` on disk (a further kind beside `MemoryFiles`): one folder, the name of a file is the SHA-256 of its bytes; written by temporary file and atomic rename; no link is followed at the folder or a file; Unix: folder 0700, files 0600; Windows: the access list of the parent folder. Not encrypted, no purge. The `v5` feature now needs `tempfile`.
+- New: `Col::check` (the column judges its own value); `v5::typed::check_value` stays.
+- Written with AI help (Claude Sonnet 5.5, worker).
+- Auf Deutsch: Neu: `v5::DiskFiles`, der erste `FileStore` auf der Platte: ein Ordner, Dateiname = SHA-256 der Bytes, Schreiben über Zwischendatei und atomares Umbenennen, Verknüpfungen am Ordner und an der Datei werden nicht befolgt, Unix 0700/0600. Nicht verschlüsselt, kein Aufräumen. Neu: `Col::check`. Mit KI-Hilfe geschrieben (Claude Sonnet 5.5, worker).
+
 ## 0.2.0
 
 - `v5::setting`: step 6 of the domain `settings` (schema version 6): tables `settings_record_node`, `settings_record_value`, `settings_record_lock` and the row functions `SettingRows::{records, record_earlier, put_record, remove_record, record_lock, set_record_lock}` with `RecordNode`. Each write is one transaction with `rev + 1`; removing an absent record or lifting a lock that is not there changes nothing and keeps the `rev`. Steps 1 to 5 and their fingerprints are unchanged; `tables::ALL` now lists ten tables and `tables::STEPS` six steps. ONE WAY: a settings file at step 6 is `Newer` for an older program. Written with AI help (Claude Sonnet 5.5, worker).

@@ -34,7 +34,7 @@ impl Checksum {
             _ => None,
         };
         let mut sha = [0_u8; 32];
-        for (b, pair) in sha.iter_mut().zip(hex.chunks_exact(2)) {
+        for (b, pair) in sha.iter_mut().zip(hex.as_chunks::<2>().0) {
             *b = nibble(pair[0])? * 16 + nibble(pair[1])?;
         }
         Some(Self(sha))

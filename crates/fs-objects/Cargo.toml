@@ -12,7 +12,7 @@ publish = ["freesynergy"]
 # Helpers for the tests of fs-objects and of the programs that embed it (`testing::owner()`).
 testing = []
 # The v5 typed-table layer (docs/v5-entwurf.md); v4 users do not pull in its OS-randomness dependency.
-v5 = ["dep:getrandom"]
+v5 = ["dep:getrandom", "dep:tempfile"]
 
 [dependencies]
 # Shared basic types (ADR 0085, draft rule R13): no second copy of the time, person or id types here. Required since schema 5 (the owner of every change is a `PersonRef`).
@@ -21,6 +21,8 @@ fs-types = { version = "0.1.2", registry = "freesynergy" }
 fs-object-model = { path = "../fs-object-model", version = "0.2.0", registry = "freesynergy" }
 # OS randomness for UUIDv7 ids (already in the lock through the engine).
 getrandom = { version = "0.3", optional = true }
+# `v5::DiskFiles`: the temporary file beside the target and the atomic rename over it (also on Windows).
+tempfile = { version = "3", optional = true }
 # Pre-1.0 and API-churning: pinned exactly (see DESIGN.md).
 turso = { version = "=0.8.3", default-features = false }
 tokio = { version = "1", features = ["sync", "rt", "macros", "time"] }

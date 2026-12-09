@@ -18,7 +18,7 @@ v5 = ["dep:getrandom", "dep:tempfile"]
 # Shared basic types (ADR 0085, draft rule R13): no second copy of the time, person or id types here. Required since schema 5 (the owner of every change is a `PersonRef`).
 fs-types = { version = "0.1.8", registry = "freesynergy" }
 # The ids and the envelope, without the store (same repo, own package): re-exported by this crate.
-fs-object-model = { path = "../fs-object-model", version = "0.2.1", registry = "freesynergy" }
+fs-object-model = { path = "../fs-object-model", version = "0.3.0", registry = "freesynergy" }
 # OS randomness for UUIDv7 ids (already in the lock through the engine).
 getrandom = { version = "0.3", optional = true }
 # `v5::DiskFiles`: the temporary file beside the target and the atomic rename over it (also on Windows).

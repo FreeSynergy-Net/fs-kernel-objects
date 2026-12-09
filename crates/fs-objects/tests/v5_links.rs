@@ -6,7 +6,7 @@ mod common_v5;
 
 use common_v5::{actor, count, domain, id, store};
 use fs_objects::v5::envelope::{delete_final, insert, trash, untrash};
-use fs_objects::v5::links::{Backlinks, Link, LinkSlot};
+use fs_objects::v5::links::{Backlinks, Link, LinkSlot, Rank};
 use fs_objects::v5::{Error, Store};
 use fs_types::value_kind::{PartName, ValueKindName};
 use fs_types::{CheckedName, ObjectId, RecordAddress, RelativeTo, Revision};
@@ -20,12 +20,11 @@ fn addr(module: &str, id: &str) -> RecordAddress {
     .unwrap()
 }
 fn place(id: &str) -> Link {
-    Link {
-        address: addr("fs-module-place", id),
-        kind: ValueKindName::parse("Location").unwrap(),
-        relative_to: None,
-        main: false,
-    }
+    Link::new(
+        addr("fs-module-place", id),
+        ValueKindName::parse("Location").unwrap(),
+    )
+    .unwrap()
 }
 fn prop(n: &str) -> PartName {
     PartName::parse(n).unwrap()
@@ -56,9 +55,9 @@ async fn who(s: &Store, a: &RecordAddress, p: Option<&str>) -> Vec<ObjectId> {
 #[tokio::test]
 async fn written_with_the_record_and_found_by_address_and_property() {
     let s = store(&[]).await;
-    let mut main = place("0001");
-    main.main = true;
-    main.relative_to = Some(RelativeTo::Start);
+    let main = place("0001")
+        .with_rank(Rank::Main)
+        .with_relative_to(Some(RelativeTo::Start));
     let o = record(
         &s,
         &[
@@ -203,4 +202,11 @@ async fn a_link_of_a_record_that_does_not_exist_is_refused() {
         .await;
     assert!(matches!(c.finish(r).await, Err(Error::Invalid(_))));
     assert_eq!(count(&s, "object_link").await, 0);
+}
+
+#[test]
+fn link_refuses_a_basic_kind() {
+    let basic = ValueKindName::parse("text").unwrap();
+    assert!(basic.as_whole().is_none(), "text is a basic kind");
+    assert!(Link::new(addr("fs-module-place", "0001"), basic).is_err());
 }

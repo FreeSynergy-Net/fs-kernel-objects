@@ -2,6 +2,11 @@
 
 Version = tag.
 
+## 0.3.0
+
+- MT-2 (feature `v5`): link rows of inline-text mentions. New table `object_link` (appended step of the object domain), `v5::links::{Link, Rank, LinkSlot, Backlinks}`: the caller maps each `MentionRow` of `fs-lib-document` (`extract_mentions` / `Inline::mention_rows`; `value: MentionValue { address, kind, relative_to, rank }`) 1:1 to a `Link` and tells a `LinkSlot` to replace the rows in the transaction of the record write; `Backlinks` answers "who links here" (trashed records do not count). `Link` is built only by `Link::new` (refuses a basic kind); `Rank { Plain, Main }` instead of a bare flag. Rows go with the record (cascade).
+- BREAKING (public dependency): `fs-types` 0.1.2 -> 0.1.8 (the 0.0.4 -> 0.1.8 jump of the MT-2 branch; main already used the registry) (`RecordAddress`, `ValueKindName`, `RelativeTo` now in the public v5 API). Every v5 consumer must take fs-types 0.1.8 in the same go. The source is now the registry `freesynergy` (the same package as `fs-lib-document` uses), no longer the git tag: a caller that uses both gets ONE set of types. The repo's `.cargo/config.toml` names the registry index; a caller outside this workspace needs the same `[registries.freesynergy]` entry (index `https://github.com/FreeSynergy-Net/fs-crates`).
+- `v5::log_codec`: `Attendee` is `non_exhaustive` upstream; an unknown variant is refused (`Invalid`), nothing is written.
 ## 0.2.1
 
 - `v5::setting`: step 7 of the domain `settings` (schema version 7): table `settings_program_rule (key, rule: may | global-only)` and `SettingRows::{program_rules, set_program_rule, clear_program_rule}` with `RuleKey` and `RuleRow`. Each change is one transaction with `rev + 1`; the same rule again or clearing an absent one keeps the `rev`. Steps 1 to 6 and their fingerprints are unchanged; `tables::ALL` now lists eleven tables and `tables::STEPS` seven steps (the array lengths in their types changed). ONE WAY: a settings file at step 7 is `Newer` for an older program. Written with AI help (Claude Sonnet 5.5, worker).

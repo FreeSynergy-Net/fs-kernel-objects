@@ -4,7 +4,7 @@
 
 use super::spec::{
     Col,
-    Logical::{Blob, Int, Iri, Local, Ref, Text, Utc},
+    Logical::{Blob, Bool, Int, Iri, Local, Ref, Text, Utc},
     Table,
 };
 use super::tables::{ACTIVITY, ACTIVITY_CHANGE, OBJECTS, SETTING};
@@ -87,6 +87,26 @@ pub const OBJECT_HOLD: Table = Table {
     cols: &[Col::req("object", Ref), Col::opt("until", Utc)],
     constraints: &["PRIMARY KEY (object)", FK_OBJECT],
     indexes: &[],
+};
+
+/// One link of a record value: the record `object` holds, in its property `property` (value number `seq`), a mention of
+/// the record at `address` (`freesynergy://<site>/<module>?id=<id>`, the canonical text of a `RecordAddress`, written at
+/// this edge only). The rows are derived from the value and written in the same transaction as the record, so they
+/// never differ from it; the final delete of the record removes them by cascade. Created by step 8 (v0.0.9); not part of
+/// [`ALL`].
+pub const OBJECT_LINK: Table = Table {
+    name: "object_link",
+    cols: &[
+        Col::req("object", Ref),
+        Col::req("property", Text),
+        Col::req("seq", Int),
+        Col::req("address", Iri),
+        Col::req("kind", Text),
+        Col::opt("relative_to", Text),
+        Col::req("main", Bool),
+    ],
+    constraints: &["PRIMARY KEY (object, property, seq)", FK_OBJECT],
+    indexes: &["CREATE INDEX IF NOT EXISTS object_link_address ON object_link (address, property)"],
 };
 
 /// The tables of step 1, in creation order (parents first).

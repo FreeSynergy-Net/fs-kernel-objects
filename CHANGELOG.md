@@ -2,6 +2,12 @@
 
 Version = tag.
 
+## 0.0.9
+
+- MT-2 (feature `v5`): link rows of inline-text mentions. New table `object_link` (migration step 8, appended; steps 1-7 unchanged), `v5::links::{Link, Rank, LinkSlot, Backlinks}`: the caller maps each `MentionRow` of `fs-lib-document` (`extract_mentions` / `Inline::mention_rows`; `value: MentionValue { address, kind, relative_to, rank }`) 1:1 to a `Link` and tells a `LinkSlot` to replace the rows in the transaction of the record write; `Backlinks` answers "who links here" (trashed records do not count). `Link` is built only by `Link::new` (refuses a basic kind); `Rank { Plain, Main }` instead of a bare flag. Rows go with the record (cascade).
+- BREAKING (public dependency): `fs-types` 0.0.4 -> 0.1.8 (`RecordAddress`, `ValueKindName`, `RelativeTo` now in the public v5 API). Every v5 consumer must take fs-types 0.1.8 in the same go. The source is now the registry `freesynergy` (the same package as `fs-lib-document` uses), no longer the git tag: a caller that uses both gets ONE set of types. The repo's `.cargo/config.toml` names the registry index; a caller outside this workspace needs the same `[registries.freesynergy]` entry (index `https://github.com/FreeSynergy-Net/fs-crates`).
+- `v5::log_codec`: `Attendee` is `non_exhaustive` upstream; an unknown variant is refused (`Invalid`), nothing is written.
+
 ## 0.0.8
 
 NOTE / HINWEIS: The migrator (`v5::migrate_v4`) stays unchanged and UNUSED. The lock gap (A1/A2) is closed in this release, but by the user's rule (W3, 2026-11-18) there is no data migration or rescue until the first real users exist, and no program has a real converter; so do not use it until then. / Der Umwandler (`v5::migrate_v4`) bleibt unveraendert und UNGENUTZT. Die Sperr-Luecke (A1/A2) ist in dieser Version geschlossen, aber nach der Nutzerregel (W3, 18.11.2026) gibt es keine Datenmigration und keine Rettung, bis es erste echte Nutzer gibt, und kein Programm hat einen echten Umwandler; bis dahin nicht benutzen.

@@ -622,7 +622,7 @@ checksum = "3f9eec918d3f24069decb9af1554cad7c880e2da24a9afd88aca000531ab82c1"
 
 [[package]]
 name = "fs-objects"
-version = "0.0.8"
+version = "0.0.9"
 dependencies = [
  "async-trait",
  "base64",
@@ -645,7 +645,8 @@ dependencies = [
 [[package]]
 name = "fs-types"
 version = "0.1.8"
-source = "git+https://github.com/FreeSynergy/fs-types?tag=v0.1.8#81788dc38dadc25f3bd2026804cc324918b4c86d"
+source = "registry+https://github.com/FreeSynergy-Net/fs-crates"
+checksum = "3d1578909789825e5bba90c232c7f0cf6ee10670997d4e318a5437e369dabf77"
 dependencies = [
  "capnp",
  "chrono",

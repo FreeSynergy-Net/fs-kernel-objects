@@ -43,13 +43,13 @@ async fn record(s: &Store, links: &[(&str, Vec<Link>)]) -> ObjectId {
     c.finish(r).await.unwrap();
     o
 }
-async fn who(s: &Store, a: &RecordAddress, p: Option<&str>) -> Vec<ObjectId> {
-    let c = s.read().await;
-    let mut q = Backlinks::to(a.clone());
-    if let Some(p) = p {
-        q = q.in_property(prop(p));
+async fn who(store_: &Store, at: &RecordAddress, name: Option<&str>) -> Vec<ObjectId> {
+    let conn = store_.read().await;
+    let mut query = Backlinks::to(at.clone());
+    if let Some(name) = name {
+        query = query.in_property(prop(name));
     }
-    q.records(&c).await.unwrap()
+    query.records(&conn).await.unwrap()
 }
 
 #[tokio::test]
@@ -70,15 +70,13 @@ async fn written_with_the_record_and_found_by_address_and_property() {
     let hh = addr("fs-module-place", "0001");
     assert_eq!(who(&s, &hh, None).await, vec![o], "each record once");
     assert_eq!(who(&s, &hh, Some("title")).await, vec![o]);
-    assert!(
-        who(&s, &addr("fs-module-place", "0002"), Some("note"))
-            .await
-            .is_empty()
+    assert_eq!(
+        who(&s, &addr("fs-module-place", "0002"), Some("note")).await,
+        Vec::<ObjectId>::new()
     );
-    assert!(
-        who(&s, &addr("fs-module-place", "0003"), None)
-            .await
-            .is_empty()
+    assert_eq!(
+        who(&s, &addr("fs-module-place", "0003"), None).await,
+        Vec::<ObjectId>::new()
     );
     let c = s.read().await;
     let back = LinkSlot::new(o, prop("title")).links(&c).await.unwrap();
@@ -101,10 +99,9 @@ async fn an_update_replaces_the_rows_of_the_slot_only() {
         .replace(&c, &[place("0002"), place("0004")])
         .await;
     c.finish(r).await.unwrap();
-    assert!(
-        who(&s, &addr("fs-module-place", "0001"), None)
-            .await
-            .is_empty()
+    assert_eq!(
+        who(&s, &addr("fs-module-place", "0001"), None).await,
+        Vec::<ObjectId>::new()
     );
     assert_eq!(
         who(&s, &addr("fs-module-place", "0004"), None).await,
@@ -173,17 +170,16 @@ async fn a_rollback_leaves_no_row_and_keeps_the_old_ones() {
         who(&s, &addr("fs-module-place", "0001"), None).await,
         vec![o]
     );
-    assert!(
-        who(&s, &addr("fs-module-place", "0002"), None)
-            .await
-            .is_empty()
+    assert_eq!(
+        who(&s, &addr("fs-module-place", "0002"), None).await,
+        Vec::<ObjectId>::new()
     );
     // a new record that fails: no envelope, no link row
-    let n = id(T0 + 1);
+    let fresh = id(T0 + 1);
     let c = s.begin().await.unwrap();
     let r = async {
-        insert(&c, n, "Event", "n", &actor(), T0).await?;
-        LinkSlot::new(n, prop("title"))
+        insert(&c, fresh, "Event", "n", &actor(), T0).await?;
+        LinkSlot::new(fresh, prop("title"))
             .replace(&c, &[place("0003")])
             .await?;
         Err::<(), _>(Error::Unavailable("late failure".into()))

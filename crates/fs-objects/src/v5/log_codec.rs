@@ -9,7 +9,8 @@ use turso::Value;
 
 use super::codec::{
     Row, art_of, damaged, date_to_int, get_int, get_opt_text, get_text, id_text, int_to_date,
-    int_to_local, local_to_int, parse_id, person_of, person_values, reference_of, text, zone_of,
+    int_to_local, invalid, local_to_int, parse_id, person_of, person_values, reference_of, text,
+    zone_of,
 };
 use super::error::Result;
 
@@ -113,6 +114,8 @@ pub fn encode(v: Option<&LogValue>) -> Result<(Option<&'static str>, [Value; SID
             (c[6], c[7]) = (text("location"), text(&r.canonical()));
             "attendee"
         }
+        // `Attendee` can grow upstream: a kind this layer has no columns for is refused, never guessed (fail closed).
+        LogValue::Attendee(_) => return Err(invalid("activity_change", "unknown attendee kind")),
     };
     Ok((Some(kind), c))
 }

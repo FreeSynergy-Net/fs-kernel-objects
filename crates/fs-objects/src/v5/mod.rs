@@ -19,6 +19,7 @@ pub mod files;
 pub mod hold;
 pub mod id;
 pub mod inspect;
+pub mod links;
 pub mod log;
 pub mod log_codec;
 pub mod migrate;

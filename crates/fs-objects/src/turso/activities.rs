@@ -2,7 +2,7 @@
 //!
 //! Pattern: Repository (internal) — the only module that knows the `activities` table layout.
 
-use fs_types::BasicValue as _;
+use fs_kernel_types::BasicValue as _;
 use turso::{Connection, Value};
 
 use super::codec::decode_activity;

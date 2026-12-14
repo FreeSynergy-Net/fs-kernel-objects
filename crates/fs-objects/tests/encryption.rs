@@ -1,6 +1,6 @@
 //! Encryption at rest and the sensitive-data policy.
 
-use fs_objects::*;
+use fs_kernel_objects::*;
 use serde_json::json;
 
 mod common;
@@ -13,7 +13,7 @@ async fn encryption_at_rest() {
     let secret = "very-secret-needle-0xBEEF";
     let opts = || {
         OpenOptions::default()
-            .with_owner(fs_objects::testing::owner())
+            .with_owner(fs_kernel_objects::testing::owner())
             .with_key_provider(std::sync::Arc::new(StaticKeyProvider::new(key())))
     };
     let mut o = card("Pat");
@@ -32,7 +32,7 @@ async fn encryption_at_rest() {
         let s = TursoStore::open_with(
             plain.join("p.db"),
             OpenOptions::default()
-                .with_owner(fs_objects::testing::owner())
+                .with_owner(fs_kernel_objects::testing::owner())
                 .with_sensitive_unencrypted(),
         )
         .await
@@ -63,7 +63,7 @@ async fn encrypted_store_rejects_wrong_key() {
     let path = dir.path().join("enc2.db");
     let mk = |k: Vec<u8>| {
         OpenOptions::default()
-            .with_owner(fs_objects::testing::owner())
+            .with_owner(fs_kernel_objects::testing::owner())
             .with_key_provider(std::sync::Arc::new(StaticKeyProvider::new(
                 EncryptionKey::new(Cipher::Aes256Gcm, k).unwrap(),
             )))
@@ -91,7 +91,7 @@ async fn sensitive_requires_encryption_by_default() {
     let dir = tempfile::tempdir().unwrap();
     let s = TursoStore::open_with(
         dir.path().join("plain.db"),
-        OpenOptions::default().with_owner(fs_objects::testing::owner()),
+        OpenOptions::default().with_owner(fs_kernel_objects::testing::owner()),
     )
     .await
     .unwrap();
@@ -105,7 +105,7 @@ async fn sensitive_requires_encryption_by_default() {
     let s2 = TursoStore::open_with(
         dir.path().join("plain2.db"),
         OpenOptions::default()
-            .with_owner(fs_objects::testing::owner())
+            .with_owner(fs_kernel_objects::testing::owner())
             .with_sensitive_unencrypted(),
     )
     .await

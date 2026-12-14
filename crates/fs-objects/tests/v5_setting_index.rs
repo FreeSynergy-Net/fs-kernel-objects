@@ -5,7 +5,7 @@
 mod common_setting;
 
 use common_setting::{at, dir, file, invalid_is, mem};
-use fs_objects::v5::setting::{
+use fs_kernel_objects::v5::setting::{
     IndexChange, IndexRows, PlaceRow, Prim, ScopeRow, SettingRows, Writer,
 };
 
@@ -21,7 +21,7 @@ async fn change(
     r: &SettingRows<'_>,
     t: i64,
     c: Vec<IndexChange>,
-) -> fs_objects::v5::Result<IndexRows> {
+) -> fs_kernel_objects::v5::Result<IndexRows> {
     r.change_index::<()>(at(t), &mut |_| Ok(c.clone()))
         .await
         .map(|x| x.unwrap())

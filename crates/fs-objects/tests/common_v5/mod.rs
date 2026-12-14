@@ -1,9 +1,9 @@
 //! A small demo domain for the tests of the shared layer: a note (with an object envelope) and a link to a child.
 #![allow(dead_code)]
 
-use fs_objects::v5::spec::Logical::{Ref, Text, Utc};
-use fs_objects::v5::{Child, Col, Domain, Expiry, Step, Store, Table, new_id};
-use fs_types::{BasicValue, ObjectId, PersonArt, PersonRef, Reference};
+use fs_kernel_objects::v5::spec::Logical::{Ref, Text, Utc};
+use fs_kernel_objects::v5::{Child, Col, Domain, Expiry, Step, Store, Table, new_id};
+use fs_kernel_types::{BasicValue, ObjectId, PersonArt, PersonRef, Reference};
 
 pub const NOTE: Table = Table {
     name: "demo_note",

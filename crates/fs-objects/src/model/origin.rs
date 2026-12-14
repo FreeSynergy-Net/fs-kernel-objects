@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value Object (`Origin`) + Parameter Object (`By`) — the store gets the person with EVERY call (ADR 0104 E1).
 
-use fs_types::PersonRef;
+use fs_kernel_types::PersonRef;
 use serde::{Deserialize, Serialize};
 
 /// Pattern: Value Object – origin of a change; every part except the person (kept in [`By`]) may be empty

@@ -50,7 +50,11 @@ pub trait Converter: Send + Sync {
     ///
     /// # Errors
     /// The engine's error or a damaged row.
-    async fn export(&self, conn: &Conn<'_>, id: fs_types::ObjectId) -> Result<serde_json::Value>;
+    async fn export(
+        &self,
+        conn: &Conn<'_>,
+        id: fs_kernel_types::ObjectId,
+    ) -> Result<serde_json::Value>;
 
     /// Whether this converter carries the envelope's `start_time` and `end_time` in its typed rows (and gives them
     /// back through [`Converter::export_times`]). When it does not, an object that has one of them is HELD BACK:
@@ -67,7 +71,7 @@ pub trait Converter: Send + Sync {
     async fn export_times(
         &self,
         _conn: &Conn<'_>,
-        _id: fs_types::ObjectId,
+        _id: fs_kernel_types::ObjectId,
     ) -> Result<(Option<i64>, Option<i64>)> {
         Ok((None, None))
     }

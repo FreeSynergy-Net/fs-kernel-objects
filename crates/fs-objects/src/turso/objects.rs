@@ -3,7 +3,7 @@
 //! Pattern: Repository (internal) — the only module that knows the `objects` / `index_fields`
 //! table layout; the trait impls above it work with `StoredObject`s.
 
-use fs_types::BasicValue as _;
+use fs_kernel_types::BasicValue as _;
 use turso::{Connection, Value};
 
 use super::codec::decode_object;

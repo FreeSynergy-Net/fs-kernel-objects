@@ -18,10 +18,10 @@ use std::path::Path;
 use std::sync::Arc;
 
 use common_files::file_store_conforms;
-use fs_objects::v5::files::FileStore;
-use fs_objects::v5::original::sha256_hex;
-use fs_objects::v5::{DiskFiles, Error};
-use fs_types::{BasicValue, FileRef, MediaType, Reference};
+use fs_kernel_objects::v5::files::FileStore;
+use fs_kernel_objects::v5::original::sha256_hex;
+use fs_kernel_objects::v5::{DiskFiles, Error};
+use fs_kernel_types::{BasicValue, FileRef, MediaType, Reference};
 
 fn media() -> MediaType {
     MediaType("text/plain".into())

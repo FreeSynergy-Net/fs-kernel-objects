@@ -3,7 +3,7 @@
 mod common;
 
 use common::*;
-use fs_objects::*;
+use fs_kernel_objects::*;
 use serde_json::json;
 
 fn text(o: &StoredObject) -> String {
@@ -104,7 +104,7 @@ async fn a_write_after_the_purge_is_new_work_and_clears_the_redo_stack() {
     assert_eq!((st.redoable, st.undoable), (0, 0));
     assert_eq!(
         s.redo(ME, 1).await.unwrap(),
-        [] as [fs_objects::Activity; 0]
+        [] as [fs_kernel_objects::Activity; 0]
     );
     assert!(s.get(c.envelope.id).await.unwrap().is_none());
 }

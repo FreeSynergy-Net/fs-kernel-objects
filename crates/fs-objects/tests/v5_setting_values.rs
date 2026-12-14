@@ -5,7 +5,7 @@
 mod common_setting;
 
 use common_setting::{actor, admin, at, invalid_is, mem};
-use fs_objects::v5::setting::{IndexChange, PlaceRow, Prim, ScopeRow, SettingRows, Writer};
+use fs_kernel_objects::v5::setting::{IndexChange, PlaceRow, Prim, ScopeRow, SettingRows, Writer};
 
 const G: ScopeRow<'static> = ScopeRow::General;
 const T: ScopeRow<'static> = ScopeRow::Program("tasks");
@@ -64,7 +64,10 @@ async fn ka3_values_round_trip_and_rev_rises_per_write() {
     assert_eq!(r.values(0, T, PlaceRow::Device).await.unwrap().len(), 1);
 }
 
-async fn raw(s: &fs_objects::v5::Store, sql: &str) -> Result<(), fs_objects::v5::Error> {
+async fn raw(
+    s: &fs_kernel_objects::v5::Store,
+    sql: &str,
+) -> Result<(), fs_kernel_objects::v5::Error> {
     s.read().await.run(sql).await
 }
 
@@ -103,7 +106,7 @@ async fn ka4_checks_refuse_wrong_rows() {
         )
         .await;
         assert!(
-            matches!(r, Err(fs_objects::v5::Error::Invalid(_))),
+            matches!(r, Err(fs_kernel_objects::v5::Error::Invalid(_))),
             "{name}: {r:?}"
         );
     }

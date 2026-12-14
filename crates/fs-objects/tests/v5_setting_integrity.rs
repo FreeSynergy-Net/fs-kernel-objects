@@ -6,10 +6,10 @@
 mod common_setting;
 
 use common_setting::{at, dir, file};
-use fs_objects::v5::Inspect::{Broken, Fits};
-use fs_objects::v5::Store;
-use fs_objects::v5::setting::tables::DOMAIN;
-use fs_objects::v5::setting::{PlaceRow, Prim, ScopeRow, SettingRows, Writer};
+use fs_kernel_objects::v5::Inspect::{Broken, Fits};
+use fs_kernel_objects::v5::Store;
+use fs_kernel_objects::v5::setting::tables::DOMAIN;
+use fs_kernel_objects::v5::setting::{PlaceRow, Prim, ScopeRow, SettingRows, Writer};
 use turso::Value;
 
 /// The root page of the index `settings_value_scope` (1-based) and the page size of a checkpointed copy of `p`.

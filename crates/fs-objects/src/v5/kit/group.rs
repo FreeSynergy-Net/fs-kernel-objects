@@ -1,9 +1,9 @@
 //! The column group of a kit, its group rules and its `ADD COLUMN` statements, all from the fs-types kit.
 //!
 //! Pattern: Builder (compile-time) – [`Spec`] says which kit, which prefix and which version; the `const fn`s build the
-//! columns and the texts from `fs_types::kit::Kit` alone. There is no second list of fields anywhere.
+//! columns and the texts from `fs_kernel_types::kit::Kit` alone. There is no second list of fields anywhere.
 
-use fs_types::kit::{Kit, KitField};
+use fs_kernel_types::kit::{Kit, KitField};
 
 use super::storage::logical;
 use super::text::{W, slice};

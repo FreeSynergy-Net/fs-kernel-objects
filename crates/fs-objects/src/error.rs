@@ -43,10 +43,10 @@ impl From<turso::Error> for Error {
     }
 }
 
-impl From<fs_object_model::ModelError> for Error {
-    fn from(e: fs_object_model::ModelError) -> Self {
+impl From<fs_kernel_object_model::ModelError> for Error {
+    fn from(e: fs_kernel_object_model::ModelError) -> Self {
         match e {
-            fs_object_model::ModelError::Invalid(why) => Error::Invalid(why),
+            fs_kernel_object_model::ModelError::Invalid(why) => Error::Invalid(why),
             // `ModelError` is `#[non_exhaustive]`: a later kind of refusal is still an invalid input here.
             other => Error::Invalid(other.to_string()),
         }

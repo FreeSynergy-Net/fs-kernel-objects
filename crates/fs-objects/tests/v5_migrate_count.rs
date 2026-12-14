@@ -5,10 +5,10 @@
 mod common_migrate;
 
 use common_migrate::{Dir, NOW, good, note, opts, snapshot, v4_file};
-use fs_objects::traits::UnloggedObjects as _;
-use fs_objects::v5::migrate_v4::MigrationPlan;
-use fs_objects::v5::migrate_v4::notes::NotesConverter;
-use fs_objects::{Store as _, TursoStore};
+use fs_kernel_objects::traits::UnloggedObjects as _;
+use fs_kernel_objects::v5::migrate_v4::MigrationPlan;
+use fs_kernel_objects::v5::migrate_v4::notes::NotesConverter;
+use fs_kernel_objects::{Store as _, TursoStore};
 use serde_json::json;
 
 #[tokio::test]
@@ -47,7 +47,7 @@ async fn every_unlogged_object_is_listed_at_once_and_nothing_is_switched() {
             ids.push(o.envelope.id.to_string());
             s.put_unlogged(o).await.unwrap();
         }
-        assert_eq!(s.count(&fs_objects::Query::new()).await.unwrap(), 6);
+        assert_eq!(s.count(&fs_kernel_objects::Query::new()).await.unwrap(), 6);
     }
     let before = snapshot(&dir);
     let mut plan = MigrationPlan::open(&path).unwrap();
@@ -62,7 +62,11 @@ async fn every_unlogged_object_is_listed_at_once_and_nothing_is_switched() {
     );
     let converted_ids: Vec<_> = ids
         .iter()
-        .map(|i| fs_objects::v5::codec::id_text(fs_objects::v5::id::from_v4(i.parse().unwrap())))
+        .map(|i| {
+            fs_kernel_objects::v5::codec::id_text(fs_kernel_objects::v5::id::from_v4(
+                i.parse().unwrap(),
+            ))
+        })
         .collect();
     for id in &converted_ids {
         assert!(

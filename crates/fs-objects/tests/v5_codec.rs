@@ -1,11 +1,11 @@
 //! The typed value codec: ids, dates, wall-clock times and persons survive a round trip through the stored form.
 #![cfg(feature = "v5")]
 
-use fs_objects::v5::codec::{
+use fs_kernel_objects::v5::codec::{
     date_to_int, id_text, int_to_date, int_to_local, local_to_int, parse_id, person_of,
     person_values,
 };
-use fs_types::{BasicValue, Date, LocalDateTime, ObjectId, PersonArt, PersonRef, Reference};
+use fs_kernel_types::{BasicValue, Date, LocalDateTime, ObjectId, PersonArt, PersonRef, Reference};
 
 #[test]
 fn ids_dates_times_and_persons_round_trip() {

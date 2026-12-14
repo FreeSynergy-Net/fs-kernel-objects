@@ -6,8 +6,8 @@
 mod common_migrate;
 
 use common_migrate::{Dir, NOW, good, opts, snapshot, v4_file};
-use fs_objects::v5::migrate_v4::MigrationPlan;
-use fs_objects::v5::migrate_v4::notes::NotesConverter;
+use fs_kernel_objects::v5::migrate_v4::MigrationPlan;
+use fs_kernel_objects::v5::migrate_v4::notes::NotesConverter;
 
 async fn sql(path: &std::path::Path, text: &str) {
     let db = turso::Builder::new_local(path.to_str().unwrap())
@@ -69,7 +69,7 @@ async fn only_a_v4_file_is_accepted_and_a_refused_file_stays_byte_for_byte() {
     let dv = Dir::new("fs-objects-src-real-v5");
     let pv = dv.file("objects.db");
     drop(
-        fs_objects::v5::Store::open(pv.to_str().unwrap(), NOW)
+        fs_kernel_objects::v5::Store::open(pv.to_str().unwrap(), NOW)
             .await
             .unwrap(),
     );

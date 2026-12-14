@@ -5,7 +5,7 @@
 mod common_setting;
 
 use common_setting::{actor, admin, at, invalid_is, mem};
-use fs_objects::v5::setting::{Actor, Outcome, Prim, SettingRows};
+use fs_kernel_objects::v5::setting::{Actor, Outcome, Prim, SettingRows};
 
 const K: &str = "fs.shell.language";
 
@@ -127,7 +127,7 @@ async fn ka9_raw_lock_with_a_blank_reason_is_refused_by_the_engine() {
         .run("INSERT INTO settings_instance_lock (key, reason, locked_by, locked_at) VALUES ('fs.shell.language', '  ', 'https://example.org/a', 3)")
         .await;
     assert!(
-        matches!(res, Err(fs_objects::v5::Error::Invalid(_))),
+        matches!(res, Err(fs_kernel_objects::v5::Error::Invalid(_))),
         "{res:?}"
     );
     let res = s

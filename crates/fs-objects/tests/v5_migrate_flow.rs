@@ -8,10 +8,10 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use async_trait::async_trait;
 use common_migrate::{Dir, NOW, good, opts, snapshot, v4_file};
-use fs_objects::StoredObject;
-use fs_objects::v5::migrate_v4::notes::NotesConverter;
-use fs_objects::v5::migrate_v4::{Converted, Converter, Hold, MigrationPlan, Phase};
-use fs_objects::v5::{Conn, Domain, Error, Store};
+use fs_kernel_objects::StoredObject;
+use fs_kernel_objects::v5::migrate_v4::notes::NotesConverter;
+use fs_kernel_objects::v5::migrate_v4::{Converted, Converter, Hold, MigrationPlan, Phase};
+use fs_kernel_objects::v5::{Conn, Domain, Error, Store};
 
 async fn switched(dir: &Dir) -> (std::path::PathBuf, MigrationPlan) {
     let path = v4_file(dir, good()).await;
@@ -84,8 +84,8 @@ impl Converter for Breaks {
     async fn export(
         &self,
         c: &Conn<'_>,
-        id: fs_types::ObjectId,
-    ) -> fs_objects::v5::Result<serde_json::Value> {
+        id: fs_kernel_types::ObjectId,
+    ) -> fs_kernel_objects::v5::Result<serde_json::Value> {
         if self.0.fetch_add(1, Ordering::SeqCst) == 1 {
             return Err(Error::Unavailable("the disk went away (injected)".into()));
         }

@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use base64::Engine as _;
 use serde::{Deserialize, Serialize};
 
-use fs_types::PersonRef;
+use fs_kernel_types::PersonRef;
 
 use crate::Envelope;
 

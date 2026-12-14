@@ -1,7 +1,7 @@
 //! The step key acts once, but only for the same request of the same actor (`By::step_for`, `Outcome::StepReused`).
 
-use fs_objects::testing::{options, owner};
-use fs_objects::*;
+use fs_kernel_objects::testing::{options, owner};
+use fs_kernel_objects::*;
 use serde_json::json;
 
 mod common;

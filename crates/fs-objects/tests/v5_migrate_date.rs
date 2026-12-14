@@ -6,10 +6,10 @@ mod common_migrate;
 
 use chrono::NaiveDate;
 use common_migrate::{Dir, NOW, note, opts, v4_file};
-use fs_objects::v5::Store;
-use fs_objects::v5::codec::{get_int, get_opt_int};
-use fs_objects::v5::migrate_v4::MigrationPlan;
-use fs_objects::v5::migrate_v4::notes::NotesConverter;
+use fs_kernel_objects::v5::Store;
+use fs_kernel_objects::v5::codec::{get_int, get_opt_int};
+use fs_kernel_objects::v5::migrate_v4::MigrationPlan;
+use fs_kernel_objects::v5::migrate_v4::notes::NotesConverter;
 use serde_json::json;
 
 #[tokio::test]

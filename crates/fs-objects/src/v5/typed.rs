@@ -5,7 +5,7 @@
 //! here a zone must only be well formed.
 
 use chrono::DateTime;
-use fs_types::{BasicValue, Problem, Reference, Zone};
+use fs_kernel_types::{BasicValue, Problem, Reference, Zone};
 use turso::Value;
 
 use super::codec::{int_to_date, invalid, parse_id};

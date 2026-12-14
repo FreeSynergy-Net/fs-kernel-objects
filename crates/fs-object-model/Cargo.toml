@@ -1,5 +1,5 @@
 [package]
-name = "fs-object-model"
+name = "fs-kernel-object-model"
 description = "Object model of FreeSynergy: the ids and the ActivityStreams 2 envelope, without a store"
 version.workspace = true
 edition.workspace = true

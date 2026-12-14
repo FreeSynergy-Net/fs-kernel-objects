@@ -2,7 +2,7 @@
 //!
 //! Pattern: Repository; `change_index` is the read-change-write of the database (the closure runs inside the transaction).
 
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 use turso::Value;
 
 use super::prim::{bump, device};

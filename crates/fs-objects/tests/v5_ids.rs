@@ -4,8 +4,8 @@
 use std::collections::HashSet;
 use std::process::Command;
 
-use fs_objects::v5::codec::id_text;
-use fs_objects::v5::new_id;
+use fs_kernel_objects::v5::codec::id_text;
+use fs_kernel_objects::v5::new_id;
 
 const MS: i64 = 1_794_823_200_000;
 const N: usize = 20_000;
@@ -44,8 +44,8 @@ fn ids_are_uuid_v7_shaped_and_increase_within_a_process() {
 #[test]
 fn the_v4_edge_accepts_a_v5_id_and_back() {
     let id = new_id(MS).unwrap();
-    let v4 = fs_objects::v5::id::to_v4(id).unwrap();
-    assert_eq!(fs_objects::v5::id::from_v4(v4), id);
+    let v4 = fs_kernel_objects::v5::id::to_v4(id).unwrap();
+    assert_eq!(fs_kernel_objects::v5::id::from_v4(v4), id);
     assert_eq!(v4.to_string(), id_text(id));
 }
 

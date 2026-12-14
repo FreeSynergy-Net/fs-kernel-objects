@@ -5,7 +5,7 @@
 
 use std::time::Instant;
 
-use fs_types::{BasicValue, PersonArt, PersonRef, Reference};
+use fs_kernel_types::{BasicValue, PersonArt, PersonRef, Reference};
 use turso::Value;
 
 use super::carry::{ORIGINAL_TABLE, not_carried, original_row, verify_extras};

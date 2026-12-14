@@ -8,10 +8,10 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use common_setting::{DOMAIN8, at, dir, file};
-use fs_objects::v5::Inspect::{Absent, Broken, Fits, Newer};
-use fs_objects::v5::setting::SettingRows;
-use fs_objects::v5::setting::tables::{ALL, DOMAIN, STEPS};
-use fs_objects::v5::{Domain, Inspect, Store};
+use fs_kernel_objects::v5::Inspect::{Absent, Broken, Fits, Newer};
+use fs_kernel_objects::v5::setting::SettingRows;
+use fs_kernel_objects::v5::setting::tables::{ALL, DOMAIN, STEPS};
+use fs_kernel_objects::v5::{Domain, Inspect, Store};
 use sha2::{Digest, Sha256};
 
 /// What a file is, byte for byte, and what its folder holds.

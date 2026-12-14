@@ -1,6 +1,6 @@
 //! Entries written after a purge carry no images and say so, so nobody reads them as a deletion.
 
-use fs_objects::*;
+use fs_kernel_objects::*;
 use serde_json::json;
 
 mod common;
@@ -68,7 +68,7 @@ async fn normal_entries_are_not_marked() {
 async fn a_busy_file_is_reported_not_an_error_and_clean_files_finishes_later() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("p.db");
-    let s = TursoStore::open_with(&path, fs_objects::testing::options())
+    let s = TursoStore::open_with(&path, fs_kernel_objects::testing::options())
         .await
         .unwrap();
     let o = note("x", "NEEDLE-SECRET-TEXT");

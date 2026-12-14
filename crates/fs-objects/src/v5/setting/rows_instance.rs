@@ -2,7 +2,7 @@
 //!
 //! Pattern: Repository; every write is idempotent (`Outcome::Same` = no log row, no `rev + 1`).
 
-use fs_types::{BasicValue, ObjectId, Utc};
+use fs_kernel_types::{BasicValue, ObjectId, Utc};
 
 use super::prim::{bump, cols, prim_at, revision};
 use super::tables::{ACTION, INSTANCE_LOG};

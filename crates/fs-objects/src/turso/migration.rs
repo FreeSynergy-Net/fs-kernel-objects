@@ -3,7 +3,7 @@
 //! Pattern: Template method — detect the current version, then run the one matching step inside
 //! a single transaction (`in_tx`); newer databases are refused.
 
-use fs_types::BasicValue as _;
+use fs_kernel_types::BasicValue as _;
 use turso::{Connection, Value};
 
 use super::identity::ensure_identity;

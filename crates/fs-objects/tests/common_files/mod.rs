@@ -2,10 +2,10 @@
 //!
 //! Pattern: Template Method – one list of steps, run against every kind of `FileStore`.
 
-use fs_objects::v5::Error;
-use fs_objects::v5::files::FileStore;
-use fs_objects::v5::original::sha256_hex;
-use fs_types::{BasicValue, MediaType, Reference};
+use fs_kernel_objects::v5::Error;
+use fs_kernel_objects::v5::files::FileStore;
+use fs_kernel_objects::v5::original::sha256_hex;
+use fs_kernel_types::{BasicValue, MediaType, Reference};
 
 pub async fn file_store_conforms(f: &dyn FileStore) {
     let media = MediaType("text/plain".into());

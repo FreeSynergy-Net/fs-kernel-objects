@@ -1,6 +1,6 @@
 //! Activity log, change stream, transactions.
 
-use fs_objects::*;
+use fs_kernel_objects::*;
 use serde_json::json;
 
 mod common;
@@ -19,7 +19,7 @@ async fn failed_operation_rolls_back_object_and_log() {
     );
     assert_eq!(
         s.activities(&ActivityFilter::default()).await.unwrap(),
-        [] as [fs_objects::Activity; 0]
+        [] as [fs_kernel_objects::Activity; 0]
     );
     // works afterwards
     s.put(o, ME).await.unwrap();

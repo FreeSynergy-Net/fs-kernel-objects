@@ -2,7 +2,7 @@
 //!
 //! Pattern: Facade — `Store` re-exposes the seven focused traits ([`ObjectRepository`],
 //! [`ObjectQuery`], [`ActivityLog`], [`ChangeFeed`], [`UndoRedo`], [`HistoryRetention`], [`StoreInfo`]) under one
-//! name, so dependents keep writing `Arc<dyn Store>` and `use fs_objects::Store` while small
+//! name, so dependents keep writing `Arc<dyn Store>` and `use fs_kernel_objects::Store` while small
 //! consumers can depend on just the trait they need. It is blanket-implemented: any type that
 //! implements the seven traits is a `Store`, and its methods are callable with only `Store` in scope.
 

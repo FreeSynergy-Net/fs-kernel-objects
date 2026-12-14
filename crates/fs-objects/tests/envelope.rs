@@ -1,6 +1,6 @@
 //! 0.2 envelope fields and time-range queries.
 
-use fs_objects::*;
+use fs_kernel_objects::*;
 use serde_json::json;
 
 mod common;

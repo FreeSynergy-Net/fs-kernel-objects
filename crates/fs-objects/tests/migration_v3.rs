@@ -1,8 +1,8 @@
 //! A version 3 file as fs-objects at commit 60df691 wrote it (unlogged marks, no purge tables, no `redacted`
 //! column) opens, migrates to 4 in place, and purge, identity and the unlogged guard work on it.
 
-use fs_objects::traits::{StoreInfo, UnloggedObjects};
-use fs_objects::*;
+use fs_kernel_objects::traits::{StoreInfo, UnloggedObjects};
+use fs_kernel_objects::*;
 
 mod common;
 use common::*;
@@ -43,7 +43,7 @@ async fn a_real_version_3_file_migrates_and_everything_new_works() {
         c.execute_batch(V3_SCHEMA).await.unwrap();
         c.execute_batch(&old_rows_sql()).await.unwrap();
     }
-    let s = TursoStore::open_with(&path, fs_objects::testing::options())
+    let s = TursoStore::open_with(&path, fs_kernel_objects::testing::options())
         .await
         .unwrap();
     assert_eq!(s.schema_version(), 6);
@@ -57,7 +57,7 @@ async fn a_real_version_3_file_migrates_and_everything_new_works() {
     s.put(a.clone(), ME).await.unwrap();
     let id = StoreInfo::identity(&s);
     drop(s);
-    let s = TursoStore::open_with(&path, fs_objects::testing::options())
+    let s = TursoStore::open_with(&path, fs_kernel_objects::testing::options())
         .await
         .unwrap();
     assert_eq!(StoreInfo::identity(&s), id);

@@ -3,7 +3,7 @@
 //! Pattern: Transaction script (in the caller's transaction). Log purge (ADR 0029) removes the entries, never the
 //! object; ids whose writes are not logged stand in `unlogged_ids`.
 
-use fs_types::{ObjectId, PersonRef};
+use fs_kernel_types::{ObjectId, PersonRef};
 use turso::Value;
 
 use super::codec::{

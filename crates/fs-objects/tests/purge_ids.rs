@@ -3,7 +3,7 @@
 mod common;
 
 use common::*;
-use fs_objects::*;
+use fs_kernel_objects::*;
 use serde_json::json;
 
 const SECRET: &str = "SECRET-NEEDLE-0123456789";
@@ -54,7 +54,7 @@ async fn ids_stay_above_what_was_handed_out_after_a_reopen() {
     let path = dir.path().join("h.db");
     let x = note("x", "a");
     let newest = {
-        let s = TursoStore::open_with(&path, fs_objects::testing::options())
+        let s = TursoStore::open_with(&path, fs_kernel_objects::testing::options())
             .await
             .unwrap();
         s.put(note("y", "b"), ME).await.unwrap();
@@ -69,7 +69,7 @@ async fn ids_stay_above_what_was_handed_out_after_a_reopen() {
     let future = uuid::Uuid::from_u128(future).to_string();
     let sql = format!("UPDATE meta SET value = '{future}' WHERE key = 'activity_high'");
     raw_sql(&path, &sql).await;
-    let s = TursoStore::open_with(&path, fs_objects::testing::options())
+    let s = TursoStore::open_with(&path, fs_kernel_objects::testing::options())
         .await
         .unwrap();
     let next = s.put(note("z", "c"), ME).await.unwrap();
@@ -94,7 +94,7 @@ async fn later_writes_on_a_purged_object_log_without_images_and_are_not_undoable
     assert_eq!(s.undo_state(ME).await.unwrap().undoable, 0);
     assert_eq!(
         s.undo(ME, 1).await.unwrap(),
-        [] as [fs_objects::Activity; 0]
+        [] as [fs_kernel_objects::Activity; 0]
     );
 }
 

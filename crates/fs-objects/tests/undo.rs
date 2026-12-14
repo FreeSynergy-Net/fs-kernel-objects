@@ -1,6 +1,6 @@
 //! Undo/redo behaviour.
 
-use fs_objects::*;
+use fs_kernel_objects::*;
 use serde_json::json;
 
 mod common;
@@ -63,7 +63,7 @@ async fn undo_is_per_actor_and_detects_conflict() {
     // nothing for carol
     assert_eq!(
         s.undo("carol", 3).await.unwrap(),
-        [] as [fs_objects::Activity; 0]
+        [] as [fs_kernel_objects::Activity; 0]
     );
     s.undo("bob", 1).await.unwrap();
     s.undo("alice", 1).await.unwrap();
@@ -85,6 +85,6 @@ async fn undo_after_compaction_of_target_is_graceful() {
     assert_eq!(s.undo_state(ME).await.unwrap(), UndoState::default());
     assert_eq!(
         s.undo(ME, 3).await.unwrap(),
-        [] as [fs_objects::Activity; 0]
+        [] as [fs_kernel_objects::Activity; 0]
     );
 }

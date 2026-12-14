@@ -2,7 +2,7 @@
 //!
 //! Pattern: Golden Master - fixed fingerprints of the stored steps; any drift is a red test.
 
-use fs_types::kit::{MEASURE, PERSON_REF, WALL_TIME};
+use fs_kernel_types::kit::{MEASURE, PERSON_REF, WALL_TIME};
 
 use super::group::Presence;
 use crate::kit_cols;

@@ -4,11 +4,11 @@
 mod common_v5;
 
 use common_v5::store;
-use fs_objects::v5::check::{Rule, typed};
-use fs_objects::v5::codec::id_value;
-use fs_objects::v5::log::{FieldChange, Kind, log};
-use fs_objects::v5::log_codec::LogValue;
-use fs_objects::v5::{Store, new_id};
+use fs_kernel_objects::v5::check::{Rule, typed};
+use fs_kernel_objects::v5::codec::id_value;
+use fs_kernel_objects::v5::log::{FieldChange, Kind, log};
+use fs_kernel_objects::v5::log_codec::LogValue;
+use fs_kernel_objects::v5::{Store, new_id};
 
 const T0: i64 = 1_794_823_200_000;
 
@@ -107,7 +107,7 @@ async fn a_time_column_that_is_not_integer_is_found() {
 async fn an_object_value_that_is_a_blob_is_found() {
     let s = store(&[]).await;
     let id = new_id(T0).unwrap();
-    run(&s, &format!("INSERT INTO objects (id, type, name, name_sort, published, updated, rev) VALUES ('{}','n','x','x',0,0,1)", fs_objects::v5::codec::id_text(id))).await;
+    run(&s, &format!("INSERT INTO objects (id, type, name, name_sort, published, updated, rev) VALUES ('{}','n','x','x',0,0,1)", fs_kernel_objects::v5::codec::id_text(id))).await;
     let c = s.begin().await.unwrap();
     let who = common_v5::actor();
     let change = FieldChange {

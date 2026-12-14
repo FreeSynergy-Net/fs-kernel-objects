@@ -1,11 +1,11 @@
 //! Cipher and the raw store key.
 //!
 //! Pattern: Value Object with resource hygiene (RAII wipe) — the key bytes live in an
-//! `fs_types::Secret` (wiped on drop); the type has no `Clone`, no `Display`, no `Serialize`,
+//! `fs_kernel_types::Secret` (wiped on drop); the type has no `Clone`, no `Display`, no `Serialize`,
 //! and `Debug` prints a placeholder. The one read access is [`EncryptionKey::expose`].
 
 use crate::{Error, Result};
-use fs_types::Secret;
+use fs_kernel_types::Secret;
 
 /// Ciphers supported by Turso's page encryption.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -42,7 +42,7 @@ impl Cipher {
 /// A raw key for one store. Cannot be cloned (a copy is a second place to wipe and to leak):
 ///
 /// ```compile_fail
-/// use fs_objects::{Cipher, EncryptionKey};
+/// use fs_kernel_objects::{Cipher, EncryptionKey};
 /// let k = EncryptionKey::new(Cipher::Aes128Gcm, vec![0; 16]).unwrap();
 /// let _copy = k.clone();
 /// ```
@@ -50,7 +50,7 @@ impl Cipher {
 /// Nor shown with `{}`:
 ///
 /// ```compile_fail
-/// use fs_objects::{Cipher, EncryptionKey};
+/// use fs_kernel_objects::{Cipher, EncryptionKey};
 /// let k = EncryptionKey::new(Cipher::Aes128Gcm, vec![0; 16]).unwrap();
 /// let _t = format!("{k}");
 /// ```

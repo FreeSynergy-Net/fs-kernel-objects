@@ -12,9 +12,9 @@ use std::path::Path;
 use std::process::Command;
 
 use common_migrate::{Dir, NOW, good, opts, v4_file};
-use fs_objects::TursoStore;
-use fs_objects::v5::migrate_v4::notes::NotesConverter;
-use fs_objects::v5::migrate_v4::{MigrationPlan, SourceLock, fingerprint};
+use fs_kernel_objects::TursoStore;
+use fs_kernel_objects::v5::migrate_v4::notes::NotesConverter;
+use fs_kernel_objects::v5::migrate_v4::{MigrationPlan, SourceLock, fingerprint};
 
 /// The "program that starts": only runs when started by `other_process_opens`.
 #[tokio::test]
@@ -23,7 +23,7 @@ async fn child_tries_to_open() {
         return;
     };
     let opened = if Path::new(&path).extension().is_some_and(|e| e == "v5") {
-        fs_objects::v5::Store::open(&path, NOW)
+        fs_kernel_objects::v5::Store::open(&path, NOW)
             .await
             .map(|_| ())
             .map_err(|e| e.to_string())
@@ -93,9 +93,9 @@ async fn a1_the_lock_survives_the_fingerprint_read() {
 #[tokio::test]
 async fn a1_a_program_started_by_the_converter_during_check_is_refused() {
     use async_trait::async_trait;
-    use fs_objects::StoredObject;
-    use fs_objects::v5::migrate_v4::{Converted, Converter, Hold};
-    use fs_objects::v5::{Conn, Domain, Result};
+    use fs_kernel_objects::StoredObject;
+    use fs_kernel_objects::v5::migrate_v4::{Converted, Converter, Hold};
+    use fs_kernel_objects::v5::{Conn, Domain, Result};
     use std::sync::atomic::{AtomicU8, Ordering};
 
     struct Probe(std::path::PathBuf, AtomicU8);
@@ -114,7 +114,11 @@ async fn a1_a_program_started_by_the_converter_during_check_is_refused() {
             }
             NotesConverter.to_rows(o)
         }
-        async fn export(&self, c: &Conn<'_>, id: fs_types::ObjectId) -> Result<serde_json::Value> {
+        async fn export(
+            &self,
+            c: &Conn<'_>,
+            id: fs_kernel_types::ObjectId,
+        ) -> Result<serde_json::Value> {
             NotesConverter.export(c, id).await
         }
         fn normalize(&self, c: &serde_json::Value) -> serde_json::Value {
@@ -187,7 +191,7 @@ async fn a2_fall_back_leaves_the_open_programs_lock_on_the_new_file() {
         other_process_opens(&v5),
         "control: nobody has the new file open"
     );
-    let program = fs_objects::v5::Store::open(v5.to_str().unwrap(), NOW)
+    let program = fs_kernel_objects::v5::Store::open(v5.to_str().unwrap(), NOW)
         .await
         .unwrap();
     assert!(

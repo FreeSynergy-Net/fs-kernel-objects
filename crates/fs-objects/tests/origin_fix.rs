@@ -1,8 +1,8 @@
 //! Review fixes of S3: `rev` continues after delete, restored owner, owner for `put_unlogged` and `log`.
 
-use fs_objects::traits::UnloggedObjects as _;
-use fs_objects::*;
-use fs_types::{BasicValue as _, PersonArt, Reference};
+use fs_kernel_objects::traits::UnloggedObjects as _;
+use fs_kernel_objects::*;
+use fs_kernel_types::{BasicValue as _, PersonArt, Reference};
 use serde_json::json;
 
 mod common;

@@ -8,10 +8,10 @@ mod common_v5;
 use std::path::{Path, PathBuf};
 
 use common_v5::{actor, id};
-use fs_objects::v5::Store;
-use fs_objects::v5::envelope::insert;
-use fs_objects::v5::log::{Kind, log};
-use fs_objects::v5::tables::{ACTIVITY, ACTIVITY_CHANGE};
+use fs_kernel_objects::v5::Store;
+use fs_kernel_objects::v5::envelope::insert;
+use fs_kernel_objects::v5::log::{Kind, log};
+use fs_kernel_objects::v5::tables::{ACTIVITY, ACTIVITY_CHANGE};
 
 const T0: i64 = 1_794_823_200_000;
 

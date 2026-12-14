@@ -3,7 +3,7 @@
 //! Pattern: Command list over a Unit of Work. No undo journal: a failing operation rolls the whole transaction back ("right,
 //! not a detour"). Used by import (parts B/C). Written by Claude (Anthropic) as a probe; see CHANGELOG.
 
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 use super::rows::{clear_in, put_in};
 use super::rows_index::apply as index_in;

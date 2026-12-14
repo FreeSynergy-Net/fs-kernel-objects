@@ -9,14 +9,14 @@ mod common_migrate;
 use async_trait::async_trait;
 use chrono::DateTime;
 use common_migrate::{Dir, NOW, check_with_standard_sqlite, note, opts, v4_file};
-use fs_objects::v5::check::typed;
-use fs_objects::v5::codec::{get_int, get_opt_int, id_value, int, opt_int};
-use fs_objects::v5::id::from_v4;
-use fs_objects::v5::migrate_v4::notes::{NOTE, NotesConverter, TAG};
-use fs_objects::v5::migrate_v4::{Converted, Converter, Hold, MigrationPlan, TableRow};
-use fs_objects::v5::spec::Logical::{Ref, Utc};
-use fs_objects::v5::{Col, Conn, Domain, Result, Step, Store, Table};
-use fs_objects::{Blob, StoredObject};
+use fs_kernel_objects::v5::check::typed;
+use fs_kernel_objects::v5::codec::{get_int, get_opt_int, id_value, int, opt_int};
+use fs_kernel_objects::v5::id::from_v4;
+use fs_kernel_objects::v5::migrate_v4::notes::{NOTE, NotesConverter, TAG};
+use fs_kernel_objects::v5::migrate_v4::{Converted, Converter, Hold, MigrationPlan, TableRow};
+use fs_kernel_objects::v5::spec::Logical::{Ref, Utc};
+use fs_kernel_objects::v5::{Col, Conn, Domain, Result, Step, Store, Table};
+use fs_kernel_objects::{Blob, StoredObject};
 use serde_json::json;
 
 fn at(ms: i64) -> chrono::DateTime<chrono::Utc> {
@@ -62,7 +62,11 @@ impl Converter for Timed {
         });
         Ok(c)
     }
-    async fn export(&self, c: &Conn<'_>, id: fs_types::ObjectId) -> Result<serde_json::Value> {
+    async fn export(
+        &self,
+        c: &Conn<'_>,
+        id: fs_kernel_types::ObjectId,
+    ) -> Result<serde_json::Value> {
         NotesConverter.export(c, id).await
     }
     fn normalize(&self, c: &serde_json::Value) -> serde_json::Value {
@@ -74,7 +78,7 @@ impl Converter for Timed {
     async fn export_times(
         &self,
         c: &Conn<'_>,
-        id: fs_types::ObjectId,
+        id: fs_kernel_types::ObjectId,
     ) -> Result<(Option<i64>, Option<i64>)> {
         let r = c
             .query(
@@ -101,7 +105,11 @@ impl Converter for Liar {
     fn to_rows(&self, o: &StoredObject) -> std::result::Result<Converted, Hold> {
         NotesConverter.to_rows(o)
     }
-    async fn export(&self, c: &Conn<'_>, id: fs_types::ObjectId) -> Result<serde_json::Value> {
+    async fn export(
+        &self,
+        c: &Conn<'_>,
+        id: fs_kernel_types::ObjectId,
+    ) -> Result<serde_json::Value> {
         NotesConverter.export(c, id).await
     }
     fn normalize(&self, c: &serde_json::Value) -> serde_json::Value {
@@ -220,7 +228,7 @@ async fn the_original_is_carried_byte_for_byte_and_compared() {
     assert_eq!(rows[0][1], turso::Value::Blob(bytes.clone()));
     assert_eq!(
         rows[0][2],
-        turso::Value::Text(fs_objects::v5::original::sha256_hex(&bytes))
+        turso::Value::Text(fs_kernel_objects::v5::original::sha256_hex(&bytes))
     );
     assert_eq!(typed(&v5).await.unwrap().len(), 0);
 }

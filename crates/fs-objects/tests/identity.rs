@@ -1,7 +1,7 @@
 //! `StoreInfo`: the identity (one UUID per store, made once, not in the log) and `is_encrypted`.
 
-use fs_objects::traits::StoreInfo;
-use fs_objects::*;
+use fs_kernel_objects::traits::StoreInfo;
+use fs_kernel_objects::*;
 
 mod common;
 use common::*;
@@ -19,7 +19,7 @@ async fn a_new_store_has_its_own_identity_and_it_is_not_a_time_ordered_id() {
 async fn the_identity_survives_a_restart_and_a_file_copy() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("a.db");
-    let s = TursoStore::open_with(&path, fs_objects::testing::options())
+    let s = TursoStore::open_with(&path, fs_kernel_objects::testing::options())
         .await
         .unwrap();
     let id = StoreInfo::identity(&s);
@@ -34,7 +34,7 @@ async fn the_identity_survives_a_restart_and_a_file_copy() {
     }
     assert_eq!(
         StoreInfo::identity(
-            &TursoStore::open_with(&path, fs_objects::testing::options())
+            &TursoStore::open_with(&path, fs_kernel_objects::testing::options())
                 .await
                 .unwrap()
         ),
@@ -42,15 +42,18 @@ async fn the_identity_survives_a_restart_and_a_file_copy() {
     );
     assert_eq!(
         StoreInfo::identity(
-            &TursoStore::open_with(&copy, fs_objects::testing::options())
+            &TursoStore::open_with(&copy, fs_kernel_objects::testing::options())
                 .await
                 .unwrap()
         ),
         id
     );
-    let other = TursoStore::open_with(dir.path().join("c.db"), fs_objects::testing::options())
-        .await
-        .unwrap();
+    let other = TursoStore::open_with(
+        dir.path().join("c.db"),
+        fs_kernel_objects::testing::options(),
+    )
+    .await
+    .unwrap();
     assert_ne!(StoreInfo::identity(&other), id);
 }
 
@@ -71,11 +74,14 @@ async fn the_identity_is_nowhere_in_the_log_and_every_change_leaves_it_alone() {
 #[tokio::test]
 async fn the_facade_and_the_trait_agree_and_is_encrypted_tells_the_truth() {
     let dir = tempfile::tempdir().unwrap();
-    let plain = TursoStore::open_with(dir.path().join("p.db"), fs_objects::testing::options())
-        .await
-        .unwrap();
+    let plain = TursoStore::open_with(
+        dir.path().join("p.db"),
+        fs_kernel_objects::testing::options(),
+    )
+    .await
+    .unwrap();
     let opts = OpenOptions::default()
-        .with_owner(fs_objects::testing::owner())
+        .with_owner(fs_kernel_objects::testing::owner())
         .with_key_provider(std::sync::Arc::new(StaticKeyProvider::new(key())));
     let enc = TursoStore::open_with(dir.path().join("e.db"), opts)
         .await
@@ -93,7 +99,7 @@ async fn an_older_file_without_identity_gets_exactly_one_on_first_open() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("old.db");
     drop(
-        TursoStore::open_with(&path, fs_objects::testing::options())
+        TursoStore::open_with(&path, fs_kernel_objects::testing::options())
             .await
             .unwrap(),
     );
@@ -109,12 +115,12 @@ async fn an_older_file_without_identity_gets_exactly_one_on_first_open() {
     .unwrap();
     drop((c, db));
     let first = StoreInfo::identity(
-        &TursoStore::open_with(&path, fs_objects::testing::options())
+        &TursoStore::open_with(&path, fs_kernel_objects::testing::options())
             .await
             .unwrap(),
     );
     let again = StoreInfo::identity(
-        &TursoStore::open_with(&path, fs_objects::testing::options())
+        &TursoStore::open_with(&path, fs_kernel_objects::testing::options())
             .await
             .unwrap(),
     );
@@ -131,7 +137,7 @@ async fn several_first_opens_at_once_all_succeed_and_agree_on_one_identity() {
         .map(|_| {
             let p = path.clone();
             tokio::spawn(async move {
-                TursoStore::open_with(&p, fs_objects::testing::options())
+                TursoStore::open_with(&p, fs_kernel_objects::testing::options())
                     .await
                     .map(|s| StoreInfo::identity(&s))
             })

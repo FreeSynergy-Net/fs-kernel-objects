@@ -5,9 +5,9 @@
 mod common_setting;
 
 use common_setting::{at, dir, file, mem};
-use fs_objects::v5::setting::tables::{ALL, STEPS};
-use fs_objects::v5::setting::{PlaceRow, Prim, RecordNode, ScopeRow, SettingRows, Writer};
-use fs_objects::v5::{Domain, Step, Store, Table};
+use fs_kernel_objects::v5::setting::tables::{ALL, STEPS};
+use fs_kernel_objects::v5::setting::{PlaceRow, Prim, RecordNode, ScopeRow, SettingRows, Writer};
+use fs_kernel_objects::v5::{Domain, Step, Store, Table};
 use turso::Value;
 
 fn node(parent: Option<i64>, id: &str, values: &[(&str, &str)]) -> RecordNode {

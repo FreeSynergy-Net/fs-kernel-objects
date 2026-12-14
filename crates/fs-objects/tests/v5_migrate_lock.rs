@@ -9,9 +9,9 @@ use std::io::{BufRead, BufReader};
 use std::process::{Command, Stdio};
 
 use common_migrate::{Dir, NOW, good, opts, v4_file};
-use fs_objects::TursoStore;
-use fs_objects::v5::migrate_v4::MigrationPlan;
-use fs_objects::v5::migrate_v4::notes::NotesConverter;
+use fs_kernel_objects::TursoStore;
+use fs_kernel_objects::v5::migrate_v4::MigrationPlan;
+use fs_kernel_objects::v5::migrate_v4::notes::NotesConverter;
 
 /// The "program": only runs when started by the test below.
 #[tokio::test]

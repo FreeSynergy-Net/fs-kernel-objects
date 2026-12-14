@@ -1,6 +1,6 @@
 //! Object CRUD, originals, persistence, object safety.
 
-use fs_objects::*;
+use fs_kernel_objects::*;
 use serde_json::json;
 
 mod common;

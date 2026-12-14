@@ -5,9 +5,9 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use fs_objects::v5::migrate::StepFuture;
-use fs_objects::v5::spec::Logical::{Blob, Ref, Text};
-use fs_objects::v5::{Col, Conn, Domain, Error, Step, Store, Table, schema};
+use fs_kernel_objects::v5::migrate::StepFuture;
+use fs_kernel_objects::v5::spec::Logical::{Blob, Ref, Text};
+use fs_kernel_objects::v5::{Col, Conn, Domain, Error, Step, Store, Table, schema};
 use turso::Value;
 
 const ITEM: Table = Table {

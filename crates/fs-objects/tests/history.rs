@@ -1,7 +1,7 @@
 //! Unit tests of the pure undo/redo stack computation.
 
-use fs_objects::history::{Stacks, Step, compute};
-use fs_objects::*;
+use fs_kernel_objects::history::{Stacks, Step, compute};
+use fs_kernel_objects::*;
 
 fn id(n: u128) -> ActivityId {
     ActivityId::from_uuid(uuid::Uuid::from_u128(
@@ -38,7 +38,7 @@ fn stacks_unit() {
     assert_eq!(s.undo, vec![id(1)]);
     assert_eq!(
         s.redo,
-        [] as [(fs_objects::ActivityId, fs_objects::ActivityId); 0]
+        [] as [(fs_kernel_objects::ActivityId, fs_kernel_objects::ActivityId); 0]
     );
     // new work clears redo
     let s = compute(&[
@@ -49,7 +49,7 @@ fn stacks_unit() {
     assert_eq!(s.undo, vec![id(3)]);
     assert_eq!(
         s.redo,
-        [] as [(fs_objects::ActivityId, fs_objects::ActivityId); 0]
+        [] as [(fs_kernel_objects::ActivityId, fs_kernel_objects::ActivityId); 0]
     );
     // compacted targets are ignored
     let s = compute(&[step(5, Undo, Some(1)), step(6, Undo, Some(5))]);

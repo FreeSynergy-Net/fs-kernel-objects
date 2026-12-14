@@ -2,7 +2,7 @@
 //!
 //! Pattern: Transaction script (in the caller's transaction); the trash is an UPDATE, never a DELETE and INSERT.
 
-use fs_types::{ObjectId, Revision};
+use fs_kernel_types::{ObjectId, Revision};
 
 use super::codec::{get_int, id_value, int, invalid};
 use super::conn::Conn;

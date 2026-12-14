@@ -4,7 +4,7 @@
 //! first open, or by `birth` (the one write whose owner is the written object itself). Every later open must
 //! bring the same person or none.
 
-use fs_types::BasicValue as _;
+use fs_kernel_types::BasicValue as _;
 use turso::{Connection, Value};
 
 use super::TursoStore;
@@ -13,7 +13,7 @@ use super::sql::{collect, exec};
 use super::store::Inner;
 use super::tx::in_tx;
 use crate::{By, Error, Outcome, PersonRef, Result, StoredObject, Write, art_word, person_from};
-use fs_types::PersonArt;
+use fs_kernel_types::PersonArt;
 
 const KEY: &str = "store_owner";
 

@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use fs_objects::*;
+use fs_kernel_objects::*;
 use serde_json::json;
 
 mod common;
@@ -100,13 +100,13 @@ async fn persistence_across_reopen_and_retention_persists() {
     let o = card("Ola");
     let id = o.envelope.id;
     {
-        let s = TursoStore::open_with(&path, fs_objects::testing::options())
+        let s = TursoStore::open_with(&path, fs_kernel_objects::testing::options())
             .await
             .unwrap();
         s.put(o.clone(), ME).await.unwrap();
         s.set_retention(Retention::steps(7)).await.unwrap();
     }
-    let s = TursoStore::open_with(&path, fs_objects::testing::options())
+    let s = TursoStore::open_with(&path, fs_kernel_objects::testing::options())
         .await
         .unwrap();
     assert!(s.get(id).await.unwrap().is_some());

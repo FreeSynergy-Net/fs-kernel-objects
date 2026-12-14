@@ -10,7 +10,7 @@ mod store_id;
 mod write;
 
 pub use activity::{Activity, ActivityKind, ChangeSet};
-pub use fs_object_model::{ActivityId, DpvCategory, Envelope, ObjectId, Timestamp};
+pub use fs_kernel_object_model::{ActivityId, DpvCategory, Envelope, ObjectId, Timestamp};
 pub use object::{Blob, IndexFields, StoredObject};
 pub use origin::{By, Origin};
 pub(crate) use person_text::{art_word, person_from};

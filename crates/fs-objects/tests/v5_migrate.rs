@@ -3,9 +3,9 @@
 #![cfg(feature = "v5")]
 #![allow(clippy::many_single_char_names)]
 
-use fs_objects::v5::migrate::StepFuture;
-use fs_objects::v5::spec::Logical::{Ref, Text, Utc};
-use fs_objects::v5::{Col, Conn, Domain, Error, Step, Store, Table};
+use fs_kernel_objects::v5::migrate::StepFuture;
+use fs_kernel_objects::v5::spec::Logical::{Ref, Text, Utc};
+use fs_kernel_objects::v5::{Col, Conn, Domain, Error, Step, Store, Table};
 use turso::Value;
 
 const ITEM_V1: Table = Table {

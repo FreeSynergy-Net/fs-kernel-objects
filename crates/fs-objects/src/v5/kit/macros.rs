@@ -1,6 +1,6 @@
 //! The three macros of a kit group. They only wrap the `const fn`s of [`Spec`](super::Spec) so the text buffer is `'static`.
 //!
-//! Pattern: Builder (compile-time) – no logic here; the macros are `#[macro_export]`, called as `fs_objects::kit_cols!`.
+//! Pattern: Builder (compile-time) – no logic here; the macros are `#[macro_export]`, called as `fs_kernel_objects::kit_cols!`.
 
 /// `kit_cols!(pub NAME = KIT, "prefix", Presence::Required, upto)`: a `const NAME: [Col; N]` with the columns
 /// `<prefix>_<field>` of every field of the kit up to the version `upto` (the pin of the table: it stays when the

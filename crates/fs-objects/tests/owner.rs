@@ -1,8 +1,8 @@
 //! The owner of a store is set once and for good: `with_owner`, `birth`, mismatch (S3-3b).
 
-use fs_objects::testing::owner;
-use fs_objects::*;
-use fs_types::{BasicValue as _, PersonArt, Reference};
+use fs_kernel_objects::testing::owner;
+use fs_kernel_objects::*;
+use fs_kernel_types::{BasicValue as _, PersonArt, Reference};
 
 mod common;
 use common::*;

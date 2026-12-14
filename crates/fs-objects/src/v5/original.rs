@@ -3,7 +3,7 @@
 //! Pattern: Transaction script. The original is immutable after insert; "unchanged since import" is computed
 //! (`rev = rev_at_import`), never stored (ADR 0085). What a program reads back from its own origin rows stays there.
 
-use fs_types::{BasicValue, LocalDateTime, MediaType, ObjectId, Reference, Revision};
+use fs_kernel_types::{BasicValue, LocalDateTime, MediaType, ObjectId, Reference, Revision};
 use turso::Value;
 
 use super::codec::{

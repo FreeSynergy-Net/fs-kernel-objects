@@ -3,10 +3,10 @@
 #![cfg(all(feature = "v5", unix))] // the migrator is unix only for now (Windows: a locked file cannot be read through another handle)
 
 use async_trait::async_trait;
-use fs_objects::v5::migrate_v4::notes::{NOTE_TYPE, NotesConverter};
-use fs_objects::v5::migrate_v4::{Converted, Converter, Hold, MigrationPlan, Phase};
-use fs_objects::v5::{Conn, Domain, Store, check};
-use fs_objects::{Envelope, OpenOptions, Store as _, StoredObject, TursoStore};
+use fs_kernel_objects::v5::migrate_v4::notes::{NOTE_TYPE, NotesConverter};
+use fs_kernel_objects::v5::migrate_v4::{Converted, Converter, Hold, MigrationPlan, Phase};
+use fs_kernel_objects::v5::{Conn, Domain, Store, check};
+use fs_kernel_objects::{Envelope, OpenOptions, Store as _, StoredObject, TursoStore};
 use serde_json::json;
 use std::path::{Path, PathBuf};
 
@@ -31,7 +31,7 @@ async fn v4_file(dir: &Path, objects: Vec<StoredObject>) -> PathBuf {
 
 fn opts() -> OpenOptions {
     OpenOptions::default()
-        .with_owner(fs_objects::testing::owner())
+        .with_owner(fs_kernel_objects::testing::owner())
         .with_sensitive_unencrypted()
 }
 
@@ -123,7 +123,7 @@ async fn what_does_not_fit_is_held_back_never_lost() {
     }
     // They are still in the v4 file.
     let v4 = TursoStore::open_with(&path, opts()).await.unwrap();
-    assert_eq!(v4.count(&fs_objects::Query::new()).await.unwrap(), 5);
+    assert_eq!(v4.count(&fs_kernel_objects::Query::new()).await.unwrap(), 5);
     let v5 = Store::open(&report.target, NOW).await.unwrap();
     assert_eq!(
         rows(&v5, "SELECT 1 FROM objects").await,
@@ -151,8 +151,8 @@ impl Converter for Lossy {
     async fn export(
         &self,
         c: &Conn<'_>,
-        id: fs_types::ObjectId,
-    ) -> fs_objects::v5::Result<serde_json::Value> {
+        id: fs_kernel_types::ObjectId,
+    ) -> fs_kernel_objects::v5::Result<serde_json::Value> {
         NotesConverter.export(c, id).await
     }
     fn normalize(&self, c: &serde_json::Value) -> serde_json::Value {

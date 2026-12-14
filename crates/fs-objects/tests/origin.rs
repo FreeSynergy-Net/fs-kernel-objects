@@ -1,7 +1,7 @@
 //! Schema 5 and `write_by`: owner, origin, revision, idempotent step, compare-and-set (S3-2).
 
-use fs_objects::*;
-use fs_types::{BasicValue as _, PersonArt, Reference};
+use fs_kernel_objects::*;
+use fs_kernel_types::{BasicValue as _, PersonArt, Reference};
 use serde_json::json;
 
 mod common;
@@ -179,7 +179,7 @@ async fn a_v4_id_is_refused_by_write_by() {
     let v4 = uuid::Uuid::new_v4();
     assert!(matches!(
         ObjectId::from_uuid(v4),
-        Err(fs_objects::ModelError::Invalid(_))
+        Err(fs_kernel_objects::ModelError::Invalid(_))
     ));
     assert!(v4.to_string().parse::<ObjectId>().is_err());
     let mut o = note("a", "1");

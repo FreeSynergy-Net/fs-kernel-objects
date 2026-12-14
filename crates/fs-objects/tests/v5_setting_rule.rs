@@ -5,9 +5,9 @@
 mod common_setting;
 
 use common_setting::{at, dir, file, invalid_is, mem};
-use fs_objects::v5::setting::tables::{ALL, DOMAIN, STEPS};
-use fs_objects::v5::setting::{Outcome, RuleKey, RuleRow, SettingRows};
-use fs_objects::v5::{Domain, Error, Inspect, Step, Store, Table};
+use fs_kernel_objects::v5::setting::tables::{ALL, DOMAIN, STEPS};
+use fs_kernel_objects::v5::setting::{Outcome, RuleKey, RuleRow, SettingRows};
+use fs_kernel_objects::v5::{Domain, Error, Inspect, Step, Store, Table};
 use turso::Value;
 
 /// The domain as a program released with six steps knows it.

@@ -2,7 +2,7 @@
 #![allow(dead_code)]
 
 use chrono::{TimeZone, Utc};
-use fs_objects::*;
+use fs_kernel_objects::*;
 use serde_json::json;
 
 /// The acting user in all tests.
@@ -31,7 +31,7 @@ pub fn obj(ty: &str, name: &str) -> StoredObject {
 }
 
 pub async fn mem() -> TursoStore {
-    TursoStore::open_with(":memory:", fs_objects::testing::options())
+    TursoStore::open_with(":memory:", fs_kernel_objects::testing::options())
         .await
         .unwrap()
 }

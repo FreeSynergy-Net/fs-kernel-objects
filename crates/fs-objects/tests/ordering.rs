@@ -1,6 +1,6 @@
 //! Ordering of query results (name key, index field).
 
-use fs_objects::*;
+use fs_kernel_objects::*;
 
 mod common;
 use common::*;

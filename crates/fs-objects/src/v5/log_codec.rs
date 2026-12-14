@@ -2,7 +2,7 @@
 //!
 //! Pattern: Adapter (one column group per value kind; no JSON, no blob).
 
-use fs_types::{
+use fs_kernel_types::{
     Attendee, BasicValue, Date, LocalDateTime, ObjectId, PersonRef, Reference, Utc, Zone,
 };
 use turso::Value;

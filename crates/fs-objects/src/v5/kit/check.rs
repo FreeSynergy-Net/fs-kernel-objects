@@ -3,7 +3,7 @@
 //! Pattern: Specification (a predicate with the reason for its "no") – used by the tests against the macros, and later
 //! to lift the hand-written groups onto kits.
 
-use fs_types::kit::Kit;
+use fs_kernel_types::kit::Kit;
 
 use super::group::Presence;
 use super::storage::logical;

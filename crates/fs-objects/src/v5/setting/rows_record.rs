@@ -3,7 +3,7 @@
 //! Pattern: Repository over the [`Store`](crate::v5::Store) with Value Objects for the rows; one transaction per write, with
 //! `rev + 1`. Plain keeping, NO rules: names are keyed exactly, and who may write or lock is the caller's matter.
 
-use fs_types::Utc;
+use fs_kernel_types::Utc;
 
 use super::SettingRows;
 use super::prim::{bump, revision};

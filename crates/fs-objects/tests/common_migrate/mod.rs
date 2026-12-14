@@ -5,8 +5,8 @@
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use fs_objects::v5::migrate_v4::notes::NOTE_TYPE;
-use fs_objects::{Envelope, OpenOptions, Store as _, StoredObject, TursoStore};
+use fs_kernel_objects::v5::migrate_v4::notes::NOTE_TYPE;
+use fs_kernel_objects::{Envelope, OpenOptions, Store as _, StoredObject, TursoStore};
 use serde_json::json;
 use sha2::{Digest, Sha256};
 
@@ -38,7 +38,7 @@ impl Drop for Dir {
 
 pub fn opts() -> OpenOptions {
     OpenOptions::default()
-        .with_owner(fs_objects::testing::owner())
+        .with_owner(fs_kernel_objects::testing::owner())
         .with_sensitive_unencrypted()
 }
 

@@ -4,7 +4,7 @@
 
 use std::time::Duration;
 
-use fs_objects::v5::Store;
+use fs_kernel_objects::v5::Store;
 
 const ID: &str = "01927f00-0000-7000-8000-0000000000ee";
 
@@ -97,7 +97,8 @@ async fn an_error_rolls_everything_back() {
     )
     .await
     .unwrap();
-    let r: fs_objects::v5::Result<()> = Err(fs_objects::v5::Error::Unavailable("x".into()));
+    let r: fs_kernel_objects::v5::Result<()> =
+        Err(fs_kernel_objects::v5::Error::Unavailable("x".into()));
     assert!(c.finish(r).await.is_err());
     assert_eq!(count(&s).await, 0);
 }

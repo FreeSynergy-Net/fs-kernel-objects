@@ -7,7 +7,7 @@ use std::io::{self, Read, Write};
 use std::path::{Path, PathBuf};
 
 use async_trait::async_trait;
-use fs_types::{FileRef, MediaType};
+use fs_kernel_types::{FileRef, MediaType};
 
 use super::checksum::Checksum;
 use super::error::{Error, Result};

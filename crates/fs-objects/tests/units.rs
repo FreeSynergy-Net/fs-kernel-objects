@@ -1,8 +1,8 @@
 //! Units of change (S3-3): `revert_by`, `changes_by`, the standard bodies of the new trait methods.
 
 use async_trait::async_trait;
-use fs_objects::testing::{options, owner};
-use fs_objects::*;
+use fs_kernel_objects::testing::{options, owner};
+use fs_kernel_objects::*;
 use serde_json::json;
 
 mod common;
@@ -266,7 +266,7 @@ async fn the_standard_bodies_refuse() {
 
 #[test]
 fn a_model_error_becomes_error_invalid_with_the_same_text_through_question_mark() {
-    fn parse(s: &str) -> fs_objects::Result<ObjectId> {
+    fn parse(s: &str) -> fs_kernel_objects::Result<ObjectId> {
         Ok(s.parse::<ObjectId>()?)
     }
     let why = match "not-a-uuid".parse::<ObjectId>().unwrap_err() {

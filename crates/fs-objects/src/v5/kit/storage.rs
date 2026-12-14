@@ -3,8 +3,8 @@
 //! Pattern: Table-driven (Replace Conditional with data) – a new basic type is a new line; a missing line is a panic
 //! in the `const`, so the column group does not compile.
 
-use fs_types::BasicType as B;
-use fs_types::kit::KitField;
+use fs_kernel_types::BasicType as B;
+use fs_kernel_types::kit::KitField;
 
 use crate::v5::spec::Logical;
 

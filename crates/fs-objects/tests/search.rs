@@ -1,6 +1,6 @@
 //! 0.2 range, search, ordering filters.
 
-use fs_objects::*;
+use fs_kernel_objects::*;
 
 mod common;
 use common::*;

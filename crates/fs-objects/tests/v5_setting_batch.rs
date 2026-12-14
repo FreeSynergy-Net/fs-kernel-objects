@@ -5,7 +5,7 @@
 mod common_setting;
 
 use common_setting::{actor, admin, at, invalid_is, mem};
-use fs_objects::v5::setting::{
+use fs_kernel_objects::v5::setting::{
     IndexChange, Outcome, PlaceRow, Prim, ScopeRow, SettingOp, SettingRows, Writer,
 };
 

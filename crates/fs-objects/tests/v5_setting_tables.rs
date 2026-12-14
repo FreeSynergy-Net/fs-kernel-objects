@@ -5,11 +5,11 @@
 mod common_setting;
 
 use common_setting::{DOMAIN8, at, dir, file};
-use fs_objects::v5::check::{Rule, typed};
-use fs_objects::v5::setting::tables::{ALL, DOMAIN, STEPS};
-use fs_objects::v5::setting::{PlaceRow, Prim, ScopeRow, SettingRows, Writer};
-use fs_objects::v5::spec::Logical::Int;
-use fs_objects::v5::{Col, Domain, Error, Step, Store, Table};
+use fs_kernel_objects::v5::check::{Rule, typed};
+use fs_kernel_objects::v5::setting::tables::{ALL, DOMAIN, STEPS};
+use fs_kernel_objects::v5::setting::{PlaceRow, Prim, ScopeRow, SettingRows, Writer};
+use fs_kernel_objects::v5::spec::Logical::Int;
+use fs_kernel_objects::v5::{Col, Domain, Error, Step, Store, Table};
 
 const TASKS: Table = Table {
     name: "tasks_t",

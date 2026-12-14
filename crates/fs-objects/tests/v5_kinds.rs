@@ -5,12 +5,12 @@
 mod common_v5;
 
 use common_v5::{actor, count, id, store};
-use fs_objects::v5::envelope::insert;
-use fs_objects::v5::log::{Kind, log};
-use fs_objects::v5::own::steps;
-use fs_objects::v5::tables::{ACTIVITY, ACTIVITY_CHANGE};
-use fs_objects::v5::tables_kind::{ACTIVITY_KINDS, WORDS_AS2, WORDS_OLD, rebuild_activity};
-use fs_objects::v5::{Step, Store};
+use fs_kernel_objects::v5::envelope::insert;
+use fs_kernel_objects::v5::log::{Kind, log};
+use fs_kernel_objects::v5::own::steps;
+use fs_kernel_objects::v5::tables::{ACTIVITY, ACTIVITY_CHANGE};
+use fs_kernel_objects::v5::tables_kind::{ACTIVITY_KINDS, WORDS_AS2, WORDS_OLD, rebuild_activity};
+use fs_kernel_objects::v5::{Step, Store};
 
 const T0: i64 = 1_794_823_200_000;
 const ORPHANS: &str = "SELECT name FROM sqlite_schema WHERE type='index' AND sql IS NULL \
@@ -65,7 +65,7 @@ async fn every_kind_is_written_and_read_back_and_the_word_table_is_filled() {
         .unwrap();
     let got: Vec<String> = rows
         .iter()
-        .map(|x| fs_objects::v5::codec::get_text(x, 0).unwrap())
+        .map(|x| fs_kernel_objects::v5::codec::get_text(x, 0).unwrap())
         .collect();
     assert_eq!(got, ["Add", "Remove", "Join", "Leave", "Move"]);
 }
@@ -97,7 +97,7 @@ async fn an_older_log_survives_the_rebuild_of_step_seven() {
     insert(&c, o, "Note", "n", &actor(), T0).await.unwrap();
     let ins = "INSERT INTO activity (id,kind,object,actor_id,actor_art,at,synced,redacted,explained) \
         VALUES ('a1','Update',?,'urn:uuid:01927f00-0000-7000-8000-0000000000a1','person',1,0,0,1)";
-    c.exec(ins, vec![fs_objects::v5::codec::id_value(o)])
+    c.exec(ins, vec![fs_kernel_objects::v5::codec::id_value(o)])
         .await
         .unwrap();
     c.run("INSERT INTO activity_change (activity,seq,field,value_kind,new_int) VALUES ('a1',0,'f','int',7)")
@@ -109,9 +109,12 @@ async fn an_older_log_survives_the_rebuild_of_step_seven() {
         .await
         .unwrap();
     assert_eq!(k.len(), 1);
-    assert_eq!(fs_objects::v5::codec::get_text(&k[0], 0).unwrap(), "Update");
     assert_eq!(
-        fs_objects::v5::codec::get_text(&k[0], 1).unwrap(),
+        fs_kernel_objects::v5::codec::get_text(&k[0], 0).unwrap(),
+        "Update"
+    );
+    assert_eq!(
+        fs_kernel_objects::v5::codec::get_text(&k[0], 1).unwrap(),
         "activity_kind"
     );
     assert_eq!(
@@ -164,7 +167,7 @@ async fn the_insert_steps_turn_an_own_word_of_the_same_name_into_a_builtin() {
             )
             .await
             .unwrap();
-        assert_eq!(fs_objects::v5::codec::get_int(&r[0], 0).unwrap(), 0);
+        assert_eq!(fs_kernel_objects::v5::codec::get_int(&r[0], 0).unwrap(), 0);
         c.run(sql).await.unwrap();
         let r = c
             .query(
@@ -174,7 +177,7 @@ async fn the_insert_steps_turn_an_own_word_of_the_same_name_into_a_builtin() {
             .await
             .unwrap();
         assert_eq!(
-            fs_objects::v5::codec::get_int(&r[0], 0).unwrap(),
+            fs_kernel_objects::v5::codec::get_int(&r[0], 0).unwrap(),
             1,
             "{code}"
         );

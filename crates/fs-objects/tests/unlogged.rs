@@ -4,11 +4,11 @@ mod common;
 
 use chrono::{TimeZone, Utc};
 use common::obj;
-use fs_objects::traits::UnloggedObjects;
-use fs_objects::*;
+use fs_kernel_objects::traits::UnloggedObjects;
+use fs_kernel_objects::*;
 
 async fn store() -> TursoStore {
-    TursoStore::open_with(":memory:", fs_objects::testing::options())
+    TursoStore::open_with(":memory:", fs_kernel_objects::testing::options())
         .await
         .unwrap()
 }
@@ -79,7 +79,7 @@ async fn sensitive_is_refused_without_encryption() {
     let dir = tempfile::tempdir().unwrap();
     let s = TursoStore::open_with(
         dir.path().join("plain.db"),
-        OpenOptions::default().with_owner(fs_objects::testing::owner()),
+        OpenOptions::default().with_owner(fs_kernel_objects::testing::owner()),
     )
     .await
     .unwrap();

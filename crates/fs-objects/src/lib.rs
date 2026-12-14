@@ -40,8 +40,8 @@ pub mod v5;
 
 pub use crypto::{Cipher, EncryptionKey, KeyProvider, StaticKeyProvider};
 pub use error::{Error, Result};
-pub use fs_object_model::ModelError;
-pub use fs_types::PersonRef;
+pub use fs_kernel_object_model::ModelError;
+pub use fs_kernel_types::PersonRef;
 pub use model::{
     Activity, ActivityId, ActivityKind, Blob, ChangeSet, DpvCategory, Envelope, IndexFields,
     ObjectId, StoreId, StoredObject, Timestamp,

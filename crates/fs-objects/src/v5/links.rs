@@ -7,8 +7,8 @@
 //! `MentionRow { mark, value: MentionValue { address, kind, relative_to, rank }, range }`), mapped 1:1 by the caller to
 //! [`Link`] (mark and range are dropped); this layer does not read text. Lookup is the other direction ("backlinks"): [`Backlinks`].
 
-use fs_types::value_kind::{PartName, ValueKindName};
-use fs_types::{CheckedName, ObjectId, RecordAddress, RelativeTo};
+use fs_kernel_types::value_kind::{PartName, ValueKindName};
+use fs_kernel_types::{CheckedName, ObjectId, RecordAddress, RelativeTo};
 use turso::Value;
 
 use super::codec::{

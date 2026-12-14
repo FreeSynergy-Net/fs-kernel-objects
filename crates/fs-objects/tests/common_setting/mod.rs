@@ -3,14 +3,14 @@
 
 use std::path::PathBuf;
 
-use fs_objects::v5::setting::tables::{
+use fs_kernel_objects::v5::setting::tables::{
     ACTIVE, INSTANCE_LOCK, INSTANCE_LOG, INSTANCE_VALUE, PROFILE, PROGRAM_RULE, RECORD_LOCK,
     RECORD_NODE, RECORD_VALUE, REV, STEPS, VALUE,
 };
-use fs_objects::v5::setting::{Actor, SettingRows};
-use fs_objects::v5::spec::Logical::{Enum, FreeText, Int, Iri, Text, Utc as UtcCol};
-use fs_objects::v5::{Col, Domain, Step, Store, Table};
-use fs_types::{BasicValue, Reference, Utc};
+use fs_kernel_objects::v5::setting::{Actor, SettingRows};
+use fs_kernel_objects::v5::spec::Logical::{Enum, FreeText, Int, Iri, Text, Utc as UtcCol};
+use fs_kernel_objects::v5::{Col, Domain, Step, Store, Table};
+use fs_kernel_types::{BasicValue, Reference, Utc};
 use tempfile::TempDir;
 
 /// An instant `ms` after the epoch.
@@ -51,11 +51,11 @@ pub async fn mem() -> Store {
 
 /// Does the result fail as `Invalid` with this field and reason?
 pub fn invalid_is<T: std::fmt::Debug>(
-    r: &Result<T, fs_objects::v5::Error>,
+    r: &Result<T, fs_kernel_objects::v5::Error>,
     field: &str,
     reason: &str,
 ) -> bool {
-    matches!(r, Err(fs_objects::v5::Error::Invalid(p)) if p.iter().any(|x| x.field == field && x.reason == reason))
+    matches!(r, Err(fs_kernel_objects::v5::Error::Invalid(p)) if p.iter().any(|x| x.field == field && x.reason == reason))
 }
 
 /// The seven steps plus one more: a column appended to `settings_value`.
@@ -65,11 +65,11 @@ pub const STEPS8: [Step; 8] = [
 ];
 const VALUE_COLS8: [Col; 12] = [
     Col::req("profile", Int),
-    Col::req("scope", Enum(fs_objects::v5::setting::tables::SCOPE)),
+    Col::req("scope", Enum(fs_kernel_objects::v5::setting::tables::SCOPE)),
     Col::req("program", Text),
-    Col::req("place", Enum(fs_objects::v5::setting::tables::PLACE)),
+    Col::req("place", Enum(fs_kernel_objects::v5::setting::tables::PLACE)),
     Col::req("key", Text),
-    Col::req("kind", Enum(fs_objects::v5::setting::tables::KIND)),
+    Col::req("kind", Enum(fs_kernel_objects::v5::setting::tables::KIND)),
     Col::opt("v_int", Int),
     Col::opt("v_text", FreeText),
     Col::req("changed", UtcCol),

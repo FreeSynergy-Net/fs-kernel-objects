@@ -5,11 +5,11 @@
 mod common_v5;
 
 use common_v5::{actor, count, domain, id, store};
-use fs_objects::v5::envelope::{delete_final, insert, trash, untrash};
-use fs_objects::v5::links::{Backlinks, Link, LinkSlot, Rank};
-use fs_objects::v5::{Error, Store};
-use fs_types::value_kind::{PartName, ValueKindName};
-use fs_types::{CheckedName, ObjectId, RecordAddress, RelativeTo, Revision};
+use fs_kernel_objects::v5::envelope::{delete_final, insert, trash, untrash};
+use fs_kernel_objects::v5::links::{Backlinks, Link, LinkSlot, Rank};
+use fs_kernel_objects::v5::{Error, Store};
+use fs_kernel_types::value_kind::{PartName, ValueKindName};
+use fs_kernel_types::{CheckedName, ObjectId, RecordAddress, RelativeTo, Revision};
 
 const T0: i64 = 1_794_823_200_000;
 

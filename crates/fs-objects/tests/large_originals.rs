@@ -1,8 +1,8 @@
 //! `LargeOriginals`: the target behaviour (ignored: the Turso backend answers `Unsupported`) and the
 //! honest answer it gives today.
 
-use fs_objects::traits::LargeOriginals;
-use fs_objects::*;
+use fs_kernel_objects::traits::LargeOriginals;
+use fs_kernel_objects::*;
 
 mod common;
 use common::*;
@@ -18,7 +18,7 @@ fn message(name: &str) -> StoredObject {
 
 async fn encrypted(dir: &std::path::Path) -> TursoStore {
     let opts = OpenOptions::default()
-        .with_owner(fs_objects::testing::owner())
+        .with_owner(fs_kernel_objects::testing::owner())
         .with_key_provider(std::sync::Arc::new(StaticKeyProvider::new(key())));
     TursoStore::open_with(dir.join("e.db"), opts).await.unwrap()
 }

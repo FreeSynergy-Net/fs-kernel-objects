@@ -5,8 +5,8 @@
 
 use std::path::{Path, PathBuf};
 
-use fs_objects::v5::Store;
-use fs_objects::{Cipher, EncryptionKey, StaticKeyProvider};
+use fs_kernel_objects::v5::Store;
+use fs_kernel_objects::{Cipher, EncryptionKey, StaticKeyProvider};
 
 const T0: i64 = 1_794_823_200_000;
 const NEEDLE: &str = "needle-ts2pre-7f3a91c4e2b8d605-ZQXJ";
@@ -62,7 +62,7 @@ async fn read_needle(s: &Store) -> Option<String> {
         .await
         .ok()?;
     let row = rows.first()?;
-    fs_objects::v5::codec::get_text(row, 0).ok()
+    fs_kernel_objects::v5::codec::get_text(row, 0).ok()
 }
 
 /// Whether any file of the folder (database, WAL, ...) holds the needle as plain bytes.

@@ -9,13 +9,15 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use async_trait::async_trait;
 use common_migrate::{Dir, ME, NOW, good, note, opts, snapshot, v4_file};
-use fs_objects::StoredObject;
-use fs_objects::v5::codec::{id_value, int, text};
-use fs_objects::v5::migrate_v4::notes::NotesConverter;
-use fs_objects::v5::migrate_v4::{Converted, Converter, Hold, MigrationPlan, Phase, TableRow};
-use fs_objects::v5::tables_more::OBJECT_ORIGINAL;
-use fs_objects::v5::{Conn, Domain};
-use fs_objects::{Store as _, TursoStore};
+use fs_kernel_objects::StoredObject;
+use fs_kernel_objects::v5::codec::{id_value, int, text};
+use fs_kernel_objects::v5::migrate_v4::notes::NotesConverter;
+use fs_kernel_objects::v5::migrate_v4::{
+    Converted, Converter, Hold, MigrationPlan, Phase, TableRow,
+};
+use fs_kernel_objects::v5::tables_more::OBJECT_ORIGINAL;
+use fs_kernel_objects::v5::{Conn, Domain};
+use fs_kernel_objects::{Store as _, TursoStore};
 use serde_json::json;
 
 /// The program writes into the (still active) v4 file after the check.
@@ -186,8 +188,8 @@ impl Converter for Meddles {
     async fn export(
         &self,
         c: &Conn<'_>,
-        id: fs_types::ObjectId,
-    ) -> fs_objects::v5::Result<serde_json::Value> {
+        id: fs_kernel_types::ObjectId,
+    ) -> fs_kernel_objects::v5::Result<serde_json::Value> {
         NotesConverter.export(c, id).await
     }
     fn normalize(&self, c: &serde_json::Value) -> serde_json::Value {
@@ -232,7 +234,7 @@ impl Converter for Invents {
         out.rows.push(TableRow {
             table: &OBJECT_ORIGINAL,
             values: vec![
-                id_value(fs_objects::v5::id::from_v4(o.envelope.id)),
+                id_value(fs_kernel_objects::v5::id::from_v4(o.envelope.id)),
                 text("text/plain"),
                 turso::Value::Blob(b"not in v4".to_vec()),
                 text(&"0".repeat(64)),
@@ -245,8 +247,8 @@ impl Converter for Invents {
     async fn export(
         &self,
         c: &Conn<'_>,
-        id: fs_types::ObjectId,
-    ) -> fs_objects::v5::Result<serde_json::Value> {
+        id: fs_kernel_types::ObjectId,
+    ) -> fs_kernel_objects::v5::Result<serde_json::Value> {
         NotesConverter.export(c, id).await
     }
     fn normalize(&self, c: &serde_json::Value) -> serde_json::Value {

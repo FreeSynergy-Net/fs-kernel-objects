@@ -1,6 +1,6 @@
 //! Schema versioning and migration from 0.1.
 
-use fs_objects::*;
+use fs_kernel_objects::*;
 
 mod common;
 use common::*;
@@ -56,7 +56,7 @@ async fn migrates_a_0_1_database() {
         .unwrap();
     }
     {
-        let s = TursoStore::open_with(&path, fs_objects::testing::options())
+        let s = TursoStore::open_with(&path, fs_kernel_objects::testing::options())
             .await
             .unwrap();
         assert_eq!(s.schema_version(), 6);
@@ -82,7 +82,7 @@ async fn migrates_a_0_1_database() {
         s.put(o, ME).await.unwrap();
     }
     // reopening is a no-op (idempotent) and keeps data
-    let s = TursoStore::open_with(&path, fs_objects::testing::options())
+    let s = TursoStore::open_with(&path, fs_kernel_objects::testing::options())
         .await
         .unwrap();
     let o = s.get(id).await.unwrap().unwrap();
@@ -101,7 +101,7 @@ async fn fresh_database_has_version_and_refuses_newer() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("new.db");
     {
-        let s = TursoStore::open_with(&path, fs_objects::testing::options())
+        let s = TursoStore::open_with(&path, fs_kernel_objects::testing::options())
             .await
             .unwrap();
         s.put(obj("Note", "x"), ME).await.unwrap();
@@ -117,7 +117,7 @@ async fn fresh_database_has_version_and_refuses_newer() {
             .unwrap();
     }
     assert!(matches!(
-        TursoStore::open_with(&path, fs_objects::testing::options()).await,
+        TursoStore::open_with(&path, fs_kernel_objects::testing::options()).await,
         Err(Error::Backend(_))
     ));
 }

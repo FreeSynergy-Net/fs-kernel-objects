@@ -1,5 +1,5 @@
 [package]
-name = "fs-objects"
+name = "fs-kernel-objects"
 description = "Object store for FreeSynergy programs: AS2 envelope + domain content + activity log"
 version.workspace = true
 edition.workspace = true
@@ -16,9 +16,9 @@ v5 = ["dep:getrandom", "dep:tempfile"]
 
 [dependencies]
 # Shared basic types (ADR 0085, draft rule R13): no second copy of the time, person or id types here. Required since schema 5 (the owner of every change is a `PersonRef`).
-fs-types = { version = "0.1.8", registry = "freesynergy" }
+fs-kernel-types = { version = "0.1.8", registry = "freesynergy" }
 # The ids and the envelope, without the store (same repo, own package): re-exported by this crate.
-fs-object-model = { path = "../fs-object-model", version = "0.3.0", registry = "freesynergy" }
+fs-kernel-object-model = { path = "../fs-object-model", version = "0.3.0", registry = "freesynergy" }
 # OS randomness for UUIDv7 ids (already in the lock through the engine).
 getrandom = { version = "0.3", optional = true }
 # `v5::DiskFiles`: the temporary file beside the target and the atomic rename over it (also on Windows).
@@ -42,7 +42,7 @@ rustix = { version = "1.0", features = ["fs"] }
 
 [dev-dependencies]
 # the integration tests use `fs_objects::testing`
-fs-objects = { path = ".", features = ["testing"] }
+fs-kernel-objects = { path = ".", features = ["testing"] }
 tokio = { version = "1", features = ["full"] }
 tempfile = "3"
 proptest = "1"

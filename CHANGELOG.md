@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## 0.3.1
+
+- Renamed (name wave, stage 2): `fs-objects` is now `fs-kernel-objects`, `fs-object-model` is now `fs-kernel-object-model`. The version line continues (0.3.0 -> 0.3.1); each old name gets one generated pointer version 0.3.1 that only re-exports the new crate, so old requirements keep working. No code change. Written with AI help (Claude Sonnet 5.5, worker).
+
 ## 0.3.0
 
 - MT-2 (feature `v5`): link rows of inline-text mentions. New table `object_link` (appended step of the object domain), `v5::links::{Link, Rank, LinkSlot, Backlinks}`: the caller maps each `MentionRow` of `fs-lib-document` (`extract_mentions` / `Inline::mention_rows`; `value: MentionValue { address, kind, relative_to, rank }`) 1:1 to a `Link` and tells a `LinkSlot` to replace the rows in the transaction of the record write; `Backlinks` answers "who links here" (trashed records do not count). `Link` is built only by `Link::new` (refuses a basic kind); `Rank { Plain, Main }` instead of a bare flag. Rows go with the record (cascade).

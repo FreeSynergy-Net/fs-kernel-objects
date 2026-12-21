@@ -1,0 +1,68 @@
+# Open work – fs-kernel-objects
+
+Open items for this repo. Done = tick the line in the same commit that does the work.
+
+- [ ] 21.12. Blob list alignment and envelope decision · The list of blob types allowed by the check differs from the schema (cipher files); align them and decide the AS2 envelope of the metadata before the tag
+- [ ] 21.12. Break fixes for callers of the key type · At the next pin of the object library, callers in files, messenger examples and tests must switch to the new key and cipher API
+- [ ] 21.12. Changelog and error docs of the object library · Changelog 0.0.11 needs a blank line before the breaking paragraph and clearer wording; the encode error docs must name unknown attendee kinds; change log entries must be encoded before insert, not only relying on the transaction; types back to a tag at the bundle release
+- [ ] 21.12. Cut K4 before the 0.6.0 tag · Named as K4 in the revert package; scope is not written in the line and must be read in the review file
+- [ ] 21.12. Database as the only storage, behind a swappable driver · Turso stays; PostgreSQL is not planned now; server storage per module uses a replaceable driver
+- [ ] 21.12. Default values on repositories · A repository offers unwrap-or-default and a messenger draft derives Default over the id; replace the defaults with explicit values
+- [ ] 21.12. disk-files main with must-later items · Commit 6e090d9b on main, no tag; before a release the must-later items from the verdict list must be done (items W1, W3 and others)
+- [ ] 21.12. Document domain missing from the object store · The object store file list shows no document domain (read by file names only)
+- [ ] 21.12. Duplicate code: codec copy in the event module · 38 equal lines with fs-module-event
+- [ ] 21.12. EncryptionKey API break needs caller pins · the changed EncryptionKey API in fs-objects (new, expose, cipher) requires pin updates in fs-files and fs-messenger
+- [ ] 21.12. Enum match candidates to objects · 6 kind-A, 3 kind-C; person kind word table copied in four places; activity kind words
+- [ ] 21.12. Envelope version 5 stores the name sort key as lowercase name instead of the normalized sort key, so names in decomposed Unicode sort wrongly · Fix to use the sort key (NFC, lowercase).
+- [ ] 21.12. Evaluate rustic_core as built-in backup crate · Backup for the database with rustic_core is considered as a built-in crate
+- [ ] 21.12. Field API with stale-revision refusal · Functions to read a whole value, list records by kind with keyset paging, and put one part with a compare-and-set revision; deletes go through the trash of the envelope; changes use the existing change feed
+- [ ] 21.12. FileStore v5: file bytes streamed from disk with ranges, not held in a RAM vector; plan in the files plan · open
+- [ ] 21.12. Forgetting: key rotation and forget run · Key rotation, retention-class run and a conformance test that forgotten means fully gone, after the 0.0.32 wave
+- [ ] 21.12. Format name for vault data · The vault feature list named an existing standard for the format; no standard exists, so it is listed as an own format still open (decision needed)
+- [ ] 21.12. fs-objects: print saved without a step when the public field is set by hand · Only save with a step.
+- [ ] 21.12. Full-text search in fs-objects · turn on the Turso fts feature (tantivy), index per type, Query.text and fts_score rank; first check fuzzy in Turso FTS syntax, the experimental index method and the Windows build; phonetic later
+- [ ] 21.12. Generic field table for records · A new shared table family in the object store: one row per part of a record with a typed value column per basic kind plus measure columns; additive step by the object store owner
+- [ ] 21.12. Generic link-row table may already exist · unverified whether the store already has a generic link table, which would shrink the link-row work
+- [ ] 21.12. Geo data: GeoJSON in Turso or a new geo index · GeoJSON in Turso is fine; if it is not enough, the geo index must be rethought (decision needed)
+- [ ] 21.12. Growing lists for column, value, settings and channel kinds · Logical column types, logged value types, settings operations and common channels will grow and should be objects
+- [ ] 21.12. Keep before and after images of marked kinds forever? · if yes, one generic versions and trash handler pair for every kind; if no, the revision record stays as one shared handler
+- [ ] 21.12. Keep original file bytes next to the database · Open question whether the original bytes of imported files are kept unchanged besides the database entry (decision needed)
+- [ ] 21.12. Key handling cards from the secret type review · Test "got 5" must check for the character 5; design doc must name clone and debug of the encryption options; key type has no equality; changelog two sentences; debug test for the provider must also check "redacted"; do with the next object library change
+- [ ] 21.12. Kind description tables · Kind field and kind choice tables hold the description rows; the resolved description is built from them at run time, never stored as a blob
+- [ ] 21.12. Kit SOLL S1–S8 from the second review · S1 generator in two places (one sentence in the pattern line); S2 Bool and enum checks doubled, make a const fn Logical::check_words; S3 text, storage, Spec and Gen not pub, Col::def pub(crate); S4 upgrade run of an old database as a new step and a test of the first fs_step line; S5 kit_add! v1 required fields without NOT NULL; S6 join panics on empty first array; S7 test files need the pattern line; S8 MSRV gate in CI
+- [ ] 21.12. Known flaky identity test several_first_opens_at_once
+- [ ] 21.12. Language map storage for text fields · Store multilingual text fields as one row per language in a typed table and read and write them as translated text, exporting them as name, summary and content maps
+- [ ] 21.12. Link rows for mention values · store a link row per mention in the same transaction and look up records by address
+- [ ] 21.12. List-deleted read may be missing · If a generic list of deleted objects is missing, it is a card in the object store or module kit, not code in the document module
+- [ ] 21.12. Logical judges its value and column SQL (typed.rs, spec.rs Col::def, kit/storage.rs) per §7a logic-in-objects
+- [ ] 21.12. Market cancel rule and reason tests · test mutants for cancel(None) with protected positions and NotEnough without key release; sharpen the expected rule text; ByCascade.objectable default true contradicts the rule for own cancellation
+- [ ] 21.12. Market contract T2: objects kit v5 · build the objects kit for the market contract as step T2
+- [ ] 21.12. Market objects: list of issued kinds and holder rule · IssuedKinds::register does nothing (holder_of always takes standard()); remove it or deliver through the catalog; holder_of rebuilds the rule list per call (use LazyLock)
+- [ ] 21.12. Migration guard · mark one-way steps (5 to 6), default MigrationPolicy::AskFirst instead of silent migration on open, error migration-needs-consent; take snapshot_tree before consent
+- [ ] 21.12. MUST bug: unknown person kind stored as a person · the word function writes an unknown kind as person, and a round trip would bypass the group rule that an unknown kind gets no right; refuse instead, before the next tag
+- [ ] 21.12. Object model reuse of the shared types, landing prep · Drop the temporary patch, require released types 0.6.0, bump versions, then review; two tests were edited (started)
+- [ ] 21.12. Objects library: check the license files in each package before the first registry version; a leftover warning "unused dependency sha2" to check · Repo gate.
+- [ ] 21.12. Objects release for the new settings step · a release of the objects crate carries the new step; it also carries an unpublished break from the earlier version; the release tool sets the version (decision needed)
+- [ ] 21.12. Objects step 2 for the event module · step 2 of the object identifier work is only on a branch (started)
+- [ ] 21.12. OM-4 generic ModuleCore over Handlers, human-only in Guarded, and trail · Security item; built in commit 44ae7458 and a2 yes; to tick when landed (started)
+- [ ] 21.12. OM-4c-0 done, branches OM-4c-1 from interfaces main (started)
+- [ ] 21.12. OM-8 condition maker all, any, one, not · Condition maker with all, any, one and not
+- [ ] 21.12. One object per column type · One object per column type behind one trait with SQL type, encode, decode and logged form; the logical and log value types go; the field type names its column type (FT-7, after FT-1)
+- [ ] 21.12. Origin bare strings become objects · fs_objects::Origin uses bare strings; change to objects when touched
+- [ ] 21.12. Own tables per module, prepared when the program appears · Each module has its own database tables, set up ahead of the first program that uses them
+- [ ] 21.12. Owner query in the object store · Used by the picture module: list reads all pictures and filters by owner until then.
+- [ ] 21.12. Person kind words copied five times · call the person kind's word function; the copied tables go
+- [ ] 21.12. PW2 cards for wasm (uuid js feature, secrets not from uuid, chrono clock on wasm) · PW2-1: uuid randomness on wasm needs the js feature in the gate line; PW2-2: secrets never from a uuid; PW2-3: chrono clock without wasmbind on wasm, check in the first browser run (review a2 yes: objects 66c7845d, interfaces f753c7c0)
+- [ ] 21.12. PW2-1 gate line for the wasm platform · add cargo tree with features for wasm32; the uuid randomness feature must be js; review REVIEW-pw2-wasm-uuid.md
+- [ ] 21.12. PW2-2 secrets never derived from a uuid · rule for the object model
+- [ ] 21.12. PW2-3 chrono clock on wasm32 · without the wasmbind feature the clock gives no time, so Utc::now in the object model would panic; to check in the first browser run
+- [ ] 21.12. Rename fs-objects to fs-kernel-objects · Chosen as a kernel crate, not a library, since every program embeds it; 49 Cargo files
+- [ ] 21.12. Retention values as settings data · Retention values such as maximum age and steps are data in a settings profile, never in the module
+- [ ] 21.12. Revision and purge bugs in objects · purge sets rev to 1 (ABA problem); delete_unlogged after compact without owner; put_unlogged moves rev backwards; self ownership with v4 legacy data (revert_by fallback or migration); DESIGN and CHANGELOG say "rev never restarts", which is too broad
+- [ ] 21.12. semver.yml names version 0.1.1 while workspace is 0.2.0
+- [ ] 21.12. STEP-KONFLIKT-K: fs-objects 0.1.1 review follow-ups · CHANGELOG line about the 0.1.0 file needs writing; By::step deprecated stays silent and must go in 0.2 once planning step_for is used; no race test with two handles; r[17] tied to the column constant; print saved without step (bug, only with step); schema-5 fixture is synthetic and needs the real 0.1.0 file; run both mutants alone.
+- [ ] 21.12. System-given word labels are monolingual · Each word label holds one language only, so system-given names cannot follow the reader's language; needs text references
+- [ ] 21.12. Tests 11 and 12 for the new settings rows · a failing write leaves the old state and the revision counter unchanged; the new tables add no blob column; an empty lock reason is refused
+- [ ] 21.12. Typed schema v5 with typed tables per standard · Tables per standard (ADR 0086) come now, before the proof program fs-tasks
+- [ ] 21.12. UndoRedo bypasses revert (K2) · The objects undo and redo path skips the revert rule; cut K2 before the 0.6.0 tag
+- [ ] 21.12. Version 5 types: mark non-exhaustive, and add builders for the activity filter, activity and change set · Required before the first registry version.

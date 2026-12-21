@@ -2,8 +2,8 @@
 //!
 //! Pattern: none (declarative data) — kept apart so the migration can reuse it.
 
-/// Current schema version (table `schema_version`). 1 = fs-objects 0.1 (no version table), 2 = 0.2/0.3, 3 = unreleased (purge, unlogged marks), 4 = 0.4 (store identity), 5 = owner, revision and origin (this is the SQL version of the v4 file, not the `v5` table layer), 6 = `activities.step_print` (fingerprint of the request behind a step).
-pub const SCHEMA_VERSION: i64 = 6;
+/// Current schema version (table `schema_version`). 1 = fs-objects 0.1 (no version table), 2 = 0.2/0.3, 3 = unreleased (purge, unlogged marks), 4 = 0.4 (store identity), 5 = owner, revision and origin (this is the SQL version of the v4 file, not the `v5` table layer), 6 = `activities.step_print` (fingerprint of the request behind a step), 7 = `activities.command` (the key of the command behind the head of a unit).
+pub const SCHEMA_VERSION: i64 = 7;
 
 pub(super) const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL);
@@ -51,7 +51,8 @@ CREATE TABLE IF NOT EXISTS activities (
     step TEXT,
     unit TEXT,
     revision INTEGER NOT NULL DEFAULT 0,
-    step_print TEXT
+    step_print TEXT,
+    command TEXT
 );
 CREATE TABLE IF NOT EXISTS unlogged_ids (object_id TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS purged_objects (object_id TEXT PRIMARY KEY);
@@ -99,7 +100,7 @@ pub(super) const OBJECT_COLS: &str = "id, iri, type, name, context, attributed_t
 
 /// Column list of `activities`, in the order [`super::codec::decode_activity`] expects.
 pub(super) const ACTIVITY_COLS: &str = "id, kind, object_id, actor, at, target, payload, synced, \
-                           owner_id, owner_art, origin_program, origin_instance, origin_device, context, step, unit, revision";
+                           owner_id, owner_art, origin_program, origin_instance, origin_device, context, step, unit, revision, command";
 
 /// Columns added to `objects` and `activities` in version 5 (run by the migration from 4 and older), one statement
 /// each: the engine adds one column per `ALTER`.
@@ -121,3 +122,7 @@ pub(super) const V5_ALTER: [&str; 12] = [
 /// Column added to `activities` in version 6 (run by the migration from 5 and older): the fingerprint of the request
 /// behind the step, only on the head of a unit; NULL on older rows (a repetition as before).
 pub(super) const V6_ALTER: [&str; 1] = ["ALTER TABLE activities ADD COLUMN step_print TEXT"];
+
+/// Column added to `activities` in version 7 (run by the migration from 6 and older): the key of the command behind the HEAD of a unit
+/// (what the host's `command_of` answers for a revert); NULL on older rows and on the other members of a unit.
+pub(super) const V7_ALTER: [&str; 1] = ["ALTER TABLE activities ADD COLUMN command TEXT"];

@@ -39,7 +39,7 @@ pub(super) async fn check_step(c: &Connection, by: &By) -> Result<StepState> {
         return Ok(StepState::Fresh);
     };
     let head = decode_activity(r)?;
-    let old_print = opt_text(&r[17])?;
+    let old_print = opt_text(&r[18])?; // after the columns of `ACTIVITY_COLS` (command is 17)
     let differs = matches!((&old_print, &by.print), (Some(a), Some(b)) if a != b);
     if head.actor != by.actor || differs {
         return Ok(StepState::Reused(Box::new(head)));

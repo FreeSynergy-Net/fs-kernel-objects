@@ -50,6 +50,8 @@ pub struct By {
     pub step: Option<String>,
     /// The fingerprint of the request behind `step` (SHA-256 hex, set by [`By::step_for`]); `None` = unknown.
     pub print: Option<String>,
+    /// The key of the command this write is (`note.create`); stored on the head of the unit. `None` = not named.
+    pub command: Option<String>,
 }
 
 impl By {
@@ -62,7 +64,14 @@ impl By {
             context: None,
             step: None,
             print: None,
+            command: None,
         }
+    }
+    /// Builder: name the command this write is (stored with the head of its unit, read back by `Activity::command`).
+    #[must_use]
+    pub fn command(mut self, key: &str) -> Self {
+        self.command = Some(key.into());
+        self
     }
     /// Builder: set the origin.
     #[must_use]

@@ -8,7 +8,9 @@ use turso::{Connection, Value};
 
 use super::identity::ensure_identity;
 use super::rows::{opt_int, text};
-use super::schema::{INDEXES, SCHEMA, SCHEMA_VERSION, V3_ALTER, V3_TABLES, V5_ALTER, V6_ALTER};
+use super::schema::{
+    INDEXES, SCHEMA, SCHEMA_VERSION, V3_ALTER, V3_TABLES, V5_ALTER, V6_ALTER, V7_ALTER,
+};
 use super::sql::{collect, exec};
 use super::tx::in_tx;
 use crate::{Error, PersonRef, Result, art_word, sort_key};
@@ -40,6 +42,7 @@ pub(super) async fn migrate(c: &Connection, owner: Option<&PersonRef>) -> Result
                 v4_to_v5(c, owner).await?;
             }
             v5_to_v6(c).await?;
+            v6_to_v7(c).await?;
         }
         ensure_identity(c).await?;
         c.execute_batch(INDEXES).await?;
@@ -151,6 +154,12 @@ async fn v4_to_v5(c: &Connection, owner: Option<&PersonRef>) -> Result<()> {
 /// fingerprint is a repetition as before. One-way: fs-objects 0.1.0 refuses a file of schema 6 as "newer".
 async fn v5_to_v6(c: &Connection) -> Result<()> {
     add_missing_columns(c, &V6_ALTER).await
+}
+
+/// 6 -> 7: the `command` column (the key of the command behind the head of a unit). Old rows stay NULL: `command_of` names nothing for
+/// them (a revert is refused, never guessed). One-way: an older fs-objects refuses a file of schema 7 as "newer".
+async fn v6_to_v7(c: &Connection) -> Result<()> {
+    add_missing_columns(c, &V7_ALTER).await
 }
 
 /// Run each `ALTER TABLE <t> ADD COLUMN <c> ...` only if the column is missing (a file that was opened half-way, or a

@@ -32,7 +32,7 @@ pub(super) async fn insert_activity(
     exec(
         c,
         &format!(
-            "INSERT INTO activities ({ACTIVITY_COLS}, step_print) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+            "INSERT INTO activities ({ACTIVITY_COLS}, step_print) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
         ),
         vec![
             Value::Text(a.id.to_string()),
@@ -63,6 +63,7 @@ pub(super) async fn insert_activity(
             a.step.clone().map_or(Value::Null, Value::Text),
             a.unit.map_or(Value::Null, |u| Value::Text(u.to_string())),
             Value::Integer(a.revision as i64),
+            a.command.clone().map_or(Value::Null, Value::Text),
             print.map_or(Value::Null, |p| Value::Text(p.into())),
         ],
     )

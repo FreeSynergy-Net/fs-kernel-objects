@@ -108,6 +108,7 @@ impl FromStr for ActivityKind {
 
 /// One append-only log entry.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub struct Activity {
     /// Log id (`UUIDv7`, strictly increasing per store).
     pub id: ActivityId,
@@ -149,6 +150,10 @@ pub struct Activity {
     /// `objects.rev` of the object after this activity (0 for log-only entries).
     #[serde(default)]
     pub revision: u64,
+    /// The key of the command behind the head of a unit (`note.create`), as the caller stamped it; `None` on older rows, on the other
+    /// members of a unit and where the writer named none. An undo carries the key of the command it takes back.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub command: Option<String>,
 }
 
 impl Activity {

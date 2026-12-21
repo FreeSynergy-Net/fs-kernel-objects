@@ -82,5 +82,6 @@ pub(super) fn decode_activity(r: &[Value]) -> Result<Activity> {
         step: opt_text(&r[14])?,
         unit: opt_text(&r[15])?.map(|s| s.parse()).transpose()?,
         revision: int(&r[16])? as u64,
+        command: opt_text(&r[17])?,
     })
 }

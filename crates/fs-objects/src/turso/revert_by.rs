@@ -141,6 +141,11 @@ impl TursoStore {
                 context: by.context.clone(),
                 step: if i == 0 { by.step.clone() } else { None },
                 print: if i == 0 { by.print.clone() } else { None },
+                command: if i == 0 {
+                    unit[0].command.clone()
+                } else {
+                    None
+                },
                 unit: head_id,
             };
             let act = self.apply_with(inner, &by.actor, ch, &meta).await?;

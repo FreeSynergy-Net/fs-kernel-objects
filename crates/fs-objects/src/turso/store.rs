@@ -51,6 +51,8 @@ pub(super) struct Meta {
     pub(super) step: Option<String>,
     /// Fingerprint of the request behind `step` (head of a unit only).
     pub(super) print: Option<String>,
+    /// The key of the command behind the head of a unit.
+    pub(super) command: Option<String>,
     pub(super) unit: Option<ActivityId>,
 }
 
@@ -146,6 +148,7 @@ impl TursoStore {
             step: meta.step.clone(),
             unit: meta.unit,
             revision,
+            command: meta.command.clone(),
         };
         insert_activity(&inner.conn, &act, meta.print.as_deref()).await?;
         if redacted {
@@ -186,6 +189,7 @@ impl TursoStore {
             step: None,
             unit: None,
             revision: 0,
+            command: None,
         };
         insert_activity(&inner.conn, &act, None).await?;
         inner.last_activity = Some(id);

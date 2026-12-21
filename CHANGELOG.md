@@ -2,7 +2,7 @@
 
 Version = tag.
 
-## Unreleased
+## 0.4.0
 
 - Changed (behaviour): `activities.command` (SQL schema version 6 -> 7; the release is 0.4.0 because `Activity` gains a public field and is now `#[non_exhaustive]` (a struct literal outside the crate no longer builds; the next field is additive) and the migration is one-way; AI-written, Claude Sonnet 5.5, c4): the key of the command behind the HEAD of a unit (`note.create`), written from `By::command(&str)` and read back as `Activity.command: Option<String>`; `None` on older rows, on the other members of a unit and where the writer named none. An undo row carries the key of the command it takes back, so the host's `command_of` can name it for a revert. One-way migration: an older fs-objects refuses a file of schema 7 as "newer" (so a program that opens the same store must move to this release together with the host). Tests `activity_command`, the migration tests expect version 7.
 

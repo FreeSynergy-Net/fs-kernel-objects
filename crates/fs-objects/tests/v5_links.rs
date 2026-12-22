@@ -128,7 +128,7 @@ async fn the_final_delete_removes_the_rows_and_the_trash_hides_them() {
     let o = record(&s, &[("title", vec![place("0001")])]).await;
     let hh = addr("fs-module-place", "0001");
     let c = s.begin().await.unwrap();
-    let r = trash(&c, o, Revision(1), T0).await.map(|_| ());
+    let r = trash(&c, o, Revision::read(1), T0).await.map(|_| ());
     c.finish(r).await.unwrap();
     assert!(
         who(&s, &hh, None).await.is_empty(),
@@ -145,7 +145,7 @@ async fn the_final_delete_removes_the_rows_and_the_trash_hides_them() {
     assert_eq!(who(&s, &hh, None).await, vec![o], "back again");
     let c = s.begin().await.unwrap();
     let r = async {
-        trash(&c, o, Revision(3), T0).await?;
+        trash(&c, o, Revision::read(3), T0).await?;
         delete_final(&c, &domain(&[]), o).await
     }
     .await;

@@ -117,7 +117,7 @@ async fn log_purge_keeps_the_object_unlogged_ids_write_nothing_and_updates_keep_
             insert(&c, o, "Note", n, &actor(), T0).await?;
             log(&c, o, Kind::Create, &actor(), T0, &[]).await?;
         }
-        bump(&c, a, Revision(1), Some("a2"), T0 + 1).await?;
+        bump(&c, a, Revision::read(1), Some("a2"), T0 + 1).await?;
         log(&c, a, Kind::Update, &actor(), T0 + 1, &[]).await?;
         mark_unlogged(&c, b).await?;
         log(&c, b, Kind::Update, &actor(), T0 + 2, &[]).await

@@ -80,28 +80,30 @@ async fn compare_and_set_and_trash_and_untrash() {
     let o = make(&s, "a").await;
     let c = s.begin().await.unwrap();
     assert_eq!(
-        bump(&c, o, Revision(1), Some("A"), T0 + 1).await.unwrap(),
-        Revision(2)
+        bump(&c, o, Revision::read(1), Some("A"), T0 + 1)
+            .await
+            .unwrap(),
+        Revision::read(2)
     );
-    let stale = bump(&c, o, Revision(1), None, T0 + 2).await;
+    let stale = bump(&c, o, Revision::read(1), None, T0 + 2).await;
     assert_eq!(
         stale,
         Err(Error::Changed {
-            current: Revision(2)
+            current: Revision::read(2)
         })
     );
-    let (rev, until) = trash(&c, o, Revision(2), T0 + 3).await.unwrap();
-    assert_eq!((rev, until), (Revision(3), T0 + 3 + 30 * DAY));
+    let (rev, until) = trash(&c, o, Revision::read(2), T0 + 3).await.unwrap();
+    assert_eq!((rev, until), (Revision::read(3), T0 + 3 + 30 * DAY));
     assert_eq!(
-        bump(&c, o, Revision(3), None, T0 + 4).await,
+        bump(&c, o, Revision::read(3), None, T0 + 4).await,
         Err(Error::NotFound(o)),
         "no write in the trash"
     );
     assert_eq!(
-        trash(&c, o, Revision(3), T0 + 4).await.map(|_| ()),
+        trash(&c, o, Revision::read(3), T0 + 4).await.map(|_| ()),
         Err(Error::NotFound(o))
     );
-    assert_eq!(untrash(&c, o, T0 + 5).await.unwrap(), Revision(4));
+    assert_eq!(untrash(&c, o, T0 + 5).await.unwrap(), Revision::read(4));
     let s0 = state(&c, o).await.unwrap().unwrap();
     assert_eq!((s0.rev, s0.deleted, s0.purge_after), (4, None, None));
     assert!(
@@ -110,7 +112,7 @@ async fn compare_and_set_and_trash_and_untrash() {
     );
     let ghost = id(T0);
     assert_eq!(
-        bump(&c, ghost, Revision(1), None, T0).await,
+        bump(&c, ghost, Revision::read(1), None, T0).await,
         Err(Error::NotFound(ghost))
     );
     c.finish(Ok(())).await.unwrap();
@@ -126,9 +128,9 @@ async fn the_trash_period_is_positive_and_applies_to_later_deletes_only() {
         set_trash_days(&c, 0).await,
         Err(Error::Invalid(_))
     ));
-    trash(&c, a, Revision(1), T0).await.unwrap();
+    trash(&c, a, Revision::read(1), T0).await.unwrap();
     set_trash_days(&c, 7).await.unwrap();
-    let (_, until) = trash(&c, b, Revision(1), T0).await.unwrap();
+    let (_, until) = trash(&c, b, Revision::read(1), T0).await.unwrap();
     assert_eq!(until, T0 + 7 * DAY);
     assert_eq!(
         state(&c, a).await.unwrap().unwrap().purge_after,
@@ -159,7 +161,7 @@ async fn r4_final_delete_cascades_and_takes_the_children_with_it() {
         matches!(delete_final(&c, &d, m).await, Err(Error::Invalid(_))),
         "only from the trash"
     );
-    trash(&c, m, Revision(1), T0).await.unwrap();
+    trash(&c, m, Revision::read(1), T0).await.unwrap();
     delete_final(&c, &d, m).await.unwrap();
     c.finish(Ok(())).await.unwrap();
     for t in ["objects", "demo_note", "demo_link"] {
@@ -209,7 +211,7 @@ async fn the_name_sort_key_is_nfc_and_lowercase_on_insert_and_on_every_rename() 
         "\u{e9}cole",
         "composed and lowercase, not only lowercase"
     );
-    bump(&c, o, Revision(1), Some("A\u{308}RGER"), T0 + 1)
+    bump(&c, o, Revision::read(1), Some("A\u{308}RGER"), T0 + 1)
         .await
         .unwrap();
     assert_eq!(name_sort(&c, o).await, "\u{e4}rger");

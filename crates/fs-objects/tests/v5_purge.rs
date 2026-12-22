@@ -70,7 +70,7 @@ async fn due_rows_go_with_their_hook_and_objects_after_the_trash_period() {
             vec![id_value(n2), int(T0 + 9 * DAY)],
         )
         .await?;
-        trash(&c, gone, Revision(1), T0).await.map(|_| ())
+        trash(&c, gone, Revision::read(1), T0).await.map(|_| ())
     }
     .await;
     c.finish(r).await.unwrap();
@@ -209,7 +209,7 @@ async fn the_final_delete_takes_subtasks_of_subtasks_and_their_marks() {
         }
         mark_unlogged(&c, leaf).await?;
         purge_log(&c, mid).await?;
-        trash(&c, top, Revision(1), T0).await.map(|_| ())
+        trash(&c, top, Revision::read(1), T0).await.map(|_| ())
     }
     .await;
     c.finish(r).await.unwrap();

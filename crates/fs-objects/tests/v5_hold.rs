@@ -25,7 +25,7 @@ async fn trashed(s: &Store) -> ObjectId {
     let c = s.begin().await.unwrap();
     let r = async {
         insert(&c, o, "Note", "n", &actor(), T0).await?;
-        trash(&c, o, Revision(1), T0).await.map(|_| ())
+        trash(&c, o, Revision::read(1), T0).await.map(|_| ())
     }
     .await;
     c.finish(r).await.unwrap();
@@ -49,8 +49,10 @@ async fn one_millisecond_before_the_end_the_object_stays_at_the_end_it_is_gone()
     assert_eq!(run(&s, T0 + PERIOD - 1).await, 0, "purge_after - 1");
     assert_eq!(count(&s, "objects").await, 1);
     let c = s.begin().await.unwrap();
-    assert_eq!(untrash(&c, o, T0 + PERIOD - 1).await, Ok(Revision(3)));
-    trash(&c, o, Revision(3), T0 + PERIOD - 1).await.unwrap();
+    assert_eq!(untrash(&c, o, T0 + PERIOD - 1).await, Ok(Revision::read(3)));
+    trash(&c, o, Revision::read(3), T0 + PERIOD - 1)
+        .await
+        .unwrap();
     c.finish(Ok(())).await.unwrap();
     // the period restarted at the second trash: now the exact end of the first one is still inside the second
     assert_eq!(run(&s, T0 + PERIOD).await, 0);
@@ -82,15 +84,15 @@ async fn a_period_too_long_for_the_clock_is_refused_not_wrapped() {
     let c = s.begin().await.unwrap();
     insert(&c, o, "Note", "n", &actor(), T0).await.unwrap();
     set_trash_days(&c, i64::MAX / DAY + 1).await.unwrap();
-    let r = trash(&c, o, Revision(1), T0).await;
+    let r = trash(&c, o, Revision::read(1), T0).await;
     assert!(matches!(r, Err(Error::Invalid(_))), "multiplication: {r:?}");
     set_trash_days(&c, i64::MAX / DAY).await.unwrap();
-    let r = trash(&c, o, Revision(1), T0).await;
+    let r = trash(&c, o, Revision::read(1), T0).await;
     assert!(matches!(r, Err(Error::Invalid(_))), "addition: {r:?}");
     assert!(state(&c, o).await.unwrap().unwrap().deleted.is_none());
     set_trash_days(&c, 2_000_000).await.unwrap();
     assert!(
-        trash(&c, o, Revision(1), T0).await.is_ok(),
+        trash(&c, o, Revision::read(1), T0).await.is_ok(),
         "a long one is fine"
     );
     c.finish(Ok(())).await.unwrap();
@@ -118,10 +120,12 @@ async fn a_hold_keeps_the_object_until_it_is_over_and_a_hold_without_end_keeps_i
     );
     assert_eq!(
         untrash(&c, a, T0 + 35 * DAY).await,
-        Ok(Revision(3)),
+        Ok(Revision::read(3)),
         "back after the period, while held"
     );
-    trash(&c, a, Revision(3), T0 + 35 * DAY).await.unwrap();
+    trash(&c, a, Revision::read(3), T0 + 35 * DAY)
+        .await
+        .unwrap();
     c.finish(Ok(())).await.unwrap();
     assert_eq!(
         run(&s, T0 + 100 * DAY).await,
@@ -190,7 +194,10 @@ async fn with_trash_auto_off_the_sweep_deletes_no_object_and_untrash_stays_possi
         "on again: due"
     );
     set_trash_auto(&c, false).await.unwrap();
-    assert_eq!(untrash(&c, o, T0 + 10_000 * DAY).await, Ok(Revision(3)));
+    assert_eq!(
+        untrash(&c, o, T0 + 10_000 * DAY).await,
+        Ok(Revision::read(3))
+    );
     c.finish(Ok(())).await.unwrap();
 }
 

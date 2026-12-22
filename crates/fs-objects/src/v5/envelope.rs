@@ -104,7 +104,7 @@ pub async fn state(c: &Conn<'_>, id: ObjectId) -> Result<Option<State>> {
 pub(super) async fn missed(c: &Conn<'_>, id: ObjectId) -> Error {
     match state(c, id).await {
         Ok(Some(s)) if s.deleted.is_none() => Error::Changed {
-            current: Revision(s.rev),
+            current: Revision::read(s.rev),
         },
         Ok(_) => Error::NotFound(id),
         Err(e) => e,
@@ -122,7 +122,7 @@ pub async fn bump(
     name: Option<&str>,
     now: i64,
 ) -> Result<Revision> {
-    let exp = int(i64::try_from(expected.0).unwrap_or(i64::MAX));
+    let exp = int(i64::try_from(expected.number()).unwrap_or(i64::MAX));
     let n = if let Some(n) = name {
         let sql = "UPDATE objects SET rev = rev + 1, updated = ?, name = ?, name_sort = ? WHERE id = ? AND rev = ? AND deleted IS NULL";
         c.exec(
@@ -141,7 +141,7 @@ pub async fn bump(
         c.exec(sql, vec![int(now), id_value(id), exp]).await?
     };
     if n == 1 {
-        Ok(Revision(expected.0 + 1))
+        next(expected)
     } else {
         Err(missed(c, id).await)
     }
@@ -175,7 +175,7 @@ pub async fn touch(c: &Conn<'_>, id: ObjectId, name: Option<&str>, now: i64) -> 
         )
         .await?;
     }
-    Ok(Revision(s.rev + 1))
+    next(Revision::read(s.rev))
 }
 
 /// Final delete (end of the trash, ADR 0073): the object leaves with every row and its log. Only for an object in the
@@ -235,4 +235,10 @@ pub async fn due(c: &Conn<'_>, now: i64) -> Result<Vec<ObjectId>> {
                (SELECT 1 FROM object_hold h WHERE h.object = objects.id AND (h.until IS NULL OR h.until > ?)) ORDER BY id";
     let rows = c.query(sql, vec![int(now), int(now)]).await?;
     rows.iter().map(|r| super::codec::get_id(r, 0)).collect()
+}
+
+/// The revision after `now`; a revision that cannot rise any further is refused, never wrapped (`Revision::next`).
+pub(super) fn next(now: Revision) -> Result<Revision> {
+    now.next()
+        .ok_or_else(|| invalid("revision", "the revision cannot rise any further"))
 }

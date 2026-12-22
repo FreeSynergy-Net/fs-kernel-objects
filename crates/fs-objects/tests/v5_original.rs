@@ -42,7 +42,7 @@ async fn the_original_is_kept_with_its_checksum_and_never_rewritten() {
             &d,
             o,
             &origin("import", Some(b"BEGIN:VCALENDAR")),
-            Revision(1),
+            Revision::read(1),
             T0,
         )
         .await
@@ -71,7 +71,7 @@ async fn the_original_is_kept_with_its_checksum_and_never_rewritten() {
         &d,
         o,
         &origin("import", Some(b"other")),
-        Revision(1),
+        Revision::read(1),
         T0 + 1,
     )
     .await;
@@ -89,12 +89,12 @@ async fn only_the_channels_a_domain_reported_are_accepted() {
     let (d, o) = (domain(&[]), id(T0));
     let c = s.begin().await.unwrap();
     insert(&c, o, "Note", "n", &actor(), T0).await.unwrap();
-    let bad = record(&c, &d, o, &origin("caldav", None), Revision(1), T0).await;
+    let bad = record(&c, &d, o, &origin("caldav", None), Revision::read(1), T0).await;
     assert!(
         matches!(&bad, Err(Error::Invalid(p)) if p[0].field == "object_origin.channel"),
         "{bad:?}"
     );
-    record(&c, &d, o, &origin("carddav", None), Revision(1), T0)
+    record(&c, &d, o, &origin("carddav", None), Revision::read(1), T0)
         .await
         .unwrap();
     c.finish(Ok(())).await.unwrap();
@@ -116,9 +116,16 @@ async fn the_original_cannot_be_rewritten_even_by_a_plain_update() {
     let (d, o) = (domain(&[]), id(T0));
     let c = s.begin().await.unwrap();
     insert(&c, o, "Note", "n", &actor(), T0).await.unwrap();
-    record(&c, &d, o, &origin("import", Some(b"a")), Revision(1), T0)
-        .await
-        .unwrap();
+    record(
+        &c,
+        &d,
+        o,
+        &origin("import", Some(b"a")),
+        Revision::read(1),
+        T0,
+    )
+    .await
+    .unwrap();
     c.finish(Ok(())).await.unwrap();
     let c = s.begin().await.unwrap();
     let r = c

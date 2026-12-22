@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- Fixed (AI help, Claude Sonnet 5.5, c2): the v5 envelope wrote `name_sort` as plain lowercase (insert, `bump`, rename), not as the sort key of `text::sort_key` (NFC, then full lowercase), so a decomposed name sorted differently from its composed spelling. Existing rows keep the old key until the name is next written. Kit row `the_name_sort_key_is_nfc_and_lowercase_on_insert_and_on_every_rename`.
+
 ## 0.5.1
 
 - Added (AI help, Claude Sonnet 5.5; step H7 of the vault-on-object-layer cut): the module `sealed`: `SealedStore` (the encrypted Turso store of one file, closed until `unseal(key provider)` and closed again by `seal()`; sealed, every call is the new `Error::Sealed` and it tells nothing about the file; it is a `Store` through the focused traits, owned by `owned_by(person)`, its feed stays the same across seal and unseal), `Create`, `StartLock` with `lock_path` and `DEFAULT_WAIT` (one holder per file, a file lock polled on a plain thread), and `SealedError` with one stable word per refusal (`key-missing`, `wrong-key`, `plaintext-file`, `busy`, `missing`, `io`, `store`; `CODES`). Taken from the generic part of the vault's own sealed open; the vault's identity ways, tables and value seal stay with the vault. Additive: the new `Error::Sealed` is a new variant of the `#[non_exhaustive]` `Error` and `StoreId::nil()` is crate-private.

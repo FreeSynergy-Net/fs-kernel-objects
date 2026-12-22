@@ -61,7 +61,7 @@ pub async fn insert(
             n.clone(),
             text(kind),
             text(name),
-            text(&name.to_lowercase()),
+            text(&crate::text::sort_key(name)),
             pid,
             part,
             pabzug,
@@ -130,7 +130,7 @@ pub async fn bump(
             vec![
                 int(now),
                 text(n),
-                text(&n.to_lowercase()),
+                text(&crate::text::sort_key(n)),
                 id_value(id),
                 exp,
             ],
@@ -160,7 +160,12 @@ pub async fn touch(c: &Conn<'_>, id: ObjectId, name: Option<&str>, now: i64) -> 
             "UPDATE objects SET rev = rev + 1, updated = ?, name = ?, name_sort = ? WHERE id = ?";
         c.exec(
             sql,
-            vec![int(now), text(n), text(&n.to_lowercase()), id_value(id)],
+            vec![
+                int(now),
+                text(n),
+                text(&crate::text::sort_key(n)),
+                id_value(id),
+            ],
         )
         .await?;
     } else {

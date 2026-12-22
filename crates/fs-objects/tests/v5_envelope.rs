@@ -185,3 +185,33 @@ async fn r5_check_constraints_refuse_a_half_trash_row_and_a_revision_of_zero() {
     assert!(matches!(zero, Err(Error::Invalid(_))), "{zero:?}");
     c.finish(Ok(())).await.unwrap();
 }
+
+async fn name_sort(c: &fs_objects::v5::Conn<'_>, o: ObjectId) -> String {
+    let rows = c
+        .query(
+            "SELECT name_sort FROM objects WHERE id = ?",
+            vec![id_value(o)],
+        )
+        .await
+        .unwrap();
+    fs_objects::v5::codec::get_text(&rows[0], 0).unwrap()
+}
+
+/// The sort key of a name is the NFC, full-lowercase key (`text::sort_key`) on insert and on every rename: two spellings of one name
+/// (decomposed and composed) sort and compare as one.
+#[tokio::test]
+async fn the_name_sort_key_is_nfc_and_lowercase_on_insert_and_on_every_rename() {
+    let s = store(&[]).await;
+    let o = make(&s, "E\u{301}cole").await;
+    let c = s.begin().await.unwrap();
+    assert_eq!(
+        name_sort(&c, o).await,
+        "\u{e9}cole",
+        "composed and lowercase, not only lowercase"
+    );
+    bump(&c, o, Revision(1), Some("A\u{308}RGER"), T0 + 1)
+        .await
+        .unwrap();
+    assert_eq!(name_sort(&c, o).await, "\u{e4}rger");
+    c.finish(Ok(())).await.unwrap();
+}

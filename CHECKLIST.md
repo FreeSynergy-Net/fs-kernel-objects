@@ -13,7 +13,7 @@ Open items for this repo. Done = tick the line in the same commit that does the 
 - [ ] 21.12. Duplicate code: codec copy in the event module · 38 equal lines with fs-module-event
 - [ ] 21.12. EncryptionKey API break needs caller pins · the changed EncryptionKey API in fs-objects (new, expose, cipher) requires pin updates in fs-files and fs-messenger
 - [ ] 21.12. Enum match candidates to objects · 6 kind-A, 3 kind-C; person kind word table copied in four places; activity kind words
-- [ ] 21.12. Envelope version 5 stores the name sort key as lowercase name instead of the normalized sort key, so names in decomposed Unicode sort wrongly · Fix to use the sort key (NFC, lowercase).
+- [x] 22.12. Envelope version 5 stores the name sort key as lowercase name instead of the normalized sort key, so names in decomposed Unicode sort wrongly · Fix to use the sort key (NFC, lowercase).
 - [ ] 21.12. Evaluate rustic_core as built-in backup crate · Backup for the database with rustic_core is considered as a built-in crate
 - [ ] 21.12. Field API with stale-revision refusal · Functions to read a whole value, list records by kind with keyset paging, and put one part with a compare-and-set revision; deletes go through the trash of the envelope; changes use the existing change feed
 - [ ] 21.12. FileStore v5: file bytes streamed from disk with ranges, not held in a RAM vector; plan in the files plan · open

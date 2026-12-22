@@ -25,6 +25,11 @@ impl StoreId {
         Self(Uuid::new_v4())
     }
 
+    /// The identity of a store that is closed and cannot tell its own (all zero).
+    pub(crate) fn nil() -> Self {
+        Self(Uuid::nil())
+    }
+
     /// The underlying UUID.
     pub fn as_uuid(&self) -> Uuid {
         self.0

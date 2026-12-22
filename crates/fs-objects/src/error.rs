@@ -32,6 +32,9 @@ pub enum Error {
     /// (De)serialisation of stored JSON failed.
     #[error("serialisation error: {0}")]
     Serde(#[from] serde_json::Error),
+    /// The store is sealed (closed until it is opened with its key): it tells nothing about its content.
+    #[error("the store is sealed")]
+    Sealed,
     /// The database backend failed.
     #[error("backend error: {0}")]
     Backend(String),

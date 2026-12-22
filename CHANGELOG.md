@@ -4,6 +4,10 @@ Version = tag.
 
 ## Unreleased
 
+## 0.5.1
+
+- Added (AI help, Claude Sonnet 5.5; step H7 of the vault-on-object-layer cut): the module `sealed`: `SealedStore` (the encrypted Turso store of one file, closed until `unseal(key provider)` and closed again by `seal()`; sealed, every call is the new `Error::Sealed` and it tells nothing about the file; it is a `Store` through the focused traits, owned by `owned_by(person)`, its feed stays the same across seal and unseal), `Create`, `StartLock` with `lock_path` and `DEFAULT_WAIT` (one holder per file, a file lock polled on a plain thread), and `SealedError` with one stable word per refusal (`key-missing`, `wrong-key`, `plaintext-file`, `busy`, `missing`, `io`, `store`; `CODES`). Taken from the generic part of the vault's own sealed open; the vault's identity ways, tables and value seal stay with the vault. Additive: the new `Error::Sealed` is a new variant of the `#[non_exhaustive]` `Error` and `StoreId::nil()` is crate-private.
+
 ## 0.5.0
 
 - Changed: public dependency `fs-types` 0.1 -> 0.2 (the family of `fs-kernel-types`; the types `fs-objects` hands out (`By`, `Activity` fields, `Reference`) are those of fs-types 0.2, so every consumer moves to fs-types 0.2 together with this release; `Reference::parse` now normalises (RFC 3986 6.2.2), a compare of references, ids or anchors sees the folded form). AI-written, Claude Sonnet 5.5, c2.

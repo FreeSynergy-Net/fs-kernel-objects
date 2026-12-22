@@ -7,5 +7,7 @@ mod copy;
 mod error;
 pub(crate) mod keep;
 
-pub use copy::{backup_file, fingerprint, free_bytes, restore_file, snapshot_file, unique_sibling};
+pub use copy::{
+    backup_file, fingerprint, free_bytes, restore_file, room_for, snapshot_file, unique_sibling,
+};
 pub use error::SnapshotError;

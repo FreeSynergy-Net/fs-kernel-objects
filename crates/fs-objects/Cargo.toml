@@ -35,6 +35,8 @@ base64 = "0.22"
 thiserror = "2"
 unicode-normalization = "0.1"
 sha2 = "0.11.0"
+# The free room of the folder a snapshot goes to, the same call on every platform (no own statvfs/Windows code).
+fs4 = { version = "1", default-features = false, features = ["sync"] }
 
 # The POSIX lock (fcntl) of the v4 file: the kind the engine takes (already in the lock through the engine).
 [target.'cfg(unix)'.dependencies]

@@ -57,27 +57,34 @@ async fn snapshot_before(
     opts: &OpenOptions,
 ) -> Result<()> {
     let refuse = |why: String| Error::SnapshotFailed(why);
+    // The answer is (busy, log frames, checkpointed frames): the copy is whole only when nobody blocked the fold (busy 0) and every
+    // frame of the log reached the file. Anything else leaves committed data in the `-wal`, which the copy does not take.
+    let fold = |e: turso::Error| refuse(format!("the log could not be folded into the file: {e}"));
     let mut rows = c
         .query("PRAGMA wal_checkpoint(TRUNCATE)", ())
         .await
-        .map_err(|e| refuse(format!("the log could not be folded into the file: {e}")))?;
-    while rows
-        .next()
-        .await
-        .map_err(|e| refuse(format!("the log could not be folded into the file: {e}")))?
-        .is_some()
-    {}
+        .map_err(fold)?;
+    let mut answers = Vec::new();
+    while let Some(row) = rows.next().await.map_err(fold)? {
+        let at = |i| match row.get_value(i) {
+            Ok(Value::Integer(n)) => Some(n),
+            _ => None,
+        };
+        answers.push((at(0), at(1), at(2)));
+    }
+    if answers.iter().any(|a| *a != (Some(0), a.1, a.1)) {
+        return Err(refuse(format!(
+            "the log was not folded completely into the file (another connection holds it): {answers:?}"
+        )));
+    }
     let size = std::fs::metadata(file)
         .map_err(|e| refuse(format!("the store file cannot be read: {e}")))?
         .len();
-    if let Some(free) = crate::snapshot::free_bytes(file)
-        && free < size.saturating_add(opts.snapshots.margin)
-    {
-        return Err(refuse(format!(
-            "not enough room beside the store: {free} bytes free, {} needed (file plus margin)",
-            size.saturating_add(opts.snapshots.margin)
-        )));
-    }
+    crate::snapshot::room_for(
+        crate::snapshot::free_bytes(file),
+        size.saturating_add(opts.snapshots.margin),
+    )
+    .map_err(|e| refuse(e.to_string()))?;
     crate::snapshot::snapshot_file(file, &format!(".pre-v{}.snap", plan.from()), false)
         .map(|_| ())
         .map_err(|e| refuse(e.to_string()))

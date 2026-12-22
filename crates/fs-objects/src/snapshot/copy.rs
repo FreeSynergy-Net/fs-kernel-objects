@@ -163,23 +163,30 @@ pub fn restore_file(snapshot: &Path, store: &Path) -> Result<()> {
     })
 }
 
-/// The bytes a program may still write into the directory of `path` (unix: what `statvfs` says is free for it); `None` where the
-/// system gives no answer (not unix: a card, the check is then skipped and says so).
+/// The bytes a program may still write into the folder of `path`, as the system says (fs4, the same on every platform); `None` when
+/// the system gives no answer: the caller then treats the room as UNKNOWN and refuses (fail closed, see [`room_for`]).
 #[must_use]
 pub fn free_bytes(path: &Path) -> Option<u64> {
-    #[cfg(unix)]
-    {
-        let dir = path
-            .parent()
-            .filter(|d| !d.as_os_str().is_empty())
-            .unwrap_or(Path::new("."));
-        let v = rustix::fs::statvfs(dir).ok()?;
-        Some(v.f_bavail.saturating_mul(v.f_frsize))
-    }
-    #[cfg(not(unix))]
-    {
-        let _ = path;
-        None
+    let dir = path
+        .parent()
+        .filter(|d| !d.as_os_str().is_empty())
+        .unwrap_or(Path::new("."));
+    fs4::available_space(dir).ok()
+}
+
+/// Whether `need` bytes fit in `free`; room that is not known is no room.
+///
+/// # Errors
+/// `Io` with the reason: the room is unknown, or too small.
+pub fn room_for(free: Option<u64>, need: u64) -> Result<()> {
+    match free {
+        None => Err(Error::Io(
+            "the free room beside the store is unknown, so no snapshot is taken".into(),
+        )),
+        Some(free) if free < need => Err(Error::Io(format!(
+            "not enough room beside the store: {free} bytes free, {need} needed (file plus margin)"
+        ))),
+        Some(_) => Ok(()),
     }
 }
 

@@ -144,7 +144,6 @@ async fn a_new_file_needs_no_consent_and_no_snapshot() {
     TursoStore::open_with(&path, plain()).await.unwrap();
 }
 
-#[cfg(unix)]
 #[tokio::test]
 async fn no_room_for_the_snapshot_means_no_migration() {
     let dir = tempfile::tempdir().unwrap();
@@ -174,4 +173,53 @@ async fn the_snapshot_can_be_put_back_and_the_old_rows_are_there_again() {
         .await
         .unwrap();
     assert_old_rows_survive(&s).await;
+}
+
+#[tokio::test]
+async fn a_log_that_another_connection_keeps_open_means_no_snapshot_and_no_migration() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = old_file(dir.path()).await;
+    // another connection of the file holds a read transaction while the store opens
+    let other = turso::Builder::new_local(path.to_str().unwrap())
+        .build()
+        .await
+        .unwrap();
+    let c = other.connect().unwrap();
+    c.execute("BEGIN", ()).await.unwrap();
+    let mut rows = c.query("SELECT count(*) FROM objects", ()).await.unwrap();
+    let _ = rows.next().await.unwrap();
+    let r = TursoStore::open_with(&path, plain().with_migration_allowed()).await;
+    match r {
+        Err(Error::SnapshotFailed(_)) => {
+            assert_eq!(snapshots_of(dir.path()), Vec::<String>::new());
+        }
+        Ok(s) => {
+            // the engine let the fold through: then the copy must hold everything that was committed
+            drop(s);
+            let snap = dir.path().join(&snapshots_of(dir.path())[0]);
+            assert_eq!(version_of(&snap).await, 3);
+            let s = TursoStore::open_with(&snap, plain().with_migration_allowed())
+                .await
+                .unwrap();
+            assert_old_rows_survive(&s).await;
+        }
+        Err(other) => panic!("neither a refused snapshot nor a whole copy: {other:?}"),
+    }
+}
+
+#[tokio::test]
+async fn a_snapshot_name_that_is_taken_is_numbered_and_never_overwritten() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = old_file(dir.path()).await;
+    let taken = dir.path().join("old.db.pre-v3.snap");
+    std::fs::write(&taken, b"an earlier snapshot").unwrap();
+    let s = TursoStore::open_with(&path, plain().with_migration_allowed())
+        .await
+        .unwrap();
+    drop(s);
+    assert_eq!(std::fs::read(&taken).unwrap(), b"an earlier snapshot");
+    assert_eq!(
+        snapshots_of(dir.path()),
+        ["old.db.pre-v3.snap", "old.db.pre-v3.snap.1"]
+    );
 }

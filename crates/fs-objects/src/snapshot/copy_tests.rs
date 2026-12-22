@@ -111,3 +111,13 @@ fn a_file_that_was_replaced_is_read_again_and_one_that_was_changed_in_place_too(
     );
     let _ = std::fs::remove_dir_all(&d);
 }
+
+#[test]
+fn room_that_is_unknown_or_too_small_is_no_room() {
+    assert!(super::room_for(None, 1).is_err(), "unknown room refuses");
+    assert!(super::room_for(Some(9), 10).is_err(), "too small refuses");
+    assert!(
+        super::room_for(Some(10), 10).is_ok(),
+        "exactly enough is enough"
+    );
+}

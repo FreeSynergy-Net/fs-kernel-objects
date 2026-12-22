@@ -6,7 +6,7 @@ use fs_types::{ObjectId, Revision};
 
 use super::codec::{get_int, id_value, int, invalid};
 use super::conn::Conn;
-use super::envelope::{DEFAULT_TRASH_DAYS, missed, next, state};
+use super::envelope::{DEFAULT_TRASH_DAYS, missed, next, rev_value, state};
 use super::error::{Error, Result};
 use super::hold::{is_held, trash_auto};
 
@@ -54,13 +54,14 @@ pub async fn trash(
         .checked_mul(DAY_MS)
         .and_then(|span| now.checked_add(span))
         .ok_or_else(|| invalid("setting.trash_days", "the period is too long"))?;
-    let exp = int(i64::try_from(expected.number()).unwrap_or(i64::MAX));
+    let after = next(expected)?;
+    let exp = rev_value(expected)?;
     let sql = "UPDATE objects SET rev = rev + 1, updated = ?, deleted = ?, purge_after = ? WHERE id = ? AND rev = ? AND deleted IS NULL";
     let n = c
         .exec(sql, vec![int(now), int(now), int(until), id_value(id), exp])
         .await?;
     if n == 1 {
-        Ok((next(expected)?, until))
+        Ok((after, until))
     } else {
         Err(missed(c, id).await)
     }
@@ -82,7 +83,8 @@ pub async fn untrash(c: &Conn<'_>, id: ObjectId, now: i64) -> Result<Revision> {
     if !open {
         return Err(Error::NotFound(id));
     }
+    let after = next(Revision::read(s.rev))?;
     let sql = "UPDATE objects SET rev = rev + 1, updated = ?, deleted = NULL, purge_after = NULL WHERE id = ?";
     c.exec(sql, vec![int(now), id_value(id)]).await?;
-    next(Revision::read(s.rev))
+    Ok(after)
 }

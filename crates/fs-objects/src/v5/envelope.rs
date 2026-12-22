@@ -122,7 +122,9 @@ pub async fn bump(
     name: Option<&str>,
     now: i64,
 ) -> Result<Revision> {
-    let exp = int(i64::try_from(expected.number()).unwrap_or(i64::MAX));
+    // Refuse before anything is written: a revision that cannot rise changes no row.
+    let after = next(expected)?;
+    let exp = rev_value(expected)?;
     let n = if let Some(n) = name {
         let sql = "UPDATE objects SET rev = rev + 1, updated = ?, name = ?, name_sort = ? WHERE id = ? AND rev = ? AND deleted IS NULL";
         c.exec(
@@ -141,7 +143,7 @@ pub async fn bump(
         c.exec(sql, vec![int(now), id_value(id), exp]).await?
     };
     if n == 1 {
-        next(expected)
+        Ok(after)
     } else {
         Err(missed(c, id).await)
     }
@@ -155,6 +157,7 @@ pub async fn bump(
 /// `NotFound` when there is no such row.
 pub async fn touch(c: &Conn<'_>, id: ObjectId, name: Option<&str>, now: i64) -> Result<Revision> {
     let s = state(c, id).await?.ok_or(Error::NotFound(id))?;
+    let after = next(Revision::read(s.rev))?;
     if let Some(n) = name {
         let sql =
             "UPDATE objects SET rev = rev + 1, updated = ?, name = ?, name_sort = ? WHERE id = ?";
@@ -175,7 +178,7 @@ pub async fn touch(c: &Conn<'_>, id: ObjectId, name: Option<&str>, now: i64) -> 
         )
         .await?;
     }
-    next(Revision::read(s.rev))
+    Ok(after)
 }
 
 /// Final delete (end of the trash, ADR 0073): the object leaves with every row and its log. Only for an object in the
@@ -237,8 +240,16 @@ pub async fn due(c: &Conn<'_>, now: i64) -> Result<Vec<ObjectId>> {
     rows.iter().map(|r| super::codec::get_id(r, 0)).collect()
 }
 
-/// The revision after `now`; a revision that cannot rise any further is refused, never wrapped (`Revision::next`).
+/// The revision after `now`; one that cannot rise (past what `Revision::next` or a row holds) is refused, never wrapped.
 pub(super) fn next(now: Revision) -> Result<Revision> {
     now.next()
+        .filter(|after| i64::try_from(after.number()).is_ok())
         .ok_or_else(|| invalid("revision", "the revision cannot rise any further"))
+}
+
+/// A revision as the column value; one the column cannot hold is refused, never clamped.
+pub(super) fn rev_value(r: Revision) -> Result<turso::Value> {
+    i64::try_from(r.number())
+        .map(int)
+        .map_err(|_| invalid("revision", "the revision is beyond what a row can hold"))
 }

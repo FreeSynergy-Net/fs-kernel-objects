@@ -81,7 +81,7 @@ pub async fn record(
         Some((h, m)) => (opt_text(Some(&original_iri(h))), text(h), text(&m.0)),
         None => (Value::Null, Value::Null, Value::Null),
     };
-    let rev = i64::try_from(rev_at_import.number()).unwrap_or(0);
+    let rev = super::envelope::rev_value(rev_at_import)?;
     c.insert(
         &OBJECT_ORIGIN,
         vec![
@@ -100,7 +100,7 @@ pub async fn record(
             opt_text(o.prod_id.as_deref()),
             int(now),
             text(&o.importer),
-            int(rev),
+            rev,
             iri,
             hex,
             media,

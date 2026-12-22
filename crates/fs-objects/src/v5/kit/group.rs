@@ -242,15 +242,18 @@ impl Spec {
 
 /// The columns of two groups (or of own columns and a group) one after the other.
 ///
+/// Either side may be empty (a const fn has no value of `T` to start from, so the start value is the first element that exists).
+///
 /// # Panics
-/// `N` is not `A + B`.
+/// `N` is not `A + B`, or both sides are empty (a joined list of nothing has no use here).
 #[must_use]
 pub const fn join<T: Copy, const A: usize, const B: usize, const N: usize>(
     a: [T; A],
     b: [T; B],
 ) -> [T; N] {
     assert!(N == A + B, "the joined length is not the sum");
-    let mut out = [a[0]; N];
+    assert!(N > 0, "nothing to join: both sides are empty");
+    let mut out = [if A > 0 { a[0] } else { b[0] }; N];
     let mut i = 0;
     while i < A {
         out[i] = a[i];

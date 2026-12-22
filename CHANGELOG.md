@@ -4,6 +4,8 @@ Version = tag.
 
 ## Unreleased
 
+- Fixed (AI help, Claude Sonnet 5.5, c2): `v5::kit::group::join` no longer indexes out of bounds when its FIRST list is empty (it starts from the first element that exists; both empty is refused with a message). Kit row `join_takes_an_empty_first_or_second_side`.
+
 - Fixed (AI help, Claude Sonnet 5.5, c2): the v5 envelope wrote `name_sort` as plain lowercase (insert, `bump`, rename), not as the sort key of `text::sort_key` (NFC, then full lowercase), so a decomposed name sorted differently from its composed spelling. Existing rows keep the old key until the name is next written. Kit row `the_name_sort_key_is_nfc_and_lowercase_on_insert_and_on_every_rename`.
 
 ## 0.5.1

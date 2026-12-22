@@ -185,3 +185,14 @@ fn the_pin_keeps_the_old_group_and_appending_is_one_statement() {
     let both = join::<Col, 2, 1, 3>([PIN_V1[0], PIN_V1[1]], [PIN_V2[2]]);
     assert_eq!(both[2].name, "p_c");
 }
+
+/// S6: `join` starts from the first element that exists, so an empty FIRST side no longer indexes out of bounds.
+#[test]
+fn join_takes_an_empty_first_or_second_side() {
+    const ONLY_SECOND: [u8; 2] = join::<u8, 0, 2, 2>([], [7, 8]);
+    const ONLY_FIRST: [u8; 2] = join::<u8, 2, 0, 2>([1, 2], []);
+    const BOTH: [u8; 3] = join::<u8, 1, 2, 3>([1], [2, 3]);
+    assert_eq!(ONLY_SECOND, [7, 8]);
+    assert_eq!(ONLY_FIRST, [1, 2]);
+    assert_eq!(BOTH, [1, 2, 3]);
+}

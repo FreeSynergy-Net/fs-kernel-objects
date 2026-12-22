@@ -9,6 +9,7 @@ mod compaction;
 mod consent;
 pub(crate) mod encryption;
 mod fault;
+mod fold;
 mod guard;
 mod identity;
 mod info;

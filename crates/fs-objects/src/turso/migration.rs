@@ -9,6 +9,7 @@ use fs_types::BasicValue as _;
 use turso::{Connection, Value};
 
 use super::consent::{MigrationPlan, MigrationPolicy};
+use super::fold::fold_complete;
 use super::options::OpenOptions;
 
 use super::identity::ensure_identity;
@@ -72,7 +73,7 @@ async fn snapshot_before(
         };
         answers.push((at(0), at(1), at(2)));
     }
-    if answers.iter().any(|a| *a != (Some(0), a.1, a.1)) {
+    if !fold_complete(&answers) {
         return Err(refuse(format!(
             "the log was not folded completely into the file (another connection holds it): {answers:?}"
         )));

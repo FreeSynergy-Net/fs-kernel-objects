@@ -30,7 +30,7 @@ mod error;
 pub mod history;
 mod model;
 pub mod sealed;
-mod snapshot;
+pub mod snapshot;
 mod store;
 #[cfg(feature = "testing")]
 pub mod testing;
@@ -59,4 +59,7 @@ pub(crate) use store::{
     UnloggedObjects,
 };
 pub use text::sort_key;
-pub use turso::{OpenOptions, TursoStore};
+pub use turso::{
+    MigrationConsent, MigrationPlan, MigrationPolicy, MigrationStep, OpenOptions, Reversibility,
+    STEPS as MIGRATION_STEPS, SnapshotRules, TursoStore,
+};

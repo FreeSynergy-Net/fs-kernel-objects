@@ -79,7 +79,9 @@ async fn migration_4_to_5_fills_the_columns() {
         c.execute_batch(V4_SCHEMA).await.unwrap();
         c.execute_batch(&old_rows_sql()).await.unwrap();
     }
-    let opts = OpenOptions::default().with_owner(owner());
+    let opts = OpenOptions::default()
+        .with_migration_allowed()
+        .with_owner(owner());
     let s = TursoStore::open_with(&path, opts).await.unwrap();
     assert_eq!(s.schema_version(), 7);
     let old = s.get(OLD_OBJECT.parse().unwrap()).await.unwrap().unwrap();

@@ -53,7 +53,8 @@ impl TursoStore {
         let o = OpenOptions {
             allow_sensitive_unencrypted: true,
             ..OpenOptions::default()
-        };
+        }
+        .with_migration_allowed();
         Self::open_raw(":memory:", o, false).await
     }
 
@@ -74,7 +75,8 @@ impl TursoStore {
                 )));
             }
         } else {
-            migrate(&conn, opts.owner.as_ref()).await?;
+            let file = (path != ":memory:").then(|| Path::new(path));
+            migrate(&conn, &opts, file).await?;
         }
         let owner = settle_owner(&conn, opts.owner.as_ref(), read_only).await?;
         let identity = read_identity(&conn).await?;

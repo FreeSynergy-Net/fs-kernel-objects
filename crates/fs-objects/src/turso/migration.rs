@@ -3,8 +3,13 @@
 //! Pattern: Template method — detect the current version, then run the one matching step inside
 //! a single transaction (`in_tx`); newer databases are refused.
 
+use std::path::Path;
+
 use fs_types::BasicValue as _;
 use turso::{Connection, Value};
+
+use super::consent::{MigrationPlan, MigrationPolicy};
+use super::options::OpenOptions;
 
 use super::identity::ensure_identity;
 use super::rows::{opt_int, text};
@@ -16,7 +21,69 @@ use super::tx::in_tx;
 use crate::{Error, PersonRef, Result, art_word, sort_key};
 
 /// Bring the database to [`SCHEMA_VERSION`]: create it, or migrate a 0.1 database.
-pub(super) async fn migrate(c: &Connection, owner: Option<&PersonRef>) -> Result<()> {
+pub(super) async fn migrate(c: &Connection, opts: &OpenOptions, file: Option<&Path>) -> Result<()> {
+    let current = detect_version(c).await?;
+    if current > SCHEMA_VERSION {
+        return Err(Error::Backend(format!(
+            "database schema version {current} is newer than this fs-objects ({SCHEMA_VERSION})"
+        )));
+    }
+    let plan = MigrationPlan::from_version(current);
+    if !plan.is_empty() {
+        // The question comes BEFORE anything is written: a refusal leaves the file byte for byte as it was.
+        let agreed = opts
+            .migration_consent
+            .is_some_and(|consent| consent.covers(&plan));
+        if opts.migration_policy == MigrationPolicy::AskFirst && !agreed {
+            return Err(Error::MigrationNeedsConsent {
+                from: plan.from(),
+                to: plan.to(),
+            });
+        }
+        // "Allow" is no question, not no snapshot: a file store keeps the way back before every one-way step.
+        if let (true, Some(file)) = (plan.one_way(), file) {
+            snapshot_before(c, file, &plan, opts).await?;
+        }
+    }
+    migrate_in_tx(c, opts.owner.as_ref()).await
+}
+
+/// The snapshot beside the store (never a shared temp folder): the write-ahead log is folded into the file first, the room is checked,
+/// the copy is owner-only and verified. A failure here is a refusal to migrate.
+async fn snapshot_before(
+    c: &Connection,
+    file: &Path,
+    plan: &MigrationPlan,
+    opts: &OpenOptions,
+) -> Result<()> {
+    let refuse = |why: String| Error::SnapshotFailed(why);
+    let mut rows = c
+        .query("PRAGMA wal_checkpoint(TRUNCATE)", ())
+        .await
+        .map_err(|e| refuse(format!("the log could not be folded into the file: {e}")))?;
+    while rows
+        .next()
+        .await
+        .map_err(|e| refuse(format!("the log could not be folded into the file: {e}")))?
+        .is_some()
+    {}
+    let size = std::fs::metadata(file)
+        .map_err(|e| refuse(format!("the store file cannot be read: {e}")))?
+        .len();
+    if let Some(free) = crate::snapshot::free_bytes(file)
+        && free < size.saturating_add(opts.snapshots.margin)
+    {
+        return Err(refuse(format!(
+            "not enough room beside the store: {free} bytes free, {} needed (file plus margin)",
+            size.saturating_add(opts.snapshots.margin)
+        )));
+    }
+    crate::snapshot::snapshot_file(file, &format!(".pre-v{}.snap", plan.from()), false)
+        .map(|_| ())
+        .map_err(|e| refuse(e.to_string()))
+}
+
+async fn migrate_in_tx(c: &Connection, owner: Option<&PersonRef>) -> Result<()> {
     // The version is read inside the transaction: of several first opens at once, the later ones see the
     // finished schema and do nothing (`in_tx` waits for the writer lock).
     in_tx(c, async {

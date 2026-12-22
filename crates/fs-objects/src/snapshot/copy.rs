@@ -11,7 +11,7 @@ use sha2::{Digest, Sha256};
 
 use super::keep::reader;
 
-use super::error::{SnapshotError as Error, Result};
+use super::error::{Result, SnapshotError as Error};
 
 fn io(what: &str, e: &std::io::Error) -> Error {
     Error::Io(format!("{what}: {e}"))
@@ -70,9 +70,12 @@ fn verify_copy_of(from: &Path, to: &Path, keep: bool) -> Result<()> {
 /// Copy to a NEW file. A copy that fails after it was created is removed again (it is this run's own file).
 fn copy_new(from: &Path, to: &Path, keep: bool) -> Result<()> {
     let mut src = reader(from, keep).map_err(|e| io("read the v4 file", &e))?;
-    let mut f = fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
+    let mut opts = fs::OpenOptions::new();
+    opts.write(true).create_new(true);
+    // A copy of a store holds the person's data: owner-only from the first byte (never wider than the store itself).
+    #[cfg(unix)]
+    std::os::unix::fs::OpenOptionsExt::mode(&mut opts, 0o600);
+    let mut f = opts
         .open(to)
         .map_err(|e| io("create the backup (never overwrites)", &e))?;
     let done = std::io::copy(&mut src, &mut f)
@@ -116,21 +119,68 @@ pub fn fingerprint(path: &Path) -> Result<String> {
     }))
 }
 
-/// Copy the v4 file (and its `-wal` file when there is one) to `<file>.v4.bak` (numbered when taken) and verify it.
+/// Copy `store` (and its `-wal` file when there is one and `with_wal`) to `<store><suffix>` (numbered when taken) and verify it.
 ///
 /// # Errors
-/// `Unavailable` when the file cannot be read, the copy cannot be created, or the copy differs.
-pub fn backup_file(v4: &Path) -> Result<PathBuf> {
-    let to = unique_sibling(v4, ".v4.bak");
-    copy_new(v4, &to, true)?;
-    let wal = PathBuf::from(format!("{}-wal", v4.display()));
-    if wal.exists()
+/// `Io` when the file cannot be read, the copy cannot be created, or `Differs` when the copy differs.
+pub fn snapshot_file(store: &Path, suffix: &str, with_wal: bool) -> Result<PathBuf> {
+    let to = unique_sibling(store, suffix);
+    copy_new(store, &to, true)?;
+    let wal = PathBuf::from(format!("{}-wal", store.display()));
+    if with_wal
+        && wal.exists()
         && let Err(e) = copy_new(&wal, &PathBuf::from(format!("{}-wal", to.display())), false)
     {
         let _ = fs::remove_file(&to);
         return Err(e);
     }
     Ok(to)
+}
+
+/// Copy the v4 file (and its `-wal` file when there is one) to `<file>.v4.bak` (numbered when taken) and verify it.
+///
+/// # Errors
+/// As [`snapshot_file`].
+pub fn backup_file(v4: &Path) -> Result<PathBuf> {
+    snapshot_file(v4, ".v4.bak", true)
+}
+
+/// Put a snapshot back as the store file: the snapshot is copied beside the store, verified, the store's `-wal` is removed, and the
+/// copy takes the store's name in one rename. The snapshot itself stays (nothing is deleted by a restore). The store must not be open.
+///
+/// # Errors
+/// `Io` / `Differs`: the store file is then as it was (the copy beside it is removed).
+pub fn restore_file(snapshot: &Path, store: &Path) -> Result<()> {
+    let tmp = unique_sibling(store, ".restore.tmp");
+    copy_new(snapshot, &tmp, false)?;
+    let wal = PathBuf::from(format!("{}-wal", store.display()));
+    if wal.exists() {
+        fs::remove_file(&wal).map_err(|e| io("remove the -wal file of the store", &e))?;
+    }
+    fs::rename(&tmp, store).map_err(|e| {
+        let _ = fs::remove_file(&tmp);
+        io("put the snapshot in place", &e)
+    })
+}
+
+/// The bytes a program may still write into the directory of `path` (unix: what `statvfs` says is free for it); `None` where the
+/// system gives no answer (not unix: a card, the check is then skipped and says so).
+#[must_use]
+pub fn free_bytes(path: &Path) -> Option<u64> {
+    #[cfg(unix)]
+    {
+        let dir = path
+            .parent()
+            .filter(|d| !d.as_os_str().is_empty())
+            .unwrap_or(Path::new("."));
+        let v = rustix::fs::statvfs(dir).ok()?;
+        Some(v.f_bavail.saturating_mul(v.f_frsize))
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = path;
+        None
+    }
 }
 
 #[cfg(test)]

@@ -38,6 +38,19 @@ pub enum Error {
     /// The database backend failed.
     #[error("backend error: {0}")]
     Backend(String),
+    /// The file needs migration steps (from schema `from` to `to`), and nobody agreed to exactly that: nothing was changed.
+    #[error(
+        "the file is at schema version {from} and needs migration to {to}: consent to exactly that plan is needed (nothing was changed)"
+    )]
+    MigrationNeedsConsent {
+        /// The version the file has.
+        from: i64,
+        /// The version this fs-objects needs.
+        to: i64,
+    },
+    /// The snapshot before a one-way migration could not be made or did not verify: nothing was migrated.
+    #[error("no snapshot, so no migration (nothing was changed): {0}")]
+    SnapshotFailed(String),
 }
 
 impl From<turso::Error> for Error {

@@ -25,6 +25,7 @@ pub fn options() -> OpenOptions {
         allow_sensitive_unencrypted: true,
         ..OpenOptions::default()
     }
+    .with_migration_allowed()
     .with_owner(owner())
 }
 

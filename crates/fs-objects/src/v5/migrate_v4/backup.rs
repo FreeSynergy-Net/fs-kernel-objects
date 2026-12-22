@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use crate::snapshot;
 use crate::v5::error::{Error, Result};
 
-fn map(e: snapshot::SnapshotError) -> Error {
+fn map(e: &snapshot::SnapshotError) -> Error {
     Error::Unavailable(e.to_string())
 }
 
@@ -22,7 +22,7 @@ pub fn unique_sibling(path: &Path, suffix: &str) -> PathBuf {
 /// # Errors
 /// `Unavailable` when a file cannot be read.
 pub fn fingerprint(path: &Path) -> Result<String> {
-    snapshot::fingerprint(path).map_err(map)
+    snapshot::fingerprint(path).map_err(|e| map(&e))
 }
 
 /// Copy the v4 file (and its `-wal` file) to `<file>.v4.bak` and verify it.
@@ -30,5 +30,5 @@ pub fn fingerprint(path: &Path) -> Result<String> {
 /// # Errors
 /// `Unavailable` when the file cannot be read, the copy cannot be created, or the copy differs.
 pub fn backup_file(v4: &Path) -> Result<PathBuf> {
-    snapshot::backup_file(v4).map_err(map)
+    snapshot::backup_file(v4).map_err(|e| map(&e))
 }

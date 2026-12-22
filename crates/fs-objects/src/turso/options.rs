@@ -5,6 +5,7 @@
 
 use std::sync::Arc;
 
+use super::consent::{MigrationConsent, MigrationPolicy, SnapshotRules};
 use crate::{KeyProvider, PersonRef};
 
 /// Options for opening a [`TursoStore`](super::TursoStore).
@@ -24,6 +25,12 @@ pub struct OpenOptions {
     /// without it; there is no empty owner and no default one. Existing rows of an older file get it on the
     /// first open.
     pub owner: Option<PersonRef>,
+    /// What an open does when the file needs migration steps: ask first (the default) or go on.
+    pub migration_policy: MigrationPolicy,
+    /// The person's yes to exactly one plan (from, to); with `AskFirst` it is the only way past the question.
+    pub migration_consent: Option<MigrationConsent>,
+    /// Room and margin for the snapshot a file store takes before a one-way step.
+    pub snapshots: SnapshotRules,
 }
 
 impl OpenOptions {
@@ -38,6 +45,27 @@ impl OpenOptions {
     #[must_use]
     pub fn with_sensitive_unencrypted(mut self) -> Self {
         self.allow_sensitive_unencrypted = true;
+        self
+    }
+
+    /// Builder: the person's consent to exactly this migration (see [`MigrationPlan`]).
+    #[must_use]
+    pub fn with_migration_consent(mut self, consent: MigrationConsent) -> Self {
+        self.migration_consent = Some(consent);
+        self
+    }
+
+    /// Builder: no question before a migration (a snapshot of a file store is still taken first).
+    #[must_use]
+    pub fn with_migration_allowed(mut self) -> Self {
+        self.migration_policy = MigrationPolicy::Allow;
+        self
+    }
+
+    /// Builder: the room the snapshot needs (the margin is raised to its floor).
+    #[must_use]
+    pub fn with_snapshot_margin(mut self, margin: u64) -> Self {
+        self.snapshots = SnapshotRules::with_margin(margin);
         self
     }
 
@@ -57,6 +85,9 @@ impl Default for OpenOptions {
             allow_sensitive_unencrypted: false,
             subscribe_capacity: 1024,
             owner: None,
+            migration_policy: MigrationPolicy::AskFirst,
+            migration_consent: None,
+            snapshots: SnapshotRules::shipped(),
         }
     }
 }

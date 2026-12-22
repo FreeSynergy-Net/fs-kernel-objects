@@ -6,6 +6,7 @@
 mod activities;
 mod codec;
 mod compaction;
+mod consent;
 pub(crate) mod encryption;
 mod fault;
 mod guard;
@@ -38,5 +39,9 @@ mod validate;
 mod write_by;
 mod write_clash;
 
+pub use consent::{
+    MigrationConsent, MigrationPlan, MigrationPolicy, MigrationStep, Reversibility, STEPS,
+    SnapshotRules,
+};
 pub use options::OpenOptions;
 pub use store::TursoStore;

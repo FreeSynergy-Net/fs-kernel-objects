@@ -30,6 +30,7 @@ mod error;
 pub mod history;
 mod model;
 pub mod sealed;
+mod snapshot;
 mod store;
 #[cfg(feature = "testing")]
 pub mod testing;

@@ -17,7 +17,7 @@ use std::fs::{File, TryLockError};
 use std::path::Path;
 use std::sync::Arc;
 
-use super::keep::kept;
+use crate::snapshot::keep::kept;
 use crate::v5::error::{Error, Result};
 
 /// The locks on the v4 file.

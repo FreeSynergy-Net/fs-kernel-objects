@@ -11,13 +11,11 @@
 //!
 //! The report is a document (text), not stored data; the state file is a few `key=value` lines.
 
-mod backup;
 mod build;
 mod carry;
 mod convert;
 mod guard;
 mod ioerr;
-mod keep;
 mod lock;
 pub mod notes;
 mod plan;
@@ -25,6 +23,7 @@ mod read;
 mod report;
 mod state;
 
+mod backup;
 pub use backup::{backup_file, fingerprint, unique_sibling};
 pub use convert::{Converted, Converter, Hold, TableRow};
 pub use lock::SourceLock;

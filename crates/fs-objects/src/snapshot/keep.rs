@@ -28,7 +28,7 @@ fn same(file: &File, path: &Path) -> bool {
 ///
 /// # Errors
 /// The file cannot be opened.
-pub(super) fn kept(path: &Path) -> std::io::Result<Arc<File>> {
+pub(crate) fn kept(path: &Path) -> std::io::Result<Arc<File>> {
     #[cfg(unix)]
     {
         let mut all = KEPT
@@ -69,7 +69,7 @@ impl Read for KeptReader {
 ///
 /// # Errors
 /// The file cannot be opened.
-pub(super) fn reader(path: &Path, keep: bool) -> std::io::Result<Box<dyn Read>> {
+pub(crate) fn reader(path: &Path, keep: bool) -> std::io::Result<Box<dyn Read>> {
     if keep {
         Ok(Box::new(KeptReader {
             file: kept(path)?,

@@ -91,7 +91,8 @@ fn render() -> String {
 #[test]
 fn every_kind_answers_exactly_what_it_answered_before_it_became_an_object() {
     let got = render();
-    let want = include_str!("v5_column_kinds.golden");
+    // A Windows checkout may turn the line ends of the golden file into CRLF; the answers are compared without them.
+    let want = include_str!("v5_column_kinds.golden").replace("\r\n", "\n");
     assert_eq!(
         got, want,
         "a column kind changed an answer (regenerate only on purpose)"

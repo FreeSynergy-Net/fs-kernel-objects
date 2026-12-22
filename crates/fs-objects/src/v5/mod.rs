@@ -12,6 +12,7 @@
 pub mod check;
 mod checksum;
 pub mod codec;
+pub mod column_kind;
 pub mod conn;
 mod disk_files;
 pub mod envelope;

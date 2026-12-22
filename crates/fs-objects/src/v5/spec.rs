@@ -2,6 +2,8 @@
 //!
 //! Pattern: Value Object (const data); `ddl` is the only logic and derives text from data.
 
+use super::column_kind::{Check, ColumnKind, kind_of};
+
 /// Logical column types of the v5 draft (section 2.1). The engine knows only `INTEGER`, `REAL`, `TEXT` and `BLOB`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Logical {
@@ -35,34 +37,34 @@ pub enum Logical {
 }
 
 impl Logical {
+    /// The kind object of this logical type: its storage class, stored label, table `CHECK` and judgement live there (`column_kind`).
+    #[must_use]
+    pub const fn kind(&self) -> &'static ColumnKind {
+        kind_of(self)
+    }
+
     /// The engine storage class.
     #[must_use]
     pub const fn sql(self) -> &'static str {
-        match self {
-            Self::Int | Self::Bool | Self::Utc | Self::Local | Self::Date => "INTEGER",
-            Self::Real => "REAL",
-            Self::Blob => "BLOB",
-            _ => "TEXT",
-        }
+        self.kind().sql()
     }
 
     /// The name stored in `fs_column.logical`.
     #[must_use]
-    pub fn label(self) -> &'static str {
-        match self {
-            Self::Int => "int",
-            Self::Real => "real",
-            Self::Text => "text",
-            Self::FreeText => "free_text",
-            Self::Bool => "bool",
-            Self::Utc => "utc",
-            Self::Local => "local",
-            Self::Date => "date",
-            Self::Zone => "zone",
-            Self::Blob => "blob",
-            Self::Ref => "ref",
-            Self::Iri => "iri",
-            Self::Enum(_) => "enum",
+    pub const fn label(self) -> &'static str {
+        self.kind().label()
+    }
+
+    /// The words of the table `CHECK (<col> IN (..))` of this type and whether they are quoted (`0,1` or `'a','b'`); `None` = no `CHECK`.
+    #[must_use]
+    pub const fn check_words(self) -> Option<(&'static [&'static str], bool)> {
+        match self.kind().check() {
+            Check::None => None,
+            Check::Flag => Some((&["0", "1"], false)),
+            Check::Words => match self {
+                Self::Enum(words) => Some((words, true)),
+                _ => None,
+            },
         }
     }
 }
@@ -107,14 +109,14 @@ impl Col {
     #[must_use]
     pub fn def(&self) -> String {
         let null = if self.null { "" } else { " NOT NULL" };
-        let check = match self.logical {
-            Logical::Bool => format!(" CHECK ({} IN (0,1))", self.name),
-            Logical::Enum(words) => {
-                let list: Vec<String> = words.iter().map(|w| format!("'{w}'")).collect();
+        let check = self
+            .logical
+            .check_words()
+            .map_or_else(String::new, |(words, quoted)| {
+                let q = if quoted { "'" } else { "" };
+                let list: Vec<String> = words.iter().map(|w| format!("{q}{w}{q}")).collect();
                 format!(" CHECK ({} IN ({}))", self.name, list.join(","))
-            }
-            _ => String::new(),
-        };
+            });
         format!("{} {}{}{}", self.name, self.logical.sql(), null, check)
     }
 

@@ -90,12 +90,9 @@ const fn push_def<const T: usize>(w: &mut W<T>, prefix: &str, f: &KitField) {
     push_name(w, prefix, f);
     w.push(" ");
     w.push(l.sql());
-    let words = match l {
-        Logical::Bool => &["0", "1"],
-        Logical::Enum(words) => words,
-        _ => return,
+    let Some((words, quote)) = l.check_words() else {
+        return;
     };
-    let quote = matches!(l, Logical::Enum(_));
     w.push(" CHECK (");
     push_name(w, prefix, f);
     w.push(" IN (");

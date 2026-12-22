@@ -34,7 +34,7 @@ Open items for this repo. Done = tick the line in the same commit that does the 
 - [ ] 21.12. Language map storage for text fields · Store multilingual text fields as one row per language in a typed table and read and write them as translated text, exporting them as name, summary and content maps
 - [ ] 21.12. Link rows for mention values · store a link row per mention in the same transaction and look up records by address
 - [ ] 21.12. List-deleted read may be missing · If a generic list of deleted objects is missing, it is a card in the object store or module kit, not code in the document module
-- [ ] 21.12. Logical judges its value and column SQL (typed.rs, spec.rs Col::def, kit/storage.rs) per §7a logic-in-objects
+- [x] 22.12. Logical judges its value and column SQL (typed.rs, spec.rs Col::def, kit/storage.rs) per §7a logic-in-objects (done: `v5::column_kind::ColumnKind`, one constant per kind, the single match `kind_of`; sql, label, CHECK and judgement live in the object; golden table `tests/v5_column_kinds.golden`)
 - [ ] 21.12. Market cancel rule and reason tests · test mutants for cancel(None) with protected positions and NotEnough without key release; sharpen the expected rule text; ByCascade.objectable default true contradicts the rule for own cancellation
 - [ ] 21.12. Market contract T2: objects kit v5 · build the objects kit for the market contract as step T2
 - [ ] 21.12. Market objects: list of issued kinds and holder rule · IssuedKinds::register does nothing (holder_of always takes standard()); remove it or deliver through the catalog; holder_of rebuilds the rule list per call (use LazyLock)

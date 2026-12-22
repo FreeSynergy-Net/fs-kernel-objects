@@ -34,6 +34,16 @@ impl Drop for Live {
     }
 }
 
+/// A handle on the open store that keeps the start lock alive for as long as it exists.
+pub(super) struct Open(Arc<Live>);
+
+impl std::ops::Deref for Open {
+    type Target = TursoStore;
+    fn deref(&self) -> &TursoStore {
+        &self.0.store
+    }
+}
+
 /// Pattern: Decorator + State - the encrypted Turso store of one file that is closed until [`SealedStore::unseal`] and closed again by
 /// [`SealedStore::seal`]. Sealed, every call answers [`Error::Sealed`] and the store tells nothing about the file. It is a [`crate::Store`]
 /// (through the focused traits), so a host takes it like any other. `is_encrypted` is always true: it cannot be built over a plain file.
@@ -130,7 +140,7 @@ impl SealedStore {
         Ok(())
     }
 
-    /// Close the store: the inner store, the lock and the key are dropped. Calls in flight finish on the store they hold.
+    /// Close the store: the inner store, the lock and the key are dropped. A call in flight keeps the store AND the start lock until it ends (the file is not free for another start before).
     pub fn seal(&self) {
         *self
             .state
@@ -145,11 +155,10 @@ impl SealedStore {
             .clone()
     }
 
-    /// The open store, or the one refusal of a sealed one.
-    pub(super) fn open(&self) -> Result<Arc<TursoStore>> {
-        self.live()
-            .map(|l| Arc::clone(&l.store))
-            .ok_or(Error::Sealed)
+    /// The open store, or the one refusal of a sealed one. The handle holds the WHOLE open state (store and start lock), so a `seal()`
+    /// during a call in flight does not free the file: the lock goes with the last holder.
+    pub(super) fn open(&self) -> Result<Open> {
+        self.live().map(Open).ok_or(Error::Sealed)
     }
 
     /// The feed of this store: it stays the same across `seal` and `unseal`, so a subscriber made before the first unseal sees the events.

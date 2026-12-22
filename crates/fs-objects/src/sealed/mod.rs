@@ -15,6 +15,9 @@ mod lock;
 mod plain;
 mod store;
 
+#[cfg(test)]
+mod in_flight;
+
 pub use self::error::SealedError;
 pub use self::lock::{DEFAULT_WAIT, StartLock, lock_path};
 pub use self::store::{Create, SealedStore};

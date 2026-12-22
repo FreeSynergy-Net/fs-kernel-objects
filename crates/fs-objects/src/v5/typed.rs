@@ -3,7 +3,7 @@
 //! Pattern: Strategy (one judgement per logical type, held by the kind object `column_kind::ColumnKind`); the column asks it for its
 //! own value ([`Col::check`]) and adds the field name and the null rule; nothing here decides by kind.
 
-use fs_types::Problem;
+use fs_kernel_types::Problem;
 use turso::Value;
 
 use super::codec::invalid;

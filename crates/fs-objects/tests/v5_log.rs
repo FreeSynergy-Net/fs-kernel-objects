@@ -5,13 +5,13 @@
 mod common_v5;
 
 use common_v5::{actor, count, id, store};
+use fs_kernel_types::{
+    Attendee, BasicValue, Date, LocalDateTime, PersonArt, PersonRef, Reference, Revision, Utc, Zone,
+};
 use fs_objects::v5::codec::{get_text, id_text, id_value};
 use fs_objects::v5::envelope::{bump, insert};
 use fs_objects::v5::log::{FieldChange, Kind, changes_of, log, mark_unlogged, purge_log, redact};
 use fs_objects::v5::log_codec::LogValue;
-use fs_types::{
-    Attendee, BasicValue, Date, LocalDateTime, PersonArt, PersonRef, Reference, Revision, Utc, Zone,
-};
 
 const T0: i64 = 1_794_823_200_000;
 

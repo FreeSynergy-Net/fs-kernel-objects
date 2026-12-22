@@ -4,9 +4,9 @@
 mod common_v5;
 
 use common_v5::{actor, id, store};
+use fs_kernel_types::{ObjectId, Revision};
 use fs_objects::v5::envelope::{bump, insert, state, touch, trash, untrash};
 use fs_objects::v5::{Conn, Error};
-use fs_types::{ObjectId, Revision};
 
 const T0: i64 = 1_794_823_200_000;
 const TOP: u64 = i64::MAX as u64;

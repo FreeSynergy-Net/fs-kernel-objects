@@ -3,7 +3,7 @@
 //! Pattern: Unit of Work — all writes of one call are planned first (nothing is written when one of them conflicts),
 //! then applied in ONE transaction; the first activity is the head of the unit, the others point to it.
 
-use fs_types::BasicValue as _;
+use fs_kernel_types::BasicValue as _;
 use turso::Connection;
 
 use super::TursoStore;

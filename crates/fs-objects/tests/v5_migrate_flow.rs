@@ -84,7 +84,7 @@ impl Converter for Breaks {
     async fn export(
         &self,
         c: &Conn<'_>,
-        id: fs_types::ObjectId,
+        id: fs_kernel_types::ObjectId,
     ) -> fs_objects::v5::Result<serde_json::Value> {
         if self.0.fetch_add(1, Ordering::SeqCst) == 1 {
             return Err(Error::Unavailable("the disk went away (injected)".into()));

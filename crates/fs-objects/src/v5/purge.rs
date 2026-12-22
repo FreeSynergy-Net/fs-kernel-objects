@@ -6,7 +6,7 @@
 use std::future::Future;
 use std::pin::Pin;
 
-use fs_types::PersonRef;
+use fs_kernel_types::PersonRef;
 
 use super::codec::{Row, int};
 use super::conn::Conn;

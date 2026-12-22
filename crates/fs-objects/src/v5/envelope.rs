@@ -3,7 +3,7 @@
 //!
 //! Pattern: Transaction script (small functions on one connection guard; the caller owns commit and rollback).
 
-use fs_types::{ObjectId, PersonRef, Revision};
+use fs_kernel_types::{ObjectId, PersonRef, Revision};
 use turso::Value;
 
 use super::codec::{get_int, get_opt_int, id_value, int, invalid, person_values, text};

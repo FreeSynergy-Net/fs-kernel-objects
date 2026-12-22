@@ -62,7 +62,11 @@ impl Converter for Timed {
         });
         Ok(c)
     }
-    async fn export(&self, c: &Conn<'_>, id: fs_types::ObjectId) -> Result<serde_json::Value> {
+    async fn export(
+        &self,
+        c: &Conn<'_>,
+        id: fs_kernel_types::ObjectId,
+    ) -> Result<serde_json::Value> {
         NotesConverter.export(c, id).await
     }
     fn normalize(&self, c: &serde_json::Value) -> serde_json::Value {
@@ -74,7 +78,7 @@ impl Converter for Timed {
     async fn export_times(
         &self,
         c: &Conn<'_>,
-        id: fs_types::ObjectId,
+        id: fs_kernel_types::ObjectId,
     ) -> Result<(Option<i64>, Option<i64>)> {
         let r = c
             .query(
@@ -101,7 +105,11 @@ impl Converter for Liar {
     fn to_rows(&self, o: &StoredObject) -> std::result::Result<Converted, Hold> {
         NotesConverter.to_rows(o)
     }
-    async fn export(&self, c: &Conn<'_>, id: fs_types::ObjectId) -> Result<serde_json::Value> {
+    async fn export(
+        &self,
+        c: &Conn<'_>,
+        id: fs_kernel_types::ObjectId,
+    ) -> Result<serde_json::Value> {
         NotesConverter.export(c, id).await
     }
     fn normalize(&self, c: &serde_json::Value) -> serde_json::Value {

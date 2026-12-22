@@ -5,7 +5,7 @@
 //! Pattern: Transaction script (small functions in the caller's transaction); the hold is a row, the rule lives in
 //! `envelope::due` and `envelope::untrash`.
 
-use fs_types::ObjectId;
+use fs_kernel_types::ObjectId;
 
 use super::codec::{get_int, get_opt_int, id_value, int};
 use super::conn::Conn;

@@ -2,7 +2,7 @@
 //!
 //! Pattern: Repository; one transaction per call: value, lock, log row, `rev + 1`.
 
-use fs_types::{BasicValue, Utc};
+use fs_kernel_types::{BasicValue, Utc};
 
 use super::SettingRows;
 use super::rows_instance::{current, locked, outcome, store_value, write_log};

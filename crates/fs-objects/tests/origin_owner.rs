@@ -1,8 +1,8 @@
 //! Every write path takes the owner from the store (or the checked caller), never from the object the caller built.
 
+use fs_kernel_types::{BasicValue as _, PersonArt, Reference};
 use fs_objects::traits::UnloggedObjects as _;
 use fs_objects::*;
-use fs_types::{BasicValue as _, PersonArt, Reference};
 use serde_json::json;
 
 mod common;

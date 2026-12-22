@@ -5,12 +5,12 @@
 mod common_v5;
 
 use common_v5::{actor, count, domain, id, store};
+use fs_kernel_types::{ObjectId, Revision};
 use fs_objects::v5::codec::{id_text, id_value, text};
 use fs_objects::v5::envelope::{
     bump, delete_final, insert, set_trash_days, state, trash, trash_days, untrash,
 };
 use fs_objects::v5::{Error, Store};
-use fs_types::{ObjectId, Revision};
 use turso::Value;
 
 const T0: i64 = 1_794_823_200_000;

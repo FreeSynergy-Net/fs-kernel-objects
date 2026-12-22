@@ -3,6 +3,7 @@
 
 use std::path::PathBuf;
 
+use fs_kernel_types::{BasicValue, Reference, Utc};
 use fs_objects::v5::setting::tables::{
     ACTIVE, INSTANCE_LOCK, INSTANCE_LOG, INSTANCE_VALUE, PROFILE, PROGRAM_RULE, RECORD_LOCK,
     RECORD_NODE, RECORD_VALUE, REV, STEPS, VALUE,
@@ -10,7 +11,6 @@ use fs_objects::v5::setting::tables::{
 use fs_objects::v5::setting::{Actor, SettingRows};
 use fs_objects::v5::spec::Logical::{Enum, FreeText, Int, Iri, Text, Utc as UtcCol};
 use fs_objects::v5::{Col, Domain, Step, Store, Table};
-use fs_types::{BasicValue, Reference, Utc};
 use tempfile::TempDir;
 
 /// An instant `ms` after the epoch.

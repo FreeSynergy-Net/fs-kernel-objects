@@ -2,7 +2,7 @@
 //!
 //! Pattern: Value Object – the SHA-256 of a file's bytes, and the one place that knows its `urn:sha256:<hex>` name.
 
-use fs_types::{BasicValue, FileRef, MediaType, Reference};
+use fs_kernel_types::{BasicValue, FileRef, MediaType, Reference};
 use sha2::{Digest, Sha256};
 
 use super::codec::invalid;

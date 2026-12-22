@@ -1,11 +1,11 @@
 //! Cipher and the raw store key.
 //!
 //! Pattern: Value Object with resource hygiene (RAII wipe) — the key bytes live in an
-//! `fs_types::Secret` (wiped on drop); the type has no `Clone`, no `Display`, no `Serialize`,
+//! `fs_kernel_types::Secret` (wiped on drop); the type has no `Clone`, no `Display`, no `Serialize`,
 //! and `Debug` prints a placeholder. The one read access is [`EncryptionKey::expose`].
 
 use crate::{Error, Result};
-use fs_types::Secret;
+use fs_kernel_types::Secret;
 
 /// Ciphers supported by Turso's page encryption.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

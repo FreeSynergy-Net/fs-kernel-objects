@@ -2,7 +2,7 @@
 //!
 //! Pattern: Golden Master - fixed fingerprints of the stored steps; any drift is a red test.
 
-use fs_types::kit::{MEASURE, PERSON_REF, WALL_TIME};
+use fs_kernel_types::kit::{MEASURE, PERSON_REF, WALL_TIME};
 
 use super::group::Presence;
 use crate::kit_cols;
@@ -62,7 +62,7 @@ const T3: Table = t(&WT_OPT);
 const T4: Table = t(&ME_REQ);
 const T5: Table = t(&ME_OPT);
 
-/// `Create` per real kit at version 1: renaming, reordering or changing a field in fs-types turns this red.
+/// `Create` per real kit at version 1: renaming, reordering or changing a field in fs-kernel-types turns this red.
 #[test]
 fn the_create_step_of_every_kit_at_version_1_is_pinned() {
     let got = [

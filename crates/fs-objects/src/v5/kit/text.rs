@@ -1,7 +1,7 @@
 //! A text builder that runs in a `const`: one run counts the bytes, the second run writes them.
 //!
 //! Pattern: Builder (compile-time, two passes) – `W::<0>` only counts, `W::<L>` fills a `[u8; L]`; no `unsafe`, no
-//! allocation, so the result can be a `&'static str` (`concat!` cannot read the fs-types kit, see the cut §3).
+//! allocation, so the result can be a `&'static str` (`concat!` cannot read the fs-kernel-types kit, see the cut §3).
 
 /// The writer. With `T == 0` it only counts (`pos` is the length); with `T > 0` it writes into `buf`.
 pub struct W<const T: usize> {

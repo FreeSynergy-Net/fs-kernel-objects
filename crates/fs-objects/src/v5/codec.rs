@@ -1,10 +1,10 @@
-//! Between values and the engine: ids, rows, readers, and the typed time values of `fs-types`.
+//! Between values and the engine: ids, rows, readers, and the typed time values of `fs-kernel-types`.
 //!
 //! Pattern: Adapter (typed values to engine values and back). A stored value that cannot be read back is
 //! `Unavailable("damaged row ...")`, never a guess.
 
 use chrono::{DateTime, Datelike, NaiveDate, NaiveDateTime, Timelike};
-use fs_types::{
+use fs_kernel_types::{
     BasicValue, Date, LocalDateTime, ObjectId, PersonArt, PersonRef, Problem, Reference, Zone,
 };
 use turso::Value;

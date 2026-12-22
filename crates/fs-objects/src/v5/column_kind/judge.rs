@@ -3,7 +3,7 @@
 //! Pattern: Strategy (function values for [`super::ColumnKind`]).
 
 use chrono::DateTime;
-use fs_types::{BasicValue, Reference, Zone};
+use fs_kernel_types::{BasicValue, Reference, Zone};
 use turso::Value;
 
 use super::Why;

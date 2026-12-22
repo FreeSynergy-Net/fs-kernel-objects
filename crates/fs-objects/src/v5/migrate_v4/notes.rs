@@ -11,7 +11,7 @@
 
 use async_trait::async_trait;
 use chrono::{DateTime, SecondsFormat};
-use fs_types::{BasicValue, Date, ObjectId, Utc as FsUtc};
+use fs_kernel_types::{BasicValue, Date, ObjectId, Utc as FsUtc};
 use serde_json::{Value as Json, json};
 
 use super::convert::{Converted, Converter, Hold, TableRow};

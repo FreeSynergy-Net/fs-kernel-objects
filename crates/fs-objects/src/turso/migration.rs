@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use fs_types::BasicValue as _;
+use fs_kernel_types::BasicValue as _;
 use turso::{Connection, Value};
 
 use super::consent::{MigrationPlan, MigrationPolicy};

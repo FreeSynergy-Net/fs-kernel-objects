@@ -1,9 +1,9 @@
 //! The error of the v5 layer.
 //!
 //! Pattern: Value object (a closed list of causes). The v4 [`crate::Error`] is untouched; a program maps this one to
-//! the error of its own trait (`Invalid` carries one `table.column` problem per field, as `fs-types` defines it).
+//! the error of its own trait (`Invalid` carries one `table.column` problem per field, as `fs-kernel-types` defines it).
 
-use fs_types::{ObjectId, Problem, Revision};
+use fs_kernel_types::{ObjectId, Problem, Revision};
 
 /// What can go wrong in the v5 layer.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]

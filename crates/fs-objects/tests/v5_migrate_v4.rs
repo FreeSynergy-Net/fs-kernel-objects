@@ -151,7 +151,7 @@ impl Converter for Lossy {
     async fn export(
         &self,
         c: &Conn<'_>,
-        id: fs_types::ObjectId,
+        id: fs_kernel_types::ObjectId,
     ) -> fs_objects::v5::Result<serde_json::Value> {
         NotesConverter.export(c, id).await
     }

@@ -7,12 +7,12 @@ mod common_v5;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use common_v5::{actor, count, domain, id, store};
+use fs_kernel_types::{PersonRef, Revision};
 use fs_objects::v5::codec::{get_text, id_value, int, text};
 use fs_objects::v5::envelope::{insert, touch, trash};
 use fs_objects::v5::log::{mark_unlogged, purge_log};
 use fs_objects::v5::purge::{HookFuture, Swept, sweep};
 use fs_objects::v5::{Conn, Expiry};
-use fs_types::{PersonRef, Revision};
 
 const T0: i64 = 1_794_823_200_000;
 const DAY: i64 = 86_400_000;
@@ -127,7 +127,7 @@ fn scrub_title<'a>(
                 vec![text(&object)],
             )
             .await?;
-        assert_eq!(actor.art, fs_types::PersonArt::Person);
+        assert_eq!(actor.art, fs_kernel_types::PersonArt::Person);
         let old = get_text(&rows[0], 0)?;
         let obj = fs_objects::v5::codec::parse_id(&object).unwrap();
         c.exec(

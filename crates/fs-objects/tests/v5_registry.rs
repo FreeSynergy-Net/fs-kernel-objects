@@ -2,11 +2,11 @@
 #![cfg(feature = "v5")]
 #![allow(clippy::many_single_char_names)]
 
+use fs_kernel_types::BasicValue;
 use fs_objects::v5::spec::Logical::{
     Bool, Date, Enum, Int, Iri, Local, Real, Ref, Text, Utc, Zone,
 };
 use fs_objects::v5::{Col, Domain, Error, Step, Store, Table};
-use fs_types::BasicValue;
 use turso::Value;
 
 const ONE: Table = Table {
@@ -220,7 +220,7 @@ async fn r2_each_type_stores_a_good_value_and_refuses_a_bad_one_naming_the_field
         .len();
     assert_eq!(n, 1, "nothing of the refused rows was stored");
     assert!(
-        fs_types::Date::parse("2026-02-30").is_err(),
+        fs_kernel_types::Date::parse("2026-02-30").is_err(),
         "30 February is not a date"
     );
 }

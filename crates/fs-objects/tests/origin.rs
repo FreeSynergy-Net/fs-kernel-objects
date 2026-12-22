@@ -1,7 +1,7 @@
 //! Schema 5 and `write_by`: owner, origin, revision, idempotent step, compare-and-set (S3-2).
 
+use fs_kernel_types::{BasicValue as _, PersonArt, Reference};
 use fs_objects::*;
-use fs_types::{BasicValue as _, PersonArt, Reference};
 use serde_json::json;
 
 mod common;

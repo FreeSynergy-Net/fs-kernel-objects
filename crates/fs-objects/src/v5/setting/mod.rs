@@ -2,7 +2,7 @@
 //! the program maps these plain types 1:1 to its own.
 //!
 //! Pattern: Repository over a [`Store`] (one transaction per write: value, `settings_rev + 1`, log row), plus Value Objects for
-//! the rows. Times are `fs_types::Utc` (ms). Errors: `Error::Invalid` with `table.column` and a reason code, never a sentence.
+//! the rows. Times are `fs_kernel_types::Utc` (ms). Errors: `Error::Invalid` with `table.column` and a reason code, never a sentence.
 //! Written by Claude (Anthropic) as a probe; see CHANGELOG.
 
 mod batch;
@@ -15,7 +15,7 @@ mod rows_record;
 mod rows_rule;
 pub mod tables;
 
-use fs_types::{ObjectId, Reference, Utc};
+use fs_kernel_types::{ObjectId, Reference, Utc};
 
 use super::Store;
 

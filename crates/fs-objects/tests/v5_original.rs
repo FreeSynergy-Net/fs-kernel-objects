@@ -7,11 +7,11 @@ mod common_v5;
 
 use common_files::file_store_conforms;
 use common_v5::{actor, count, domain, id, store};
+use fs_kernel_types::{BasicValue, MediaType, Reference, Revision};
 use fs_objects::v5::Error;
 use fs_objects::v5::envelope::insert;
 use fs_objects::v5::files::MemoryFiles;
 use fs_objects::v5::original::{NewOrigin, original_iri, original_of, record, sha256_hex};
-use fs_types::{BasicValue, MediaType, Reference, Revision};
 
 const T0: i64 = 1_794_823_200_000;
 

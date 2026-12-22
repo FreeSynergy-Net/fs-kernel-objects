@@ -2,7 +2,7 @@
 //!
 //! Pattern: Repository (one transaction per writing call: value, `rev + 1`).
 
-use fs_types::{BasicValue, Utc};
+use fs_kernel_types::{BasicValue, Utc};
 
 use super::prim::{bump, cols, prim_at, revision};
 use super::{DOMAIN, PREFIX, PlaceRow, Prim, ScopeRow, SettingRows, Writer};

@@ -2,12 +2,12 @@
 //! (ADR 0098, test B).
 #![cfg(feature = "v5")]
 
+use fs_kernel_types::BasicType as B;
+use fs_kernel_types::kit::{Kit, KitField};
 use fs_objects::v5::kit::{Presence, join};
 use fs_objects::v5::spec::Logical::Ref;
 use fs_objects::v5::{Col, Domain, Step, Store, Table, schema};
 use fs_objects::{kit_add, kit_cols};
-use fs_types::BasicType as B;
-use fs_types::kit::{Kit, KitField};
 
 const V1: Kit = Kit::new(
     "demo",

@@ -2,7 +2,7 @@
 //!
 //! Pattern: Object Mother — one ready-made, valid value that tests share instead of each building its own.
 
-use fs_types::{BasicValue as _, PersonArt, PersonRef, Reference};
+use fs_kernel_types::{BasicValue as _, PersonArt, PersonRef, Reference};
 
 use crate::OpenOptions;
 

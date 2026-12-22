@@ -5,7 +5,7 @@
 use std::sync::atomic::{AtomicI64, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
-use fs_types::ObjectId;
+use fs_kernel_types::ObjectId;
 
 use super::error::{Error, Result};
 

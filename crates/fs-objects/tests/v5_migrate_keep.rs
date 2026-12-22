@@ -114,7 +114,11 @@ async fn a1_a_program_started_by_the_converter_during_check_is_refused() {
             }
             NotesConverter.to_rows(o)
         }
-        async fn export(&self, c: &Conn<'_>, id: fs_types::ObjectId) -> Result<serde_json::Value> {
+        async fn export(
+            &self,
+            c: &Conn<'_>,
+            id: fs_kernel_types::ObjectId,
+        ) -> Result<serde_json::Value> {
             NotesConverter.export(c, id).await
         }
         fn normalize(&self, c: &serde_json::Value) -> serde_json::Value {

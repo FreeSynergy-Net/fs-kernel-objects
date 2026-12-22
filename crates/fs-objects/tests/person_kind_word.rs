@@ -4,8 +4,8 @@
 
 #![cfg(feature = "v5")]
 
+use fs_kernel_types::{BasicValue as _, PersonArt, PersonRef, Reference};
 use fs_objects::v5::codec::{art_of, art_word, person_of, person_values, text};
-use fs_types::{BasicValue as _, PersonArt, PersonRef, Reference};
 
 const WORDS: [(PersonArt, &str); 4] = [
     (PersonArt::Profile, "profile"),

@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::sync::{Mutex, PoisonError};
 
 use async_trait::async_trait;
-use fs_types::{BasicValue, FileRef, MediaType};
+use fs_kernel_types::{BasicValue, FileRef, MediaType};
 
 use super::checksum::Checksum;
 use super::error::{Error, Result};

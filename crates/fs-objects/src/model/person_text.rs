@@ -1,9 +1,9 @@
 //! `serde` for `Option<PersonRef>` (the type has none) and the stored words of a person kind.
 //!
-//! Pattern: Adapter — a foreign type (`fs_types::PersonRef`) as `{"id": "...", "art": "..."}`; the `abzug` is not part
+//! Pattern: Adapter — a foreign type (`fs_kernel_types::PersonRef`) as `{"id": "...", "art": "..."}`; the `abzug` is not part
 //! of an owner and is refused.
 
-use fs_types::{BasicValue as _, PersonArt, PersonRef, Reference};
+use fs_kernel_types::{BasicValue as _, PersonArt, PersonRef, Reference};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 const ARTS: [(PersonArt, &str); 4] = [
@@ -52,7 +52,7 @@ struct Text {
 /// `serde(with = "...")` for `Option<PersonRef>`.
 pub(crate) mod option {
     use super::{Deserialize, Deserializer, PersonRef, Serializer, Text, art_word, person_from};
-    use fs_types::BasicValue as _;
+    use fs_kernel_types::BasicValue as _;
     use serde::Serialize as _;
 
     #[allow(clippy::ref_option)]

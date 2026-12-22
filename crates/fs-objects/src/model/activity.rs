@@ -7,7 +7,7 @@ use std::str::FromStr;
 
 use serde::{Deserialize, Serialize};
 
-use fs_types::PersonRef;
+use fs_kernel_types::PersonRef;
 
 use super::person_text;
 use crate::{ActivityId, Error, ObjectId, Origin, Result, StoredObject, Timestamp};

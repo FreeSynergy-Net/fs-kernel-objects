@@ -6,6 +6,7 @@
 mod common_v5;
 
 use common_v5::{actor, count, domain, id, store};
+use fs_kernel_types::{ObjectId, Revision};
 use fs_objects::v5::codec::{get_text, id_value};
 use fs_objects::v5::envelope::{due, insert, set_trash_days, state, trash, untrash};
 use fs_objects::v5::hold::{
@@ -13,7 +14,6 @@ use fs_objects::v5::hold::{
 };
 use fs_objects::v5::purge::sweep;
 use fs_objects::v5::{Error, Store};
-use fs_types::{ObjectId, Revision};
 
 const T0: i64 = 1_794_823_200_000;
 const DAY: i64 = 86_400_000;

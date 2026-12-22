@@ -2,8 +2,8 @@
 //!
 //! Pattern: Test Oracle - the mutant (a dropped field) must turn the check red, the intact group must pass.
 
-use fs_types::kit::{ALL, Kit, KitField, MEASURE, PERSON_REF, WALL_TIME};
-use fs_types::{BasicType as B, PERSON_ART_WORDS};
+use fs_kernel_types::kit::{ALL, Kit, KitField, MEASURE, PERSON_REF, WALL_TIME};
+use fs_kernel_types::{BasicType as B, PERSON_ART_WORDS};
 
 use super::check::{GroupProblem, check_group};
 use super::group::{Presence, join};
@@ -24,7 +24,7 @@ kit_add!(PR_ADD = PERSON_REF, "t", "p", 1);
 kit_add!(WT_ADD = WALL_TIME, "t", "p", 1);
 kit_add!(ME_ADD = MEASURE, "t", "p", 1);
 
-/// The kits this file tests; a new kit in `fs_types::kit::ALL` without a line here is red.
+/// The kits this file tests; a new kit in `fs_kernel_types::kit::ALL` without a line here is red.
 const TESTED: &[&Kit] = &[&PERSON_REF, &WALL_TIME, &MEASURE];
 
 fn groups() -> [(&'static Kit, &'static [Col], &'static [Col]); 3] {

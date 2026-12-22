@@ -9,6 +9,7 @@ use crate::v5::spec::Logical;
 
 /// Which table `CHECK` a kind adds to its column definition.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub enum Check {
     /// None: the storage class says enough.
     None,

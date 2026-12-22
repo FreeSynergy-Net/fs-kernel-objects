@@ -1,4 +1,6 @@
 //! Why a sealed store did not open: one stable word per generic refusal, no text of the engine.
+//!
+//! Pattern: Value Object - a closed set of refusals, each with one stable word (`code`); nothing of the engine's text reaches the caller.
 
 /// Why the file did not open. Never offer "a new key" for [`SealedError::WrongKey`] or [`SealedError::Store`]: that would be data loss.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -1,4 +1,6 @@
 //! The focused traits of a store, forwarded to the open store; sealed, every call is the one refusal.
+//!
+//! Pattern: Proxy (protection proxy) - every call of the focused traits is forwarded to the open store, or refused once while sealed.
 
 use async_trait::async_trait;
 use tokio::sync::broadcast;

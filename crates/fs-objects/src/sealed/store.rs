@@ -1,4 +1,6 @@
 //! The sealed store: no store while sealed, the encrypted Turso file while open.
+//!
+//! Pattern: Decorator + State - see [`SealedStore`].
 
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, RwLock};

@@ -1,4 +1,6 @@
 //! Reading a file's first bytes and an engine message as a refusal.
+//!
+//! Pattern: Adapter - turns a file header and an engine message into the refusals of this module (parse, don't validate).
 
 use std::io::Read;
 use std::path::Path;

@@ -1,0 +1,494 @@
+Int: sql=INTEGER label=int def=c INTEGER NOT NULL
+Int: opt def=c INTEGER
+Int null req: Invalid([Problem { field: "t.c", reason: "must not be empty" }])
+Int null opt: ok
+Int int0 req: ok
+Int int0 opt: ok
+Int int1 req: ok
+Int int1 opt: ok
+Int int2 req: ok
+Int int2 opt: ok
+Int int-1 req: ok
+Int int-1 opt: ok
+Int int86400 req: ok
+Int int86400 opt: ok
+Int real1.5 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int real1.5 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int nan req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int nan opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int inf req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int inf opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int text-x req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int text-x opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int text-a req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int text-a opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int text-date req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int text-date opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int text-zone req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int text-zone opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int text-custom-zone req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int text-custom-zone opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int text-bad-zone req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int text-bad-zone opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int text-id req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int text-id opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int text-iri req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int text-iri opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int blob req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Int blob opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+FreeText: sql=TEXT label=free_text def=c TEXT NOT NULL
+FreeText: opt def=c TEXT
+FreeText null req: Invalid([Problem { field: "t.c", reason: "must not be empty" }])
+FreeText null opt: ok
+FreeText int0 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+FreeText int0 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+FreeText int1 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+FreeText int1 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+FreeText int2 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+FreeText int2 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+FreeText int-1 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+FreeText int-1 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+FreeText int86400 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+FreeText int86400 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+FreeText real1.5 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+FreeText real1.5 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+FreeText nan req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+FreeText nan opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+FreeText inf req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+FreeText inf opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+FreeText text-x req: ok
+FreeText text-x opt: ok
+FreeText text-a req: ok
+FreeText text-a opt: ok
+FreeText text-date req: ok
+FreeText text-date opt: ok
+FreeText text-zone req: ok
+FreeText text-zone opt: ok
+FreeText text-custom-zone req: ok
+FreeText text-custom-zone opt: ok
+FreeText text-bad-zone req: ok
+FreeText text-bad-zone opt: ok
+FreeText text-id req: ok
+FreeText text-id opt: ok
+FreeText text-iri req: ok
+FreeText text-iri opt: ok
+FreeText blob req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+FreeText blob opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Real: sql=REAL label=real def=c REAL NOT NULL
+Real: opt def=c REAL
+Real null req: Invalid([Problem { field: "t.c", reason: "must not be empty" }])
+Real null opt: ok
+Real int0 req: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real int0 opt: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real int1 req: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real int1 opt: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real int2 req: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real int2 opt: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real int-1 req: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real int-1 opt: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real int86400 req: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real int86400 opt: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real real1.5 req: ok
+Real real1.5 opt: ok
+Real nan req: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real nan opt: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real inf req: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real inf opt: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real text-x req: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real text-x opt: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real text-a req: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real text-a opt: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real text-date req: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real text-date opt: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real text-zone req: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real text-zone opt: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real text-custom-zone req: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real text-custom-zone opt: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real text-bad-zone req: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real text-bad-zone opt: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real text-id req: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real text-id opt: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real text-iri req: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real text-iri opt: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real blob req: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Real blob opt: Invalid([Problem { field: "t.c", reason: "NaN and infinity are refused" }])
+Text: sql=TEXT label=text def=c TEXT NOT NULL
+Text: opt def=c TEXT
+Text null req: Invalid([Problem { field: "t.c", reason: "must not be empty" }])
+Text null opt: ok
+Text int0 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Text int0 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Text int1 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Text int1 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Text int2 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Text int2 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Text int-1 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Text int-1 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Text int86400 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Text int86400 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Text real1.5 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Text real1.5 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Text nan req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Text nan opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Text inf req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Text inf opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Text text-x req: ok
+Text text-x opt: ok
+Text text-a req: ok
+Text text-a opt: ok
+Text text-date req: ok
+Text text-date opt: ok
+Text text-zone req: ok
+Text text-zone opt: ok
+Text text-custom-zone req: ok
+Text text-custom-zone opt: ok
+Text text-bad-zone req: ok
+Text text-bad-zone opt: ok
+Text text-id req: ok
+Text text-id opt: ok
+Text text-iri req: ok
+Text text-iri opt: ok
+Text blob req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Text blob opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Bool: sql=INTEGER label=bool def=c INTEGER NOT NULL CHECK (c IN (0,1))
+Bool: opt def=c INTEGER CHECK (c IN (0,1))
+Bool null req: Invalid([Problem { field: "t.c", reason: "must not be empty" }])
+Bool null opt: ok
+Bool int0 req: ok
+Bool int0 opt: ok
+Bool int1 req: ok
+Bool int1 opt: ok
+Bool int2 req: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool int2 opt: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool int-1 req: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool int-1 opt: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool int86400 req: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool int86400 opt: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool real1.5 req: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool real1.5 opt: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool nan req: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool nan opt: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool inf req: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool inf opt: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool text-x req: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool text-x opt: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool text-a req: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool text-a opt: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool text-date req: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool text-date opt: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool text-zone req: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool text-zone opt: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool text-custom-zone req: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool text-custom-zone opt: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool text-bad-zone req: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool text-bad-zone opt: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool text-id req: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool text-id opt: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool text-iri req: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool text-iri opt: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool blob req: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Bool blob opt: Invalid([Problem { field: "t.c", reason: "must be 0 or 1" }])
+Utc: sql=INTEGER label=utc def=c INTEGER NOT NULL
+Utc: opt def=c INTEGER
+Utc null req: Invalid([Problem { field: "t.c", reason: "must not be empty" }])
+Utc null opt: ok
+Utc int0 req: ok
+Utc int0 opt: ok
+Utc int1 req: ok
+Utc int1 opt: ok
+Utc int2 req: ok
+Utc int2 opt: ok
+Utc int-1 req: ok
+Utc int-1 opt: ok
+Utc int86400 req: ok
+Utc int86400 opt: ok
+Utc real1.5 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc real1.5 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc nan req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc nan opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc inf req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc inf opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc text-x req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc text-x opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc text-a req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc text-a opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc text-date req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc text-date opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc text-zone req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc text-zone opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc text-custom-zone req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc text-custom-zone opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc text-bad-zone req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc text-bad-zone opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc text-id req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc text-id opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc text-iri req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc text-iri opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc blob req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Utc blob opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Local: sql=INTEGER label=local def=c INTEGER NOT NULL
+Local: opt def=c INTEGER
+Local null req: Invalid([Problem { field: "t.c", reason: "must not be empty" }])
+Local null opt: ok
+Local int0 req: ok
+Local int0 opt: ok
+Local int1 req: ok
+Local int1 opt: ok
+Local int2 req: ok
+Local int2 opt: ok
+Local int-1 req: ok
+Local int-1 opt: ok
+Local int86400 req: ok
+Local int86400 opt: ok
+Local real1.5 req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local real1.5 opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local nan req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local nan opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local inf req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local inf opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local text-x req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local text-x opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local text-a req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local text-a opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local text-date req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local text-date opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local text-zone req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local text-zone opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local text-custom-zone req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local text-custom-zone opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local text-bad-zone req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local text-bad-zone opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local text-id req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local text-id opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local text-iri req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local text-iri opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local blob req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Local blob opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date: sql=INTEGER label=date def=c INTEGER NOT NULL
+Date: opt def=c INTEGER
+Date null req: Invalid([Problem { field: "t.c", reason: "must not be empty" }])
+Date null opt: ok
+Date int0 req: ok
+Date int0 opt: ok
+Date int1 req: ok
+Date int1 opt: ok
+Date int2 req: ok
+Date int2 opt: ok
+Date int-1 req: ok
+Date int-1 opt: ok
+Date int86400 req: ok
+Date int86400 opt: ok
+Date real1.5 req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date real1.5 opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date nan req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date nan opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date inf req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date inf opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date text-x req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date text-x opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date text-a req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date text-a opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date text-date req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date text-date opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date text-zone req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date text-zone opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date text-custom-zone req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date text-custom-zone opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date text-bad-zone req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date text-bad-zone opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date text-id req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date text-id opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date text-iri req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date text-iri opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date blob req: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Date blob opt: Invalid([Problem { field: "t.c", reason: "not a real calendar value" }])
+Zone: sql=TEXT label=zone def=c TEXT NOT NULL
+Zone: opt def=c TEXT
+Zone null req: Invalid([Problem { field: "t.c", reason: "must not be empty" }])
+Zone null opt: ok
+Zone int0 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Zone int0 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Zone int1 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Zone int1 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Zone int2 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Zone int2 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Zone int-1 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Zone int-1 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Zone int86400 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Zone int86400 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Zone real1.5 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Zone real1.5 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Zone nan req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Zone nan opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Zone inf req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Zone inf opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Zone text-x req: ok
+Zone text-x opt: ok
+Zone text-a req: ok
+Zone text-a opt: ok
+Zone text-date req: ok
+Zone text-date opt: ok
+Zone text-zone req: ok
+Zone text-zone opt: ok
+Zone text-custom-zone req: Invalid([Problem { field: "t.c", reason: "custom zones are not stored in this slice" }])
+Zone text-custom-zone opt: Invalid([Problem { field: "t.c", reason: "custom zones are not stored in this slice" }])
+Zone text-bad-zone req: ok
+Zone text-bad-zone opt: ok
+Zone text-id req: ok
+Zone text-id opt: ok
+Zone text-iri req: ok
+Zone text-iri opt: ok
+Zone blob req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Zone blob opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob: sql=BLOB label=blob def=c BLOB NOT NULL
+Blob: opt def=c BLOB
+Blob null req: Invalid([Problem { field: "t.c", reason: "must not be empty" }])
+Blob null opt: ok
+Blob int0 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob int0 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob int1 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob int1 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob int2 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob int2 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob int-1 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob int-1 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob int86400 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob int86400 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob real1.5 req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob real1.5 opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob nan req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob nan opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob inf req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob inf opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob text-x req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob text-x opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob text-a req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob text-a opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob text-date req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob text-date opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob text-zone req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob text-zone opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob text-custom-zone req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob text-custom-zone opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob text-bad-zone req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob text-bad-zone opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob text-id req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob text-id opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob text-iri req: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob text-iri opt: Invalid([Problem { field: "t.c", reason: "wrong storage class" }])
+Blob blob req: ok
+Blob blob opt: ok
+Ref: sql=TEXT label=ref def=c TEXT NOT NULL
+Ref: opt def=c TEXT
+Ref null req: Invalid([Problem { field: "t.c", reason: "must not be empty" }])
+Ref null opt: ok
+Ref int0 req: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref int0 opt: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref int1 req: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref int1 opt: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref int2 req: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref int2 opt: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref int-1 req: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref int-1 opt: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref int86400 req: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref int86400 opt: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref real1.5 req: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref real1.5 opt: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref nan req: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref nan opt: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref inf req: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref inf opt: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref text-x req: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref text-x opt: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref text-a req: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref text-a opt: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref text-date req: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref text-date opt: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref text-zone req: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref text-zone opt: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref text-custom-zone req: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref text-custom-zone opt: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref text-bad-zone req: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref text-bad-zone opt: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref text-id req: ok
+Ref text-id opt: ok
+Ref text-iri req: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref text-iri opt: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref blob req: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Ref blob opt: Invalid([Problem { field: "t.c", reason: "not an object id" }])
+Iri: sql=TEXT label=iri def=c TEXT NOT NULL
+Iri: opt def=c TEXT
+Iri null req: Invalid([Problem { field: "t.c", reason: "must not be empty" }])
+Iri null opt: ok
+Iri int0 req: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri int0 opt: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri int1 req: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri int1 opt: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri int2 req: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri int2 opt: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri int-1 req: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri int-1 opt: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri int86400 req: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri int86400 opt: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri real1.5 req: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri real1.5 opt: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri nan req: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri nan opt: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri inf req: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri inf opt: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri text-x req: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri text-x opt: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri text-a req: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri text-a opt: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri text-date req: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri text-date opt: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri text-zone req: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri text-zone opt: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri text-custom-zone req: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri text-custom-zone opt: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri text-bad-zone req: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri text-bad-zone opt: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri text-id req: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri text-id opt: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri text-iri req: ok
+Iri text-iri opt: ok
+Iri blob req: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Iri blob opt: Invalid([Problem { field: "t.c", reason: "not an absolute IRI" }])
+Enum(["a", "b"]): sql=TEXT label=enum def=c TEXT NOT NULL CHECK (c IN ('a','b'))
+Enum(["a", "b"]): opt def=c TEXT CHECK (c IN ('a','b'))
+Enum(["a", "b"]) null req: Invalid([Problem { field: "t.c", reason: "must not be empty" }])
+Enum(["a", "b"]) null opt: ok
+Enum(["a", "b"]) int0 req: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) int0 opt: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) int1 req: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) int1 opt: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) int2 req: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) int2 opt: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) int-1 req: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) int-1 opt: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) int86400 req: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) int86400 opt: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) real1.5 req: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) real1.5 opt: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) nan req: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) nan opt: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) inf req: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) inf opt: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) text-x req: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) text-x opt: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) text-a req: ok
+Enum(["a", "b"]) text-a opt: ok
+Enum(["a", "b"]) text-date req: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) text-date opt: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) text-zone req: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) text-zone opt: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) text-custom-zone req: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) text-custom-zone opt: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) text-bad-zone req: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) text-bad-zone opt: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) text-id req: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) text-id opt: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) text-iri req: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) text-iri opt: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) blob req: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])
+Enum(["a", "b"]) blob opt: Invalid([Problem { field: "t.c", reason: "not one of the allowed words" }])

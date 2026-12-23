@@ -110,10 +110,13 @@ pub async fn log(
     now: i64,
     changes: &[FieldChange],
 ) -> Result<()> {
-    log_stamped(c, id, kind, actor, now, changes, &Stamp::default()).await
+    log_stamped(c, id, kind, actor, now, changes, &Stamp::default())
+        .await
+        .map(|_| ())
 }
 
-/// As [`log`], and the activity carries `stamp` (origin, command, run, step, revision).
+/// As [`log`], and the activity carries `stamp` (origin, command, run, step, revision). Answers the id of the activity (`None` for an
+/// object in `unlogged_ids`).
 ///
 /// # Errors
 /// `Invalid` (a value or a part of the stamp does not fit) or the engine's error.
@@ -125,7 +128,7 @@ pub async fn log_stamped(
     now: i64,
     changes: &[FieldChange],
     stamp: &Stamp,
-) -> Result<()> {
+) -> Result<Option<String>> {
     let unlogged = c
         .query(
             "SELECT 1 FROM unlogged_ids WHERE object_id = ?",
@@ -133,7 +136,7 @@ pub async fn log_stamped(
         )
         .await?;
     if !unlogged.is_empty() {
-        return Ok(());
+        return Ok(None);
     }
     let aid = id_text(new_id(now)?);
     let [pid, part, pabzug] = person_values(actor)?;
@@ -171,7 +174,8 @@ pub async fn log_stamped(
         c.insert(&ACTIVITY_CHANGE, row).await?;
     }
     let sql = "INSERT INTO meta (key, value) VALUES ('activity_high', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value";
-    c.exec(sql, vec![text(&aid)]).await.map(|_| ())
+    c.exec(sql, vec![text(&aid)]).await?;
+    Ok(Some(aid))
 }
 
 /// The changes of one activity, in order.

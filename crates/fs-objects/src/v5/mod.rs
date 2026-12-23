@@ -48,6 +48,7 @@ pub mod tables_kind;
 pub mod tables_more;
 pub mod translation;
 pub mod typed;
+pub mod undo;
 pub mod unit;
 
 pub use conn::Conn;

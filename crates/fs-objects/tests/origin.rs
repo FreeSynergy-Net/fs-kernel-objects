@@ -1,5 +1,6 @@
 //! Schema 5 and `write_by`: owner, origin, revision, idempotent step, compare-and-set (S3-2).
 
+use fs_kernel_types::ChangeOrigin;
 use fs_kernel_types::{BasicValue as _, PersonArt, Reference};
 use fs_objects::*;
 use serde_json::json;
@@ -18,7 +19,7 @@ fn owner() -> PersonRef {
 }
 
 fn by() -> By {
-    By::new(ME, owner()).origin(Origin::new("tasks", "i1", "laptop"))
+    By::new(ME, owner()).origin(ChangeOrigin::new(None, "tasks", "i1", "laptop").unwrap())
 }
 
 async fn owned() -> TursoStore {
@@ -89,14 +90,14 @@ async fn migration_4_to_5_fills_the_columns() {
     assert_eq!(old.rev, 1);
     let log = s.activities(&ActivityFilter::default()).await.unwrap();
     assert_eq!(log[0].owner, Some(owner()));
-    assert_eq!(log[0].origin, Origin::default());
+    assert_eq!(log[0].origin, ChangeOrigin::untold());
     assert_eq!((log[0].unit, log[0].step.as_deref()), (None, None));
     // the migrated object takes a compare-and-set write on its revision
     let mut next = old.clone();
     next.content = json!({"n": "new"});
     let r = done(s.write_by(&by(), vec![put(next, Some(1))]).await.unwrap());
     assert_eq!(r.head.revision, 2);
-    assert_eq!(r.head.origin.program, "tasks");
+    assert_eq!(r.head.origin.program().unwrap_or_default(), "tasks");
 }
 
 /// (3) The same (run, step) is written once; the unique index refuses a second head from outside.
@@ -144,7 +145,8 @@ async fn a_wrong_expect_conflicts_with_the_changed_fields() {
     let mut v2 = s.get(id).await.unwrap().unwrap();
     assert_eq!(v2.rev, 1);
     v2.content = json!({"@type":"Card","name":{"full":"Ada L."}});
-    let other = By::new("someone-else", owner()).origin(Origin::new("other", "", ""));
+    let other =
+        By::new("someone-else", owner()).origin(ChangeOrigin::new(None, "other", "", "").unwrap());
     done(s.write_by(&other, vec![put(v2, Some(1))]).await.unwrap());
     // the first writer still thinks it is at rev 1
     let mut stale = s.get(id).await.unwrap().unwrap();
@@ -158,7 +160,7 @@ async fn a_wrong_expect_conflicts_with_the_changed_fields() {
     let Outcome::Conflict { by: head, fields } = out else {
         panic!("expected a conflict");
     };
-    assert_eq!(head.origin.program, "other");
+    assert_eq!(head.origin.program().unwrap_or_default(), "other");
     assert_eq!(head.revision, 2);
     assert_eq!(
         fields.iter().map(|f| f.path.as_str()).collect::<Vec<_>>(),
@@ -233,7 +235,7 @@ async fn rows_start_unsynced_and_mark_synced_sets_them() {
     for act in &r.all {
         assert!(!act.synced);
         assert_eq!(act.owner, Some(owner()));
-        assert_eq!(act.origin.device, "laptop");
+        assert_eq!(act.origin.device().unwrap_or_default(), "laptop");
         assert_eq!(act.context.as_deref(), Some("r"));
     }
     let stored = s.get(r.all[0].object).await.unwrap().unwrap();

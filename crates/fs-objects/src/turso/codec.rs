@@ -7,7 +7,9 @@ use std::collections::BTreeMap;
 use turso::Value;
 
 use super::rows::{int, opt_int, opt_text, text, ts_from_micros};
-use crate::{Activity, Blob, Envelope, Origin, PersonRef, Result, StoredObject, person_from};
+use fs_kernel_types::ChangeOrigin;
+
+use crate::{Activity, Blob, Envelope, Error, PersonRef, Result, StoredObject, person_from};
 
 /// The owner of a row from its two columns (`None` for the empty marker of an older schema).
 fn owner_of(id: &Value, art: &Value) -> Result<Option<PersonRef>> {
@@ -77,7 +79,8 @@ pub(super) fn decode_activity(r: &[Value]) -> Result<Activity> {
         payload: serde_json::from_str(&text(&r[6])?)?,
         synced: int(&r[7])? != 0,
         owner: owner_of(&r[8], &r[9])?,
-        origin: Origin::new(text(&r[10])?, text(&r[11])?, text(&r[12])?),
+        origin: ChangeOrigin::new(None, &text(&r[10])?, &text(&r[11])?, &text(&r[12])?)
+            .map_err(|e| Error::Backend(format!("a stored origin is not a clean line: {e}")))?,
         context: opt_text(&r[13])?,
         step: opt_text(&r[14])?,
         unit: opt_text(&r[15])?.map(|s| s.parse()).transpose()?,

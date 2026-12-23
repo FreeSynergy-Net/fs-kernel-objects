@@ -4,6 +4,7 @@ Version = tag.
 
 ## Unreleased
 
+- Changed (breaking; AI help, Claude Sonnet 5.5, c2; move 8 row 16, one origin type): `fs_objects::Origin` (program, instance, device as public texts) is REMOVED, with no adapter and no re-export; `By::origin` takes and `Activity::origin` holds `fs_kernel_types::ChangeOrigin` (private fields, parsed once: `ChangeOrigin::new(None, program, instance, device)` is fallible, `ChangeOrigin::untold()` replaces `Origin::default()`, read with `program()`, `instance()`, `device()`). The stored columns and the wire shape of an activity do not change (three texts, an empty text = not said); a stored part that is not one clean line is now an error when read. `fs-kernel-types` minimum is 0.2.6.
 - Changed (breaking; AI help, Claude Sonnet 5.5, c2; move 8, one clock type): `fs_objects::v5::Clock` (a `Fn() -> i64` value with `system()`, `from_counter()` and `now()`) is REMOVED, with no adapter and no re-export: nothing in this crate used it; the clock of a program is `fs_kernel_types::Clock` and its milliseconds go to `new_id`.
 - Changed (breaking; c2; MSRV, Strategy order 23.12.): `rust-version` is 1.95 (was 1.89): the 0.8.6 kernel crates need it. The requirement on `fs-kernel-types` is raised to 0.2.5 (latest patch as the minimum, move-6 recipe).
 - Changed (names; AI help, Claude Sonnet 5.5, c2; move 6 of the catch-up round): the dependency `fs-types` is now `fs-kernel-types` (0.2.3 and later); the old name was only a pointer crate that re-exports it, so the types are the same and nothing changes for a caller. No public item moved.

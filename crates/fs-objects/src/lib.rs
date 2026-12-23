@@ -48,7 +48,7 @@ pub use model::{
     Activity, ActivityId, ActivityKind, Blob, ChangeSet, DpvCategory, Envelope, IndexFields,
     ObjectId, StoreId, StoredObject, Timestamp,
 };
-pub use model::{By, FieldClash, Origin, Outcome, Recorded, Write};
+pub use model::{By, FieldClash, Outcome, Recorded, Write};
 pub(crate) use model::{art_word, person_from};
 pub use store::{
     ActivityFilter, ChangeFilter, CompactionReport, Cond, LargeOriginals, LogEntry, LogStats, Op,

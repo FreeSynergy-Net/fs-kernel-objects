@@ -56,9 +56,9 @@ pub(super) async fn insert_activity(
                     .unwrap_or_default()
                     .into(),
             ),
-            Value::Text(a.origin.program.clone()),
-            Value::Text(a.origin.instance.clone()),
-            Value::Text(a.origin.device.clone()),
+            Value::Text(a.origin.program().unwrap_or_default().to_owned()),
+            Value::Text(a.origin.instance().unwrap_or_default().to_owned()),
+            Value::Text(a.origin.device().unwrap_or_default().to_owned()),
             a.context.clone().map_or(Value::Null, Value::Text),
             a.step.clone().map_or(Value::Null, Value::Text),
             a.unit.map_or(Value::Null, |u| Value::Text(u.to_string())),

@@ -1,6 +1,7 @@
 //! Units of change (S3-3): `revert_by`, `changes_by`, the standard bodies of the new trait methods.
 
 use async_trait::async_trait;
+use fs_kernel_types::ChangeOrigin;
 use fs_objects::testing::{options, owner};
 use fs_objects::*;
 use serde_json::json;
@@ -9,7 +10,7 @@ mod common;
 use common::*;
 
 fn by(program: &str) -> By {
-    By::new(ME, owner()).origin(Origin::new(program, "i1", "laptop"))
+    By::new(ME, owner()).origin(ChangeOrigin::new(None, program, "i1", "laptop").unwrap())
 }
 
 fn put(o: StoredObject, expect: Option<u64>) -> Write {
@@ -104,7 +105,7 @@ async fn revert_conflicts_when_one_object_changed_since() {
     let Outcome::Conflict { by: last, fields } = out else {
         panic!("expected a conflict");
     };
-    assert_eq!(last.origin.program, "other");
+    assert_eq!(last.origin.program().unwrap_or_default(), "other");
     assert_eq!(
         fields.iter().map(|f| f.path.as_str()).collect::<Vec<_>>(),
         vec!["content.n"]

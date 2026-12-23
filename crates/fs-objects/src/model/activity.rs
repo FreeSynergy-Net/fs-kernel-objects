@@ -10,7 +10,9 @@ use serde::{Deserialize, Serialize};
 use fs_kernel_types::PersonRef;
 
 use super::person_text;
-use crate::{ActivityId, Error, ObjectId, Origin, Result, StoredObject, Timestamp};
+use fs_kernel_types::ChangeOrigin;
+
+use crate::{ActivityId, Error, ObjectId, Result, StoredObject, Timestamp};
 
 /// AS2 activity kinds recorded in the log (ADR 0020).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
@@ -136,8 +138,8 @@ pub struct Activity {
     )]
     pub owner: Option<PersonRef>,
     /// Where the change comes from (empty for rows written without `write_by`).
-    #[serde(default)]
-    pub origin: Origin,
+    #[serde(default = "ChangeOrigin::untold", with = "super::origin_wire")]
+    pub origin: ChangeOrigin,
     /// The run of `step`.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub context: Option<String>,

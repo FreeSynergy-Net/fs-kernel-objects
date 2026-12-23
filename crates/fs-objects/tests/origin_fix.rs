@@ -1,5 +1,6 @@
 //! Review fixes of S3: `rev` continues after delete, restored owner, owner for `put_unlogged` and `log`.
 
+use fs_kernel_types::ChangeOrigin;
 use fs_kernel_types::{BasicValue as _, PersonArt, Reference};
 use fs_objects::traits::UnloggedObjects as _;
 use fs_objects::*;
@@ -19,7 +20,7 @@ fn owner() -> PersonRef {
 }
 
 fn by() -> By {
-    By::new(ME, owner()).origin(Origin::new("tasks", "i1", "laptop"))
+    By::new(ME, owner()).origin(ChangeOrigin::new(None, "tasks", "i1", "laptop").unwrap())
 }
 
 async fn owned() -> TursoStore {

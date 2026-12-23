@@ -6,6 +6,7 @@
 
 use std::sync::atomic::AtomicBool;
 
+use fs_kernel_types::ChangeOrigin;
 use tokio::sync::{Mutex, broadcast};
 use turso::Connection;
 
@@ -15,8 +16,7 @@ use super::payload::payload_for;
 use super::rows::now;
 use super::schema::SCHEMA_VERSION;
 use crate::{
-    Activity, ActivityId, ActivityKind, Error, ObjectId, Origin, PersonRef, Result, StoreId,
-    StoredObject,
+    Activity, ActivityId, ActivityKind, Error, ObjectId, PersonRef, Result, StoreId, StoredObject,
 };
 
 /// Connection plus the last issued activity id (guarded by one mutex).
@@ -42,11 +42,10 @@ pub struct TursoStore {
     pub(super) identity: StoreId,
 }
 
-/// Where a change comes from, written into its activity (empty on the legacy paths).
-#[derive(Default)]
+/// Where a change comes from, written into its activity (untold on the legacy paths).
 pub(super) struct Meta {
     pub(super) owner: Option<PersonRef>,
-    pub(super) origin: Origin,
+    pub(super) origin: ChangeOrigin,
     pub(super) context: Option<String>,
     pub(super) step: Option<String>,
     /// Fingerprint of the request behind `step` (head of a unit only).
@@ -54,6 +53,20 @@ pub(super) struct Meta {
     /// The key of the command behind the head of a unit.
     pub(super) command: Option<String>,
     pub(super) unit: Option<ActivityId>,
+}
+
+impl Default for Meta {
+    fn default() -> Self {
+        Self {
+            owner: None,
+            origin: ChangeOrigin::untold(),
+            context: None,
+            step: None,
+            print: None,
+            command: None,
+            unit: None,
+        }
+    }
 }
 
 /// One state change of an object, to be written with its activity.
@@ -184,7 +197,7 @@ impl TursoStore {
             payload,
             synced: false,
             owner: inner.owner.clone(),
-            origin: Origin::default(),
+            origin: ChangeOrigin::untold(),
             context: None,
             step: None,
             unit: None,

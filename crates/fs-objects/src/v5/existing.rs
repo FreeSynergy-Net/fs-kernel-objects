@@ -70,6 +70,19 @@ fn taken(base: &Path, n: u32) -> bool {
         })
 }
 
+/// Moves `from` to `to` and NEVER replaces `to`: a hard link fails when the name exists (atomic), then the old name goes. Where the file
+/// system has no hard links, the check-then-rename is the fallback.
+fn move_no_replace(from: &Path, to: &Path) -> std::io::Result<()> {
+    match std::fs::hard_link(from, to) {
+        Ok(()) => std::fs::remove_file(from),
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Err(e),
+        Err(_) if std::fs::symlink_metadata(to).is_ok() => {
+            Err(std::io::ErrorKind::AlreadyExists.into())
+        }
+        Err(_) => std::fs::rename(from, to),
+    }
+}
+
 /// Moves the file at `path` and its companions (`-wal`, `-shm`, `-log`) aside, renamed to `<name>.set-aside` (`.2`, `.3` ... if the
 /// name is taken); nothing is deleted. Answers the new name of the main file so the caller can tell the person, or `None` when there was
 /// nothing to move.
@@ -79,7 +92,8 @@ fn taken(base: &Path, n: u32) -> bool {
 /// leftover of such a death and are set aside too.
 ///
 /// # Errors
-/// A rename fails (the main file is then still where it was; the caller must not start a store on it).
+/// A move fails, also `AlreadyExists` when the target name appeared in the meantime (nothing is overwritten; the main file is then still
+/// where it was and the caller must not start a store on it).
 pub fn set_aside(path: &Path) -> std::io::Result<Option<PathBuf>> {
     let mut n = 1;
     while taken(path, n) {
@@ -93,13 +107,34 @@ pub fn set_aside(path: &Path) -> std::io::Result<Option<PathBuf>> {
         to.push(companion);
         let from = PathBuf::from(from);
         if std::fs::symlink_metadata(&from).is_ok() {
-            std::fs::rename(&from, PathBuf::from(to))?;
+            move_no_replace(&from, &PathBuf::from(to))?;
             moved = true;
         }
     }
     if std::fs::symlink_metadata(path).is_ok() {
-        std::fs::rename(path, &target)?;
+        move_no_replace(path, &target)?;
         moved = true;
     }
     Ok(moved.then_some(target))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_move_never_replaces_a_name_that_exists_and_keeps_both_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let (from, to) = (dir.path().join("a"), dir.path().join("b"));
+        std::fs::write(&from, b"from").unwrap();
+        std::fs::write(&to, b"taken").unwrap();
+        let e = move_no_replace(&from, &to).unwrap_err();
+        assert_eq!(e.kind(), std::io::ErrorKind::AlreadyExists);
+        assert_eq!(std::fs::read(&from).unwrap(), b"from");
+        assert_eq!(std::fs::read(&to).unwrap(), b"taken");
+        let free = dir.path().join("c");
+        move_no_replace(&from, &free).unwrap();
+        assert!(!from.exists());
+        assert_eq!(std::fs::read(&free).unwrap(), b"from");
+    }
 }

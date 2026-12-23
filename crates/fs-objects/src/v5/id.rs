@@ -51,6 +51,36 @@ pub fn new_id(now_ms: i64) -> Result<ObjectId> {
     Ok(ObjectId(b))
 }
 
+/// A new id that is STRICTLY ABOVE `floor` (the highest activity id the store has seen), whatever the clock of this process says.
+///
+/// `new_id` only rises inside one process; a restart with the clock behind, or a second writer process, can mint a smaller id than a reader's
+/// cursor holds. The store therefore passes the stored high-water mark: when the fresh id is not above it, the id is built from the floor
+/// (same millisecond, counter + 1; at the end of the counter the next millisecond) with fresh randomness.
+///
+/// # Errors
+/// `Unavailable` when the OS gives no randomness.
+pub fn new_id_above(now_ms: i64, floor: Option<ObjectId>) -> Result<ObjectId> {
+    let fresh = new_id(now_ms)?;
+    let Some(f) = floor else { return Ok(fresh) };
+    if fresh.0 > f.0 {
+        return Ok(fresh);
+    }
+    let ms = u64::from_be_bytes([0, 0, f.0[0], f.0[1], f.0[2], f.0[3], f.0[4], f.0[5]]);
+    let seq = (u16::from(f.0[6] & 0x0F) << 8) | u16::from(f.0[7]);
+    let (ms, seq) = if seq >= 0xFFF {
+        (ms + 1, u16::from_be_bytes(random::<2>()?) & 0x7FF)
+    } else {
+        (ms, seq + 1)
+    };
+    let mut b = [0_u8; 16];
+    b[..6].copy_from_slice(&ms.to_be_bytes()[2..]);
+    b[6] = 0x70 | u8::try_from(seq >> 8).unwrap_or(0);
+    b[7] = u8::try_from(seq & 0xFF).unwrap_or(0);
+    b[8..].copy_from_slice(&random::<8>()?);
+    b[8] = (b[8] & 0x3F) | 0x80;
+    Ok(ObjectId(b))
+}
+
 /// The v4 id of a v5 id (the only place where `uuid` shows: the edge to the v4 API).
 ///
 /// # Errors

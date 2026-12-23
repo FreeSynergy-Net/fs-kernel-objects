@@ -186,3 +186,32 @@ async fn a_subscriber_wakes_after_a_commit_and_not_for_a_refused_unit() {
     let _ =
         Reference::parse("urn:uuid:01927f00-0000-7000-8000-0000000000b2").map(|r| r.canonical());
 }
+
+/// The ids of the activities rise above what the STORE has seen, not only above what this process minted: a second writer process or a restart
+/// with the clock behind must not mint an id below a reader's cursor.
+#[tokio::test]
+async fn an_activity_after_a_far_later_high_water_mark_still_shows_after_the_cursor() {
+    let s = store(&[]).await;
+    let a = actor();
+    create(&s, "first", &a, 0).await;
+    // another process wrote an activity ten hours "later" than this clock: the store's high-water mark says so
+    let ahead = fs_objects::v5::new_id(T0 + 36_000_000).unwrap();
+    let c = s.begin().await.unwrap();
+    let sql = "INSERT INTO meta (key, value) VALUES ('activity_high', ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value";
+    c.exec(
+        sql,
+        vec![Value::Text(fs_objects::v5::codec::id_text(ahead))],
+    )
+    .await
+    .unwrap();
+    c.finish(Ok(())).await.unwrap();
+    let cursor = fs_objects::v5::codec::id_text(ahead);
+    // a write now (clock one hour BEHIND the first write too) is minted above the mark
+    create(&s, "second", &a, -3_600_000).await;
+    let r = s.read().await;
+    let p = changes(&r, Some(&cursor), &Filter::default(), &Sight::All, 10)
+        .await
+        .unwrap();
+    assert_eq!(p.items.len(), 1, "the new activity is after the cursor");
+    assert!(p.items[0].activity > cursor);
+}

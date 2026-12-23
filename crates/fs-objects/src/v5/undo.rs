@@ -9,7 +9,7 @@
 
 use fs_kernel_types::{ObjectId, PersonRef, Revision};
 
-use super::codec::{get_id, get_text, id_value, invalid, text};
+use super::codec::{get_id, get_int, get_text, id_value, invalid, text};
 use super::conn::Conn;
 use super::envelope::{self, state};
 use super::error::{Error, Result};
@@ -39,12 +39,13 @@ struct Row {
     object: ObjectId,
     kind: String,
     rev: Option<i64>,
+    redacted: bool,
 }
 
 async fn row(c: &Conn<'_>, activity: &str) -> Result<Row> {
     let rows = c
         .query(
-            "SELECT id, object, kind, rev FROM activity WHERE id = ?",
+            "SELECT id, object, kind, rev, redacted FROM activity WHERE id = ?",
             vec![text(activity)],
         )
         .await?;
@@ -56,6 +57,7 @@ async fn row(c: &Conn<'_>, activity: &str) -> Result<Row> {
         object: get_id(r, 1)?,
         kind: get_text(r, 2)?,
         rev: super::codec::get_opt_int(r, 3)?,
+        redacted: get_int(r, 4)? != 0,
     })
 }
 
@@ -93,6 +95,12 @@ async fn step(
 }
 
 fn refuse_kind(a: &Row) -> Result<()> {
+    if a.redacted {
+        return Err(invalid(
+            "activity",
+            "a redacted activity has a partial before-image and cannot be undone",
+        ));
+    }
     if a.kind == Kind::Create.word() {
         return Err(invalid(
             "activity",
@@ -174,6 +182,9 @@ pub async fn revert(
         if !whole {
             return Err(Error::Changed { current: top });
         }
+        for a in &acts {
+            refuse_kind(a)?;
+        }
         let mut at = top;
         for a in &acts {
             at = step(&c, a, at, (who, now), stamp, apply).await?;
@@ -194,7 +205,7 @@ pub async fn revert(
 /// `Invalid` for an unknown id; the engine's error.
 pub async fn undoable(c: &Conn<'_>, activity: &str) -> Result<bool> {
     let a = row(c, activity).await?;
-    if a.kind == Kind::Create.word() {
+    if a.kind == Kind::Create.word() || a.redacted {
         return Ok(false);
     }
     let Some(at) = a.rev else { return Ok(false) };

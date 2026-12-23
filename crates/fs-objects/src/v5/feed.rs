@@ -2,7 +2,12 @@
 //!
 //! Pattern: Iterator over a log with a resumable cursor (the cursor is the id of the last activity read) + Observer (`Store::subscribe`
 //! wakes a reader after a commit). The ids are minted inside the write transaction and strictly rise (`log`), and writers are serialised
-//! by `BEGIN IMMEDIATE`, so the id order IS the commit order: a reader that resumes at any cursor sees every later activity exactly once.
+//! by `BEGIN IMMEDIATE`, and every id is minted strictly above the stored high-water mark (`meta.activity_high`, `id::new_id_above`), also after a
+//! restart with the clock behind or from a second writer process, so the id order IS the commit order: a reader that resumes at any cursor sees every later activity exactly once.
+//! The sight is the CURRENT owner of the object, applied to PAST activities too: after an ownership change the new owner reads the old before and
+//! after values and the old owner loses them (stated here, decided with pair 1 on the delta row; a history with its own sight is a card). `Sight`
+//! knows owners only: a kind whose sight comes from grants must not be read through `Sight::All` and a filter after the limit (host card). The rights
+//! to read, undo or revert are the host's, not checked here.
 //! The sight is part of the query and is applied BEFORE the limit and the cursor (no hidden row, no gap, no hidden count). Deviation: none.
 
 use fs_kernel_types::{ObjectId, PersonRef};

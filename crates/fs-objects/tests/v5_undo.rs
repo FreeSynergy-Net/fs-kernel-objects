@@ -192,3 +192,33 @@ async fn undoing_a_language_change_restores_exactly_that_language() {
         Some("Hello")
     );
 }
+
+#[tokio::test]
+async fn a_redacted_activity_is_not_undone_because_its_before_image_is_partial() {
+    let s = store(&[]).await;
+    let o = make(&s).await;
+    edit(&s, o, 1, "v1", "v2").await;
+    let upd = activities(&s, o).await.pop().unwrap();
+    let c = s.begin().await.unwrap();
+    c.exec("UPDATE activity SET redacted = 1", vec![])
+        .await
+        .unwrap();
+    c.exec("DELETE FROM activity_change", vec![]).await.unwrap();
+    c.finish(Ok(())).await.unwrap();
+    let r = undo(&s, &upd, &actor(), T0, &Stamp::default(), apply).await;
+    assert!(matches!(r, Err(Error::Invalid(_))), "{r:?}");
+    let r = revert(
+        &s,
+        o,
+        Revision::read(1),
+        &actor(),
+        T0,
+        &Stamp::default(),
+        apply,
+    )
+    .await;
+    assert!(matches!(r, Err(Error::Invalid(_))), "{r:?}");
+    assert!(!undoable(&s.read().await, &upd).await.unwrap());
+    assert_eq!(body(&s, o).await, "v2");
+    assert_eq!(activities(&s, o).await.len(), 2, "no Undo was logged");
+}

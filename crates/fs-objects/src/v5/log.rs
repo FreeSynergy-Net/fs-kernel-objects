@@ -7,12 +7,13 @@ use fs_kernel_types::{ObjectId, PersonRef};
 use turso::Value;
 
 use super::codec::{
-    damaged, get_opt_text, get_text, id_text, id_value, int, opt_text, person_values, text,
+    damaged, get_opt_text, get_text, id_text, id_value, int, opt_text, parse_id, person_values,
+    text,
 };
 use super::conn::Conn;
 use super::envelope::state;
 use super::error::{Error, Result};
-use super::id::new_id;
+use super::id::new_id_above;
 use super::log_codec::{LogValue, decode, encode};
 use super::stamp::Stamp;
 use super::tables::ACTIVITY_CHANGE;
@@ -138,7 +139,16 @@ pub async fn log_stamped(
     if !unlogged.is_empty() {
         return Ok(None);
     }
-    let aid = id_text(new_id(now)?);
+    let high = c
+        .query(
+            "SELECT value FROM meta WHERE key = 'activity_high'",
+            Vec::new(),
+        )
+        .await?
+        .first()
+        .and_then(|r| get_text(r, 0).ok())
+        .and_then(|t| parse_id(&t));
+    let aid = id_text(new_id_above(now, high)?);
     let [pid, part, pabzug] = person_values(actor)?;
     let mut row = vec![
         text(&aid),

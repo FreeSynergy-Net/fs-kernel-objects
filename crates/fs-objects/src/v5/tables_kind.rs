@@ -65,6 +65,59 @@ pub const ACTIVITY_V2: Table = Table {
     indexes: &["CREATE INDEX IF NOT EXISTS activity_object ON activity (object, id)"],
 };
 
+/// The stamp columns step 10 appends to `activity`: where the change came from (the parts of a `ChangeOrigin`), the command, the run and
+/// its step, and the revision the object had after the write. All optional: an old row, or a part nobody said, is NULL (never an empty text).
+pub const STAMP_COLS: [Col; 8] = [
+    Col::opt("origin_person", Iri),
+    Col::opt("origin_program", Text),
+    Col::opt("origin_instance", Text),
+    Col::opt("origin_device", Text),
+    Col::opt("command_key", Text),
+    Col::opt("context", Text),
+    Col::opt("step", Text),
+    Col::opt("rev", Int),
+];
+
+/// The log after step 10: [`ACTIVITY_V2`] plus [`STAMP_COLS`].
+pub const ACTIVITY_V3: Table = Table {
+    name: "activity",
+    cols: &[
+        Col::req("id", Ref),
+        Col::req("kind", Text),
+        Col::req("object", Ref),
+        Col::req("actor_id", Iri),
+        Col::req("actor_art", super::spec::Logical::Enum(super::tables::ART)),
+        Col::opt("actor_abzug", Ref),
+        Col::req("at", Utc),
+        Col::opt("target", Ref),
+        Col::req("synced", Bool),
+        Col::req("redacted", Bool),
+        Col::req("explained", Bool),
+        Col::req("kind_set", Text),
+        STAMP_COLS[0],
+        STAMP_COLS[1],
+        STAMP_COLS[2],
+        STAMP_COLS[3],
+        STAMP_COLS[4],
+        STAMP_COLS[5],
+        STAMP_COLS[6],
+        STAMP_COLS[7],
+    ],
+    constraints: ACTIVITY_V2.constraints,
+    indexes: ACTIVITY_V2.indexes,
+};
+
+/// Step 10: append the stamp columns to the log (`ADD COLUMN`, every row keeps its place and reads as untold).
+pub fn add_stamp_columns<'a>(c: &'a Conn<'_>) -> StepFuture<'a> {
+    Box::pin(async move {
+        for col in STAMP_COLS {
+            c.run(&format!("ALTER TABLE activity ADD COLUMN {}", col.def()))
+                .await?;
+        }
+        Ok(())
+    })
+}
+
 /// Step 5: the eight kinds of step 1 as built-in words (`ON CONFLICT` makes a user word of the same name a built-in).
 pub const WORDS_OLD: &str = "INSERT INTO fs_word (kind, code, builtin, active) VALUES \
     ('activity_kind','Create',1,1),('activity_kind','Update',1,1),('activity_kind','Delete',1,1),\

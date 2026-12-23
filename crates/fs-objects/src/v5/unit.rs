@@ -11,8 +11,9 @@ use turso::Value;
 use super::conn::Conn;
 use super::envelope;
 use super::error::Result;
-use super::log::{FieldChange, Kind, log};
+use super::log::{FieldChange, Kind, log_stamped};
 use super::spec::Table;
+use super::stamp::Stamp;
 use super::store::Store;
 
 /// What happens to the envelope of the object.
@@ -62,6 +63,8 @@ pub struct Unit<'a> {
     pub rows: Vec<RowWrite<'a>>,
     /// The field changes of the activity (the before and after images).
     pub changes: Vec<FieldChange>,
+    /// Where the change came from, its command, run and step; the revision after the write is filled in by `put_and_log`.
+    pub stamp: Stamp,
 }
 
 async fn apply(c: &Conn<'_>, u: &Unit<'_>) -> Result<Revision> {
@@ -75,7 +78,11 @@ async fn apply(c: &Conn<'_>, u: &Unit<'_>) -> Result<Revision> {
     for row in &u.rows {
         c.upsert(row.table, row.key, row.values.clone()).await?;
     }
-    log(c, u.object, u.activity, u.actor, u.now, &u.changes).await?;
+    let stamp = Stamp {
+        revision: Some(revision),
+        ..u.stamp.clone()
+    };
+    log_stamped(c, u.object, u.activity, u.actor, u.now, &u.changes, &stamp).await?;
     Ok(revision)
 }
 

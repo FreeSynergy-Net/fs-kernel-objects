@@ -53,6 +53,7 @@ async fn make(
                 values: vec![id_value(o), id_value(to), Value::Text("b".into())],
             }],
             changes: vec![],
+            stamp: fs_objects::v5::Stamp::default(),
         },
     )
     .await

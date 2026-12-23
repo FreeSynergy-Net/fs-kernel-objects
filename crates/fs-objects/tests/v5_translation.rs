@@ -35,6 +35,7 @@ async fn note(s: &Store) -> fs_kernel_types::ObjectId {
             values: vec![id_value(o), id_value(o), Value::Text("b".into())],
         }],
         changes: vec![],
+        stamp: fs_objects::v5::Stamp::default(),
     };
     put_and_log(s, &unit).await.unwrap();
     o

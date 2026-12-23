@@ -14,8 +14,9 @@ use super::envelope::state;
 use super::error::{Error, Result};
 use super::id::new_id;
 use super::log_codec::{LogValue, decode, encode};
+use super::stamp::Stamp;
 use super::tables::ACTIVITY_CHANGE;
-use super::tables_kind::{ACTIVITY_KINDS, ACTIVITY_V2, SET};
+use super::tables_kind::{ACTIVITY_KINDS, ACTIVITY_V3, SET};
 
 /// The kind of an activity (AS2 names).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -109,6 +110,22 @@ pub async fn log(
     now: i64,
     changes: &[FieldChange],
 ) -> Result<()> {
+    log_stamped(c, id, kind, actor, now, changes, &Stamp::default()).await
+}
+
+/// As [`log`], and the activity carries `stamp` (origin, command, run, step, revision).
+///
+/// # Errors
+/// `Invalid` (a value or a part of the stamp does not fit) or the engine's error.
+pub async fn log_stamped(
+    c: &Conn<'_>,
+    id: ObjectId,
+    kind: Kind,
+    actor: &PersonRef,
+    now: i64,
+    changes: &[FieldChange],
+    stamp: &Stamp,
+) -> Result<()> {
     let unlogged = c
         .query(
             "SELECT 1 FROM unlogged_ids WHERE object_id = ?",
@@ -120,7 +137,7 @@ pub async fn log(
     }
     let aid = id_text(new_id(now)?);
     let [pid, part, pabzug] = person_values(actor)?;
-    let row = vec![
+    let mut row = vec![
         text(&aid),
         text(kind.word()),
         id_value(id),
@@ -134,7 +151,8 @@ pub async fn log(
         int(1),
         text(SET),
     ];
-    c.insert(&ACTIVITY_V2, row).await?;
+    row.extend(stamp.values()?);
+    c.insert(&ACTIVITY_V3, row).await?;
     for (seq, ch) in changes.iter().enumerate() {
         let (ko, old) = encode(ch.old.as_ref())?;
         let (kn, new) = encode(ch.new.as_ref())?;

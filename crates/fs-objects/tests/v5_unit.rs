@@ -46,6 +46,7 @@ fn unit<'a>(
         now: T0,
         rows: vec![note_row(object, body)],
         changes: vec![change("body", body)],
+        stamp: fs_objects::v5::Stamp::default(),
     }
 }
 

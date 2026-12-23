@@ -9,7 +9,9 @@ use super::spec::{
     Logical::{Bool, Int, Text, Utc},
     Table,
 };
-use super::tables_kind::{ACTIVITY_V2, ACTIVITY_WORD, WORDS_AS2, WORDS_OLD, rebuild_activity};
+use super::tables_kind::{
+    ACTIVITY_V3, ACTIVITY_WORD, WORDS_AS2, WORDS_OLD, add_stamp_columns, rebuild_activity,
+};
 use super::tables_more::{ALL as OBJECT_TABLES, OBJECT_HOLD, OBJECT_LINK, OBJECT_TRANSLATION};
 
 /// The registry's own tables.
@@ -78,14 +80,14 @@ const OWN_ALL: [Table; N_OWN + 4] = {
         t[i] = OWN_TABLES[i];
         i += 1;
     }
-    t[ACTIVITY_AT] = ACTIVITY_V2;
+    t[ACTIVITY_AT] = ACTIVITY_V3;
     t[N_OWN] = OBJECT_HOLD;
     t[N_OWN + 1] = ACTIVITY_WORD;
     t[N_OWN + 2] = OBJECT_LINK;
     t[N_OWN + 3] = OBJECT_TRANSLATION;
     t
 };
-const OWN_STEPS: [Step; 9] = [
+const OWN_STEPS: [Step; 10] = [
     Step::Create(&OWN_TABLES),
     // ADR 0030: the original is never rewritten (only the final delete of the object removes it, by cascade).
     Step::Sql(
@@ -106,6 +108,8 @@ const OWN_STEPS: [Step; 9] = [
     Step::Create(&[OBJECT_LINK]),
     // v0.0.10, appended (OV5-5): one language of a text field per row (the language map of a `Line` or `Prose`).
     Step::Create(&[OBJECT_TRANSLATION]),
+    // v0.0.11, appended (OV5-2, OV5-3): the stamp of an activity (origin parts, command, run, step) and the revision after the write.
+    Step::Code("activity_stamp_columns", add_stamp_columns),
 ];
 /// The steps of the store's own domain, in order (a fingerprint test pins the first three).
 #[must_use]

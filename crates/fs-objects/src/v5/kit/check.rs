@@ -6,7 +6,7 @@
 use fs_kernel_types::kit::Kit;
 
 use super::group::Presence;
-use super::storage::logical;
+use super::storage::{part_count, part_of};
 use crate::v5::spec::Table;
 
 /// Why a table does not hold a kit group.
@@ -35,28 +35,38 @@ pub fn check_group(
     presence: Presence,
 ) -> Result<(), GroupProblem> {
     let n = kit.count(upto);
-    let name = |i: usize| format!("{prefix}_{}", kit.fields[i].name);
-    let first = name(0);
+    let name = |i: usize, part: usize| {
+        format!(
+            "{prefix}_{}{}",
+            kit.fields[i].name,
+            part_of(&kit.fields[i], part).0
+        )
+    };
+    let first = name(0, 0);
     let start = table
         .cols
         .iter()
         .position(|c| c.name == first)
         .ok_or(GroupProblem::Missing(first))?;
+    let mut at = start;
     for (i, f) in kit.fields.iter().enumerate().take(n) {
-        let want = name(i);
-        let Some(col) = table.cols.get(start + i).filter(|c| c.name == want) else {
-            return Err(if table.col(&want).is_some() {
-                GroupProblem::Order(want)
-            } else {
-                GroupProblem::Missing(want)
-            });
-        };
-        if col.logical != logical(f) {
-            return Err(GroupProblem::Kind(want));
-        }
-        let null = !(f.required && presence == Presence::Required);
-        if col.null != null {
-            return Err(GroupProblem::Null(want));
+        for part in 0..part_count(f) {
+            let want = name(i, part);
+            let Some(col) = table.cols.get(at).filter(|c| c.name == want) else {
+                return Err(if table.col(&want).is_some() {
+                    GroupProblem::Order(want)
+                } else {
+                    GroupProblem::Missing(want)
+                });
+            };
+            if col.logical != part_of(f, part).1 {
+                return Err(GroupProblem::Kind(want));
+            }
+            let null = !(f.required && presence == Presence::Required);
+            if col.null != null {
+                return Err(GroupProblem::Null(want));
+            }
+            at += 1;
         }
     }
     Ok(())

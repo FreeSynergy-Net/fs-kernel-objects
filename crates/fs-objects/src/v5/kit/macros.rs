@@ -8,12 +8,13 @@
 #[macro_export]
 macro_rules! kit_cols {
     ($vis:vis $name:ident = $kit:path, $prefix:literal, $presence:expr, $upto:expr) => {
-        $vis const $name: [$crate::v5::spec::Col; $kit.count($upto)] = {
+        $vis const $name: [$crate::v5::spec::Col;
+            $crate::v5::kit::Spec::new(&$kit, "", $prefix, $upto).columns()] = {
             const SPEC: $crate::v5::kit::Spec =
                 $crate::v5::kit::Spec::new(&$kit, "", $prefix, $upto);
             const T: usize = SPEC.total($crate::v5::kit::Gen::Name);
             const B: [u8; T] = SPEC.fill::<T>($crate::v5::kit::Gen::Name);
-            SPEC.cols::<{ $kit.count($upto) }>(&B, $presence)
+            SPEC.cols::<{ SPEC.columns() }>(&B, $presence)
         };
     };
 }

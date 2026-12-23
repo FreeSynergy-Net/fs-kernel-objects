@@ -7,6 +7,7 @@
 pub mod check;
 pub mod group;
 pub mod macros;
+pub mod measure;
 pub mod storage;
 pub mod text;
 
@@ -14,6 +15,8 @@ pub mod text;
 mod tests;
 #[cfg(test)]
 mod tests_golden;
+#[cfg(test)]
+mod tests_measure;
 
 pub use check::{GroupProblem, check_group};
 pub use group::{Gen, Presence, Spec, join};

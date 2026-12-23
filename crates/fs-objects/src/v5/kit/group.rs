@@ -5,7 +5,7 @@
 
 use fs_kernel_types::kit::{Kit, KitField};
 
-use super::storage::logical;
+use super::storage::{part_count, part_of};
 use super::text::{W, slice};
 use crate::v5::spec::{Col, Logical};
 
@@ -38,39 +38,73 @@ pub struct Spec {
     upto: u16,
 }
 
-const fn nth_required(kit: &Kit, upto: u16, n: usize) -> usize {
-    let (mut i, mut seen) = (0, 0);
-    while i < kit.count(upto) {
-        if kit.fields[i].required {
-            if seen == n {
-                return i;
-            }
-            seen += 1;
-        }
-        i += 1;
-    }
-    panic!("the kit has fewer required fields")
+/// Which fields a run walks.
+#[derive(Clone, Copy)]
+enum Sel {
+    /// Every field up to the version (the columns of the group).
+    Upto,
+    /// The fields appended in exactly this version (`ADD COLUMN`).
+    Since,
+    /// The fields the form requires, up to the version (the all-or-none rule).
+    Required,
 }
 
-const fn nth_since(kit: &Kit, version: u16, n: usize) -> usize {
-    let (mut i, mut seen) = (0, 0);
-    while i < kit.fields.len() {
-        if kit.fields[i].since == version {
-            if seen == n {
-                return i;
-            }
-            seen += 1;
-        }
-        i += 1;
+const fn picks(kit: &Kit, sel: Sel, upto: u16, i: usize) -> bool {
+    let f = &kit.fields[i];
+    match sel {
+        Sel::Upto => f.since <= upto,
+        Sel::Since => f.since == upto,
+        Sel::Required => f.required && f.since <= upto,
     }
-    panic!("the kit has fewer fields of this version")
 }
 
-const fn count_where(kit: &Kit, upto: u16, since: bool) -> usize {
+/// How many columns the picked fields make (a measure is three).
+const fn columns_of(kit: &Kit, sel: Sel, upto: u16) -> usize {
     let (mut i, mut n) = (0, 0);
     while i < kit.fields.len() {
-        let f = &kit.fields[i];
-        if (since && f.since == upto) || (!since && f.required && f.since <= upto) {
+        if picks(kit, sel, upto, i) {
+            n += part_count(&kit.fields[i]);
+        }
+        i += 1;
+    }
+    n
+}
+
+/// Field and part of the `n`-th column of the picked fields.
+const fn locate(kit: &Kit, sel: Sel, upto: u16, n: usize) -> (usize, usize) {
+    let (mut i, mut seen) = (0, 0);
+    while i < kit.fields.len() {
+        if picks(kit, sel, upto, i) {
+            let w = part_count(&kit.fields[i]);
+            if n < seen + w {
+                return (i, n - seen);
+            }
+            seen += w;
+        }
+        i += 1;
+    }
+    panic!("the kit has fewer columns in this run")
+}
+
+/// Field number of the `n`-th measure field up to the version.
+const fn nth_measure(kit: &Kit, upto: u16, n: usize) -> usize {
+    let (mut i, mut seen) = (0, 0);
+    while i < kit.fields.len() {
+        if kit.fields[i].since <= upto && part_count(&kit.fields[i]) > 1 {
+            if seen == n {
+                return i;
+            }
+            seen += 1;
+        }
+        i += 1;
+    }
+    panic!("the kit has fewer measure fields")
+}
+
+const fn measures(kit: &Kit, upto: u16) -> usize {
+    let (mut i, mut n) = (0, 0);
+    while i < kit.fields.len() {
+        if kit.fields[i].since <= upto && part_count(&kit.fields[i]) > 1 {
             n += 1;
         }
         i += 1;
@@ -78,23 +112,24 @@ const fn count_where(kit: &Kit, upto: u16, since: bool) -> usize {
     n
 }
 
-const fn push_name<const T: usize>(w: &mut W<T>, prefix: &str, f: &KitField) {
+const fn push_name<const T: usize>(w: &mut W<T>, prefix: &str, f: &KitField, part: usize) {
     w.push(prefix);
     w.push("_");
     w.push(f.name);
+    w.push(part_of(f, part).0);
 }
 
 /// `<name> <SQL>[ CHECK (..)]` of a nullable column (what `Col::def` gives for it).
-const fn push_def<const T: usize>(w: &mut W<T>, prefix: &str, f: &KitField) {
-    let l = logical(f);
-    push_name(w, prefix, f);
+const fn push_def<const T: usize>(w: &mut W<T>, prefix: &str, f: &KitField, part: usize) {
+    let l = part_of(f, part).1;
+    push_name(w, prefix, f, part);
     w.push(" ");
     w.push(l.sql());
     let Some((words, quote)) = l.check_words() else {
         return;
     };
     w.push(" CHECK (");
-    push_name(w, prefix, f);
+    push_name(w, prefix, f, part);
     w.push(" IN (");
     let mut i = 0;
     while i < words.len() {
@@ -111,6 +146,20 @@ const fn push_def<const T: usize>(w: &mut W<T>, prefix: &str, f: &KitField) {
         i += 1;
     }
     w.push("))");
+}
+
+/// `CHECK ((a IS NULL) = (b IS NULL))` for the columns `a` and `b` of the picked fields.
+const fn push_same_null<const T: usize>(
+    w: &mut W<T>,
+    prefix: &str,
+    (fa, pa): (&KitField, usize),
+    (fb, pb): (&KitField, usize),
+) {
+    w.push("CHECK ((");
+    push_name(w, prefix, fa, pa);
+    w.push(" IS NULL) = (");
+    push_name(w, prefix, fb, pb);
+    w.push(" IS NULL))");
 }
 
 impl Spec {
@@ -130,13 +179,22 @@ impl Spec {
         }
     }
 
+    /// How many columns the group has (a field of the basic type measure makes three).
+    #[must_use]
+    pub const fn columns(&self) -> usize {
+        columns_of(self.kit, Sel::Upto, self.upto)
+    }
+
     /// How many items the run builds.
     #[must_use]
     pub const fn count(&self, g: Gen) -> usize {
         match g {
-            Gen::Name => self.kit.count(self.upto),
-            Gen::Check => count_where(self.kit, self.upto, false).saturating_sub(1),
-            Gen::Alter => count_where(self.kit, self.upto, true),
+            Gen::Name => self.columns(),
+            Gen::Check => {
+                columns_of(self.kit, Sel::Required, self.upto).saturating_sub(1)
+                    + measures(self.kit, self.upto) * 2
+            }
+            Gen::Alter => columns_of(self.kit, Sel::Since, self.upto),
         }
     }
 
@@ -144,19 +202,29 @@ impl Spec {
     const fn item<const T: usize>(&self, g: Gen, i: usize, w: &mut W<T>) {
         let (k, p) = (self.kit, self.prefix);
         match g {
-            Gen::Name => push_name(w, p, &k.fields[i]),
+            Gen::Name => {
+                let (f, part) = locate(k, Sel::Upto, self.upto, i);
+                push_name(w, p, &k.fields[f], part);
+            }
             Gen::Check => {
-                w.push("CHECK ((");
-                push_name(w, p, &k.fields[nth_required(k, self.upto, 0)]);
-                w.push(" IS NULL) = (");
-                push_name(w, p, &k.fields[nth_required(k, self.upto, i + 1)]);
-                w.push(" IS NULL))");
+                let all_or_none = columns_of(k, Sel::Required, self.upto).saturating_sub(1);
+                if i < all_or_none {
+                    let (f0, p0) = locate(k, Sel::Required, self.upto, 0);
+                    let (f1, p1) = locate(k, Sel::Required, self.upto, i + 1);
+                    push_same_null(w, p, (&k.fields[f0], p0), (&k.fields[f1], p1));
+                } else {
+                    // a measure is all or none within itself: value = scale, value = unit
+                    let j = i - all_or_none;
+                    let f = &k.fields[nth_measure(k, self.upto, j / 2)];
+                    push_same_null(w, p, (f, 0), (f, 1 + j % 2));
+                }
             }
             Gen::Alter => {
+                let (f, part) = locate(k, Sel::Since, self.upto, i);
                 w.push("ALTER TABLE ");
                 w.push(self.table);
                 w.push(" ADD COLUMN ");
-                push_def(w, p, &k.fields[nth_since(k, self.upto, i)]);
+                push_def(w, p, &k.fields[f], part);
             }
         }
     }
@@ -214,22 +282,24 @@ impl Spec {
         out
     }
 
-    /// The columns of the group: one per field up to the version, in the order of the kit.
+    /// The columns of the group: one per field up to the version (three for a measure), in the order of the kit.
     ///
     /// # Panics
-    /// `N` is not the number of fields up to the version.
+    /// `N` is not the number of columns ([`Self::columns`]).
     #[must_use]
     pub const fn cols<const N: usize>(&self, names: &'static [u8], presence: Presence) -> [Col; N] {
         let texts = self.texts::<N>(Gen::Name, names);
         let mut out = [Col::opt("", Logical::Text); N];
         let mut i = 0;
         while i < N {
-            let f = &self.kit.fields[i];
+            let (fi, part) = locate(self.kit, Sel::Upto, self.upto, i);
+            let f = &self.kit.fields[fi];
             let required = f.required && matches!(presence, Presence::Required);
+            let l = part_of(f, part).1;
             out[i] = if required {
-                Col::req(texts[i], logical(f))
+                Col::req(texts[i], l)
             } else {
-                Col::opt(texts[i], logical(f))
+                Col::opt(texts[i], l)
             };
             i += 1;
         }

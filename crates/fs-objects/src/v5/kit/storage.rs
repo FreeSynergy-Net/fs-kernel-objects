@@ -41,3 +41,34 @@ pub const fn logical(field: &KitField) -> Logical {
     }
     panic!("no column type for this basic type of a kit field: add a line to storage::TYPES")
 }
+
+/// The columns of a measure: a whole number in the smallest unit, its scale, and the unit (the shape of the kit `MEASURE`, ADR 0086 addendum).
+const MEASURE_PARTS: [(&str, Logical); 3] = [
+    ("_value", Logical::Int),
+    ("_scale", Logical::Int),
+    ("_unit", Logical::Text),
+];
+
+/// How many columns a kit field has: three for a measure, one for every other basic type.
+#[must_use]
+pub const fn part_count(field: &KitField) -> usize {
+    if field.basic as u16 == B::Measure as u16 {
+        MEASURE_PARTS.len()
+    } else {
+        1
+    }
+}
+
+/// The name suffix and the column type of column `part` of a kit field (`("", type)` for a field of one column).
+///
+/// # Panics
+/// `part` is not below [`part_count`], or the basic type has no line in the table (a compile error in a `const`).
+#[must_use]
+pub const fn part_of(field: &KitField, part: usize) -> (&'static str, Logical) {
+    if field.basic as u16 == B::Measure as u16 {
+        MEASURE_PARTS[part]
+    } else {
+        assert!(part == 0, "a field of one column has only part 0");
+        ("", logical(field))
+    }
+}

@@ -44,6 +44,7 @@ pub mod store;
 pub mod tables;
 pub mod tables_kind;
 pub mod tables_more;
+pub mod translation;
 pub mod typed;
 pub mod unit;
 

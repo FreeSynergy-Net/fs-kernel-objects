@@ -4,7 +4,7 @@
 
 use super::spec::{
     Col,
-    Logical::{Blob, Bool, Int, Iri, Local, Ref, Text, Utc},
+    Logical::{Blob, Bool, FreeText, Int, Iri, Local, Ref, Text, Utc},
     Table,
 };
 use super::tables::{ACTIVITY, ACTIVITY_CHANGE, OBJECTS, SETTING};
@@ -107,6 +107,24 @@ pub const OBJECT_LINK: Table = Table {
     ],
     constraints: &["PRIMARY KEY (object, property, seq)", FK_OBJECT],
     indexes: &["CREATE INDEX IF NOT EXISTS object_link_address ON object_link (address, property)"],
+};
+
+/// One language of one text field of a record (`Line` = AS2 `nameMap`, `Prose` = `contentMap`): one row per (record, field, language), so
+/// a change in one language writes one row and leaves the others untouched. `language` is a BCP 47 tag in its canonical case, `und` for
+/// the untagged text. The rows follow their record: trash keeps them, the final delete removes them by cascade. Created by step 9; not
+/// part of [`ALL`].
+pub const OBJECT_TRANSLATION: Table = Table {
+    name: "object_translation",
+    cols: &[
+        Col::req("object", Ref),
+        Col::req("field", Text),
+        Col::req("language", Text),
+        Col::req("value", FreeText),
+    ],
+    constraints: &["PRIMARY KEY (object, field, language)", FK_OBJECT],
+    indexes: &[
+        "CREATE INDEX IF NOT EXISTS object_translation_language ON object_translation (language, field)",
+    ],
 };
 
 /// The tables of step 1, in creation order (parents first).

@@ -10,7 +10,7 @@ use super::spec::{
     Table,
 };
 use super::tables_kind::{ACTIVITY_V2, ACTIVITY_WORD, WORDS_AS2, WORDS_OLD, rebuild_activity};
-use super::tables_more::{ALL as OBJECT_TABLES, OBJECT_HOLD, OBJECT_LINK};
+use super::tables_more::{ALL as OBJECT_TABLES, OBJECT_HOLD, OBJECT_LINK, OBJECT_TRANSLATION};
 
 /// The registry's own tables.
 pub const FS_DOMAIN: Table = Table {
@@ -71,8 +71,8 @@ const OWN_TABLES: [Table; N_OWN] = {
 const ACTIVITY_AT: usize = 2;
 /// The tables after the last step: those of step 1 (with the new log table), the hold table of step 3 and the word table
 /// of step 4 (step 1 stays as it was in v0.0.2, because its fingerprint is stored in every store).
-const OWN_ALL: [Table; N_OWN + 3] = {
-    let mut t = [FS_DOMAIN; N_OWN + 3];
+const OWN_ALL: [Table; N_OWN + 4] = {
+    let mut t = [FS_DOMAIN; N_OWN + 4];
     let mut i = 0;
     while i < N_OWN {
         t[i] = OWN_TABLES[i];
@@ -82,9 +82,10 @@ const OWN_ALL: [Table; N_OWN + 3] = {
     t[N_OWN] = OBJECT_HOLD;
     t[N_OWN + 1] = ACTIVITY_WORD;
     t[N_OWN + 2] = OBJECT_LINK;
+    t[N_OWN + 3] = OBJECT_TRANSLATION;
     t
 };
-const OWN_STEPS: [Step; 8] = [
+const OWN_STEPS: [Step; 9] = [
     Step::Create(&OWN_TABLES),
     // ADR 0030: the original is never rewritten (only the final delete of the object removes it, by cascade).
     Step::Sql(
@@ -103,6 +104,8 @@ const OWN_STEPS: [Step; 8] = [
     Step::Code("activity_kind_words", rebuild_activity),
     // v0.0.9, appended: the links of inline-text values (mentions), one row per link, written with the record.
     Step::Create(&[OBJECT_LINK]),
+    // v0.0.10, appended (OV5-5): one language of a text field per row (the language map of a `Line` or `Prose`).
+    Step::Create(&[OBJECT_TRANSLATION]),
 ];
 /// The steps of the store's own domain, in order (a fingerprint test pins the first three).
 #[must_use]

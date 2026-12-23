@@ -54,8 +54,9 @@ impl DiskFiles {
         self
     }
 
-    /// Removes the file of this reference (its content is gone for everyone who holds the same bytes: the caller knows who does).
-    /// A name that is not there is no error.
+    /// Removes the file of this reference. RULE FOR THE CALLER: the name is the SHA-256 of the bytes, so other records may share
+    /// the same file; the caller removes it only after it has PROVEN that no other reference holds the same name (the store does not
+    /// count references). A name that is not there is no error.
     ///
     /// # Errors
     /// `Unavailable` when the name is not a plain file or cannot be removed.

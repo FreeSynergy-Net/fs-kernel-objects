@@ -189,32 +189,16 @@ pub fn reference_of(text: &str) -> Result<Reference> {
     Reference::parse(text).map_err(|_| damaged("reference"))
 }
 
-const ARTS: [(PersonArt, &str); 4] = [
-    (PersonArt::Profile, "profile"),
-    (PersonArt::Person, "person"),
-    (PersonArt::Group, "group"),
-    (PersonArt::Organization, "organization"),
-];
 /// The stored word of a person kind.
 ///
 /// # Errors
-/// `Invalid` (`person.art`, `unknown-person-kind`) for a kind this version does not know (`PersonArt` is
-/// `non_exhaustive`): refused, never written as another.
+/// Never (the word of every kind comes from `fs_kernel_types`; the `Result` stays for the stable signature).
 pub fn art_word(a: PersonArt) -> Result<&'static str> {
-    Ok(match a {
-        PersonArt::Profile => "profile",
-        PersonArt::Person => "person",
-        PersonArt::Group => "group",
-        PersonArt::Organization => "organization",
-        _ => return Err(invalid("person.art", "unknown-person-kind")),
-    })
+    Ok(a.word())
 }
 /// The person kind of a stored word.
 pub fn art_of(word: &str) -> Result<PersonArt> {
-    ARTS.iter()
-        .find(|(_, w)| *w == word)
-        .map(|(x, _)| *x)
-        .ok_or_else(|| damaged("person art"))
+    PersonArt::from_word(word).ok_or_else(|| damaged("person art"))
 }
 /// The three columns of a `PERSON` (id, art, abzug).
 ///

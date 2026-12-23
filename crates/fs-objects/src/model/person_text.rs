@@ -6,32 +6,16 @@
 use fs_kernel_types::{BasicValue as _, PersonArt, PersonRef, Reference};
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
-const ARTS: [(PersonArt, &str); 4] = [
-    (PersonArt::Profile, "profile"),
-    (PersonArt::Person, "person"),
-    (PersonArt::Group, "group"),
-    (PersonArt::Organization, "organization"),
-];
-
 /// The stored word of a person kind. A kind this version does not know (`PersonArt` is `non_exhaustive`) is refused,
 /// never written as another.
+#[allow(clippy::unnecessary_wraps)] // the callers of the frozen old world keep the `Result`
 pub(crate) fn art_word(a: PersonArt) -> crate::Result<&'static str> {
-    Ok(match a {
-        PersonArt::Profile => "profile",
-        PersonArt::Person => "person",
-        PersonArt::Group => "group",
-        PersonArt::Organization => "organization",
-        _ => {
-            return Err(crate::Error::Invalid(
-                "person.art: unknown-person-kind".into(),
-            ));
-        }
-    })
+    Ok(a.word())
 }
 
 /// The person kind of a stored word.
 pub(crate) fn art_of(word: &str) -> Option<PersonArt> {
-    ARTS.iter().find(|(_, w)| *w == word).map(|(x, _)| *x)
+    PersonArt::from_word(word)
 }
 
 /// A person from its two stored words.
@@ -81,12 +65,14 @@ pub(crate) mod option {
 
 #[cfg(test)]
 mod tests {
-    use super::{ARTS, art_of, art_word, person_from};
+    use super::{art_of, art_word, person_from};
+    use fs_kernel_types::{PERSON_ART_WORDS, PersonArt};
 
     #[test]
     fn every_stored_word_is_written_and_read_as_itself_and_no_other_word_is_read() {
-        for (art, word) in ARTS {
-            assert_eq!(art_word(art).unwrap(), word);
+        for word in PERSON_ART_WORDS {
+            let art = PersonArt::from_word(word).expect("a listed word has a kind");
+            assert_eq!(art_word(art).unwrap(), *word);
             assert_eq!(art_of(word), Some(art));
         }
         let id = "urn:uuid:01927f00-0000-7000-8000-000000000001";

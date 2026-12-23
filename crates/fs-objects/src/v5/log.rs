@@ -139,15 +139,22 @@ pub async fn log_stamped(
     if !unlogged.is_empty() {
         return Ok(None);
     }
-    let high = c
+    // The high-water mark of the activity ids: absent in a new store; a value that does not read is a damaged store, never a reason to mint
+    // an id that may sit below a reader's cursor.
+    let high = match c
         .query(
             "SELECT value FROM meta WHERE key = 'activity_high'",
             Vec::new(),
         )
         .await?
         .first()
-        .and_then(|r| get_text(r, 0).ok())
-        .and_then(|t| parse_id(&t));
+    {
+        None => None,
+        Some(r) => Some(
+            parse_id(&get_text(r, 0)?)
+                .ok_or_else(|| damaged("meta activity_high is not an activity id"))?,
+        ),
+    };
     let aid = id_text(new_id_above(now, high)?);
     let [pid, part, pabzug] = person_values(actor)?;
     let mut row = vec![

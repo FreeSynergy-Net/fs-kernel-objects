@@ -215,3 +215,34 @@ async fn an_activity_after_a_far_later_high_water_mark_still_shows_after_the_cur
     assert_eq!(p.items.len(), 1, "the new activity is after the cursor");
     assert!(p.items[0].activity > cursor);
 }
+
+/// A high-water mark that does not read is a damaged store: the write is refused and nothing of the unit is written.
+#[tokio::test]
+async fn a_damaged_high_water_mark_refuses_the_write() {
+    let s = store(&[]).await;
+    let a = actor();
+    create(&s, "first", &a, 0).await;
+    let c = s.begin().await.unwrap();
+    c.exec(
+        "UPDATE meta SET value = 'not an id' WHERE key = 'activity_high'",
+        vec![],
+    )
+    .await
+    .unwrap();
+    c.finish(Ok(())).await.unwrap();
+    let o = id(T0 + 5);
+    let put = Put::Create {
+        kind: "Note",
+        name: "second",
+    };
+    let r = put_and_log(&s, &unit(o, put, &a, 5)).await;
+    assert!(
+        matches!(r, Err(fs_objects::v5::Error::Unavailable(_))),
+        "{r:?}"
+    );
+    let r = s.read().await;
+    let p = changes(&r, None, &Filter::default(), &Sight::All, 10)
+        .await
+        .unwrap();
+    assert_eq!(p.items.len(), 1, "the refused unit left no activity");
+}

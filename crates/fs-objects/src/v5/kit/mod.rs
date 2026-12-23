@@ -8,6 +8,7 @@ pub mod check;
 pub mod group;
 pub mod macros;
 pub mod measure;
+mod select;
 pub mod storage;
 pub mod text;
 

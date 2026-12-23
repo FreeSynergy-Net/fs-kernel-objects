@@ -21,9 +21,8 @@ Two packages (`fs-object-model` and `fs-objects`), from the registry `freesynerg
 
 ## What is not there yet
 
-> NOTE / HINWEIS: the migrator (`v5::migrate_v4`) stays unused: no data migration or rescue until the first real users exist (user rule W3), and no program has a real converter. Der Umwandler bleibt ungenutzt: keine Datenmigration, bis es erste echte Nutzer gibt.
+- No migration of a v4 file to v5 (user rule 07.12.): `Store::open_existing` answers `Unusable` for it and `set_aside` moves it away, renamed and never deleted; a fresh store starts.
 
-- Migration v4 to v5 is a scaffold (`v5::migrate_v4`: backup, new file, per-program converter, round trip, report, switch after a person confirms); the source is only read (read-only open, schema version must be 4, advisory locks of the kind the engine takes: the program must be closed from `check` until `switch`; the locks hold also while the files are read; checked with a real program in another process that starts before and during the check, Windows not checked yet), an aborted run removes what it made, the fall-back from the new file refuses to lose changes; the original is carried; no program has a real converter yet, and the v4 activity history, addressing and protection are not carried over yet (held back or reported). `v5::check::typed` checks a v5 file against ADR 0086.
 - No key vault, so keys come from the caller.
 - Search is substring and prefix only; full-text search is not switched on.
 - No remote (HTTPS) store. Large originals are a draft and answer "not supported".

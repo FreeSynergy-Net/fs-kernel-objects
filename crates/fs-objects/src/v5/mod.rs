@@ -29,7 +29,6 @@ pub mod links;
 pub mod log;
 pub mod log_codec;
 pub mod migrate;
-pub mod migrate_v4;
 mod no_follow;
 pub mod original;
 pub mod own;

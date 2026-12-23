@@ -27,9 +27,7 @@ jobs:
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@24d0f425f729f6fd34c8179910ec3d0320bdcf3d
         with:
           package: fs-object-model
-          version: "0.5.1"
       - name: semver fs-objects
         uses: FreeSynergy-Net/fs-tool-release/actions/semver-baseline@24d0f425f729f6fd34c8179910ec3d0320bdcf3d
         with:
           package: fs-objects
-          version: "0.5.1"

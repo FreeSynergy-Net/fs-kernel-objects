@@ -43,6 +43,7 @@ pub mod tables;
 pub mod tables_kind;
 pub mod tables_more;
 pub mod typed;
+pub mod unit;
 
 pub use conn::Conn;
 pub use disk_files::DiskFiles;
@@ -54,3 +55,4 @@ pub use purge::Expiry;
 pub use registry::{Child, Domain};
 pub use spec::{Col, Logical, Table};
 pub use store::Store;
+pub use unit::{Put, RowWrite, Unit, put_and_log};

@@ -1,42 +1,13 @@
-//! Time and ids: a clock a test can set, and monotonic `UUIDv7` object ids.
+//! Ids: monotonic `UUIDv7` object ids. The clock is `fs_kernel_types::Clock` (one clock type for everyone; move 8): a caller hands the
+//! milliseconds of its clock to `new_id`.
 //!
-//! Pattern: Strategy (the clock is a function value, so a test fixes the time).
+//! Pattern: Factory (an id from a time and OS randomness).
 
-use std::sync::atomic::{AtomicI64, Ordering};
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{Mutex, PoisonError};
 
 use fs_kernel_types::ObjectId;
 
 use super::error::{Error, Result};
-
-/// Milliseconds since the epoch, from the system or from a test.
-#[derive(Clone)]
-pub struct Clock(Arc<dyn Fn() -> i64 + Send + Sync>);
-
-impl Clock {
-    /// The system clock.
-    #[must_use]
-    pub fn system() -> Self {
-        Self(Arc::new(|| {
-            let d = std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .unwrap_or_default();
-            i64::try_from(d.as_millis()).unwrap_or(i64::MAX)
-        }))
-    }
-
-    /// A clock that reads a shared counter (tests move it).
-    #[must_use]
-    pub fn from_counter(ms: Arc<AtomicI64>) -> Self {
-        Self(Arc::new(move || ms.load(Ordering::SeqCst)))
-    }
-
-    /// Now, in milliseconds.
-    #[must_use]
-    pub fn now(&self) -> i64 {
-        (self.0)()
-    }
-}
 
 /// Last `(ms, counter)` handed out in this process: ids made here only grow, whatever the clock does.
 static LAST: Mutex<(u64, u16)> = Mutex::new((0, 0));

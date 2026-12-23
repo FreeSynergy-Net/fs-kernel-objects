@@ -64,7 +64,7 @@ async fn compaction_by_age_and_both() {
     }
     let all = s.activities(&ActivityFilter::default()).await.unwrap();
     s.mark_synced(all[3].id).await.unwrap();
-    s.set_retention(Retention::age(Duration::from_secs(30 * 86400)))
+    s.set_retention(Retention::age(Duration::from_hours(30 * 24)))
         .await
         .unwrap();
     assert_eq!(s.compact().await.unwrap().removed, 0);
@@ -79,7 +79,7 @@ async fn compaction_by_age_and_both() {
     let all = s.activities(&ActivityFilter::default()).await.unwrap();
     s.mark_synced(all.last().unwrap().id).await.unwrap();
     s.set_retention(Retention {
-        max_age: Some(Duration::from_secs(86400)),
+        max_age: Some(Duration::from_hours(24)),
         max_steps: Some(2),
     })
     .await

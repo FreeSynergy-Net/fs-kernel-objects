@@ -47,7 +47,7 @@ pub mod typed;
 pub use conn::Conn;
 pub use disk_files::DiskFiles;
 pub use error::{Error, Result};
-pub use id::{Clock, new_id};
+pub use id::new_id;
 pub use inspect::Inspect;
 pub use migrate::Step;
 pub use purge::Expiry;

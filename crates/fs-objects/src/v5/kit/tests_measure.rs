@@ -182,3 +182,56 @@ async fn the_engine_refuses_a_half_written_measure_and_keeps_a_whole_one() {
     assert!(c.insert(&t, row(3, half, whole())).await.is_err());
     c.finish(Ok(())).await.ok();
 }
+
+#[tokio::test]
+async fn a_find_ordered_by_a_measure_field_gives_1_25_before_1_5_through_the_helper_only() {
+    use crate::v5::codec::{id_value, text};
+    use crate::v5::store::Store;
+    let s = Store::open(":memory:", 0).await.unwrap();
+    let c = s.begin().await.unwrap();
+    c.run(&SIZED.ddl()).await.unwrap();
+    for (n, size) in [(1_i64, "1.5 ucum:g"), (2, "1.25 ucum:g"), (3, "0.5 ucum:g")] {
+        let mut v = vec![
+            id_value(crate::v5::new_id(1_700_000_000_000 + n).unwrap()),
+            text("a"),
+        ];
+        v.extend(stored(size).values());
+        v.extend([turso::Value::Null, turso::Value::Null, turso::Value::Null]);
+        c.insert(&SIZED, v).await.unwrap();
+    }
+    let rows = c
+        .query(
+            "SELECT m_size_value, m_size_scale, m_size_unit FROM sized",
+            Vec::new(),
+        )
+        .await
+        .unwrap();
+    let read: Vec<Stored> = rows.iter().map(|r| Stored::read(r, 0).unwrap()).collect();
+    let by_raw_column = {
+        let mut v = read.clone();
+        v.sort_by_key(|m| m.value);
+        v
+    };
+    assert_eq!(
+        by_raw_column[2].value, 125,
+        "the raw value column puts 1.25 last: that is the wrong answer"
+    );
+    let right = super::measure::sorted(read).unwrap();
+    let order: Vec<_> = right
+        .iter()
+        .map(|m| m.to_measure().unwrap().to_parts().0)
+        .collect();
+    assert_eq!(order, ["0.5", "1.25", "1.5"]);
+    // the read helpers of this layer take no measure column: a reference lookup refuses it
+    let pointer = crate::v5::read::Pointer {
+        table: &SIZED,
+        object: "id",
+        field: "m_size_value",
+    };
+    let target = crate::v5::new_id(1_700_000_000_099).unwrap();
+    let refused =
+        crate::v5::read::referencing(&c, pointer, target, &crate::v5::read::Sight::All, None, 5)
+            .await;
+    assert!(refused.is_err());
+    c.finish(Ok(())).await.ok();
+}

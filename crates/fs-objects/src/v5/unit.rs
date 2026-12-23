@@ -94,5 +94,9 @@ async fn apply(c: &Conn<'_>, u: &Unit<'_>) -> Result<Revision> {
 pub async fn put_and_log(store: &Store, unit: &Unit<'_>) -> Result<Revision> {
     let c = store.begin().await?;
     let r = apply(&c, unit).await;
-    c.finish(r).await
+    let out = c.finish(r).await;
+    if out.is_ok() {
+        store.committed();
+    }
+    out
 }

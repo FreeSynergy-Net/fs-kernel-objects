@@ -5,7 +5,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use tokio::sync::{Mutex, MutexGuard};
+use tokio::sync::{Mutex, MutexGuard, watch};
 use turso::{Builder, Connection};
 
 use super::codec::invalid;
@@ -21,6 +21,8 @@ pub struct Store {
     conn: Mutex<Connection>,
     /// Set when a unit of work was dropped without `finish` (a cancelled future): the next access rolls back first.
     dirty: Arc<AtomicBool>,
+    /// Counts the committed units of write (`put_and_log`): a subscriber wakes on a change and reads the feed from its cursor.
+    commits: watch::Sender<u64>,
 }
 
 /// An engine error as the layer's error: a refused constraint is `Invalid`, anything else `Unavailable`.
@@ -81,9 +83,21 @@ impl Store {
             _db: db,
             conn: Mutex::new(conn),
             dirty: Arc::new(AtomicBool::new(false)),
+            commits: watch::channel(0).0,
         };
         registry::bootstrap(&store, now).await?;
         Ok(store)
+    }
+
+    /// A receiver that changes after every committed unit of write (`put_and_log`); read `feed::changes` from the cursor when it does.
+    /// Nothing is sent before the commit, so a woken reader always finds the activity.
+    #[must_use]
+    pub fn subscribe(&self) -> watch::Receiver<u64> {
+        self.commits.subscribe()
+    }
+
+    pub(super) fn committed(&self) {
+        self.commits.send_modify(|n| *n += 1);
     }
 
     /// The connection; a transaction that a cancelled future left open is rolled back first (K1).

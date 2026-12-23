@@ -29,7 +29,7 @@ pub enum Sight {
 
 impl Sight {
     /// The `AND ...` part for the query on the envelope aliased `o`, and its values.
-    fn clause(&self) -> (String, Vec<Value>) {
+    pub(super) fn clause(&self) -> (String, Vec<Value>) {
         match self {
             Self::All => (String::new(), Vec::new()),
             Self::Owners(list) if list.is_empty() => (" AND 0".into(), Vec::new()),

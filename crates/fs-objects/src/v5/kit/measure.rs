@@ -101,3 +101,19 @@ impl Stored {
         Ok(self.to_scale(common)?.cmp(&other.to_scale(common)?))
     }
 }
+
+/// Sorts measures of one unit by their number (the only way to order a measure field: no query may `ORDER BY` or range-filter its
+/// columns, because `value` alone does not order across scales).
+///
+/// # Errors
+/// `Invalid` for different units or an overflow while bringing two to a common scale.
+pub fn sorted(mut all: Vec<Stored>) -> Result<Vec<Stored>> {
+    let mut failed = None;
+    all.sort_by(|a, b| {
+        a.compare(b).unwrap_or_else(|e| {
+            failed.get_or_insert(e);
+            Ordering::Equal
+        })
+    });
+    failed.map_or(Ok(all), Err)
+}

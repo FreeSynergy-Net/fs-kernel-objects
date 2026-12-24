@@ -184,6 +184,8 @@ async fn a_link_at_the_store_path_is_not_opened() {
 }
 
 /// A4-K1: the file at the path is not the one the look saw (removed and made again, or swapped): the open is `Unusable`, never `Open`.
+/// Unix only: Windows has no file identity here (it is `None` on both sides, written in the doc of `identity`).
+#[cfg(unix)]
 #[tokio::test]
 async fn a_file_that_changed_during_the_open_is_not_opened() {
     let dir = Dir::new("ee-changed");

@@ -182,3 +182,28 @@ async fn a_link_at_the_store_path_is_not_opened() {
         "{answer:?}"
     );
 }
+
+/// A4-K1: the file at the path is not the one the look saw (removed and made again, or swapped): the open is `Unusable`, never `Open`.
+#[tokio::test]
+async fn a_file_that_changed_during_the_open_is_not_opened() {
+    let dir = Dir::new("ee-changed");
+    let first = dir.file("first.db");
+    let second = dir.file("second.db");
+    for f in [&first, &second] {
+        drop(Store::open_encrypted(f, T0, &keys(0), "ee").await.unwrap());
+    }
+    let looked_at = Store::file_identity_for_tests(&first);
+    assert!(looked_at.is_some());
+    // the same file: open
+    let same =
+        Store::open_encrypted_after_identity_for_tests(&first, T0, &keys(0), "ee", looked_at)
+            .await
+            .unwrap();
+    assert!(matches!(same, ExistingEncrypted::Open(_)), "{same:?}");
+    // another file at the path than the one that was looked at
+    let other =
+        Store::open_encrypted_after_identity_for_tests(&second, T0, &keys(0), "ee", looked_at)
+            .await
+            .unwrap();
+    assert!(matches!(other, ExistingEncrypted::Unusable(_)), "{other:?}");
+}

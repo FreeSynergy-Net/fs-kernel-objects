@@ -33,7 +33,7 @@ pub enum Inspect {
         /// The version this program knows.
         known: usize,
     },
-    /// Not usable: `cause` = `not-regular` | `header` | `open` | `registry` | `steps` (fingerprint differs) | `integrity`.
+    /// Not usable: `cause` = `not-regular` | `header` | `open` | `registry` | `steps` (fingerprint differs) | `integrity` | `changed` (the file at the path was swapped or removed during an open, see `open_existing_encrypted`).
     Broken {
         /// Why.
         cause: &'static str,
@@ -44,6 +44,8 @@ const MAGIC: &[u8; 16] = b"SQLite format 3\0";
 
 impl Store {
     /// Looks at `path` for `domain` and changes nothing: the file stays byte-identical, no file is left behind.
+    ///
+    /// A link at `path` is not followed: it is `Broken { cause: "not-regular" }` (same rule as the encrypted twin).
     ///
     /// Use it only BEFORE this process opens the store (or after the last handle on the file is closed): the engine takes
     /// and releases POSIX `fcntl` locks on the file, and such a lock belongs to the process, so closing ANY descriptor of
@@ -90,7 +92,8 @@ impl Store {
     }
 }
 
-/// `Some(answer)` where the file needs no look: it is not there, or it is not a regular file (a link is followed once).
+/// `Some(answer)` where the file needs no look: it is not there, or it is not a regular file. A LINK at the store path is not a
+/// regular file (card A4-K2): the look never follows one, so a link cannot be swapped under a caller between the look and the open.
 pub(super) fn regular_file(p: &Path) -> Option<Inspect> {
     let meta = match std::fs::symlink_metadata(p) {
         Ok(m) => m,
@@ -102,26 +105,26 @@ pub(super) fn regular_file(p: &Path) -> Option<Inspect> {
             });
         }
     };
-    let meta = if meta.file_type().is_symlink() {
-        match std::fs::metadata(p) {
-            Ok(m) => m,
-            Err(_) => {
-                return Some(Inspect::Broken {
-                    cause: "not-regular",
-                });
-            }
-        }
-    } else {
-        meta
-    };
     (!meta.is_file()).then_some(Inspect::Broken {
         cause: "not-regular",
     })
 }
 
-/// Whether the store path is itself a link: the encrypted twin refuses one (a link can be swapped between the look and the open).
-pub(super) fn is_link(p: &Path) -> bool {
-    std::fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_symlink())
+/// The identity of the file at `p` (device and inode on Unix; `None` where the system gives none or there is no file): the same file
+/// before and after an open means the path was not swapped or removed in between (card A4-K1).
+pub(super) fn identity(p: &Path) -> Option<(u64, u64)> {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        std::fs::symlink_metadata(p)
+            .ok()
+            .map(|m| (m.dev(), m.ino()))
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = p;
+        None
+    }
 }
 
 pub(super) fn header_ok(p: &Path) -> bool {

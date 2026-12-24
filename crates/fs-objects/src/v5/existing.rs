@@ -98,12 +98,6 @@ impl Store {
         // the key first: a key that is refused (no key, a 128-bit cipher) is refused whatever the file is
         crate::turso::encryption::apply(turso::Builder::new_local(path), keys, store_name)
             .map_err(|e| super::error::Error::Unavailable(e.to_string()))?;
-        if super::inspect::is_link(file) {
-            // no link in the encrypted twin: the file could be swapped between the look and the open
-            return Ok(ExistingEncrypted::Unusable(Inspect::Broken {
-                cause: "not-regular",
-            }));
-        }
         match super::inspect::regular_file(file) {
             Some(Inspect::Absent) => return Ok(ExistingEncrypted::Absent),
             Some(other) => return Ok(ExistingEncrypted::Unusable(other)),
@@ -112,13 +106,57 @@ impl Store {
         if super::inspect::header_ok(file) {
             return Ok(ExistingEncrypted::Plain);
         }
+        let before = super::inspect::identity(file);
         match Self::inspect_encrypted(path, domain, keys, store_name).await? {
-            Inspect::Fits { .. } => Self::open_encrypted(path, now, keys, store_name)
-                .await
-                .map(ExistingEncrypted::Open),
+            Inspect::Fits { .. } => {
+                Self::open_encrypted_same(path, now, keys, store_name, before).await
+            }
             Inspect::Broken { cause: "open" } => Ok(ExistingEncrypted::NotDecryptable),
             other => Ok(ExistingEncrypted::Unusable(other)),
         }
+    }
+}
+
+impl Store {
+    /// Opens the encrypted store and then checks that the path still names the file `before` looked at (card A4-K1). The engine has no
+    /// "must exist" flag: a file removed between the look and the open makes it create a fresh one, and a file swapped makes it open the
+    /// other. Either way the identity differs afterwards: the store is dropped and the answer is `Unusable(Broken { cause: "changed" })`.
+    /// A fresh file the engine created in that window is left as it is (this code never deletes a file it cannot prove is its own):
+    /// the caller refuses to start on `Unusable` and does not set a file aside on this cause.
+    async fn open_encrypted_same(
+        path: &str,
+        now: i64,
+        keys: &dyn crate::KeyProvider,
+        store_name: &str,
+        before: Option<(u64, u64)>,
+    ) -> Result<ExistingEncrypted> {
+        let store = Self::open_encrypted(path, now, keys, store_name).await?;
+        if super::inspect::identity(Path::new(path)) != before {
+            drop(store);
+            return Ok(ExistingEncrypted::Unusable(Inspect::Broken {
+                cause: "changed",
+            }));
+        }
+        Ok(ExistingEncrypted::Open(store))
+    }
+
+    /// Test door of the identity rule (A4-K1): opens as `open_existing_encrypted` does, but with an identity that was taken earlier.
+    #[doc(hidden)]
+    pub async fn open_encrypted_after_identity_for_tests(
+        path: &str,
+        now: i64,
+        keys: &dyn crate::KeyProvider,
+        store_name: &str,
+        before: Option<(u64, u64)>,
+    ) -> Result<ExistingEncrypted> {
+        Self::open_encrypted_same(path, now, keys, store_name, before).await
+    }
+
+    /// The identity (device, inode) of the file at `path` for the test door above.
+    #[doc(hidden)]
+    #[must_use]
+    pub fn file_identity_for_tests(path: &str) -> Option<(u64, u64)> {
+        super::inspect::identity(Path::new(path))
     }
 }
 

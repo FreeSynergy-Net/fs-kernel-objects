@@ -4,6 +4,7 @@ Version = tag.
 
 ## Unreleased
 
+- Changed (behaviour; AI help, Claude Sonnet 5.5, c2; cards A4-K1, A4-K2): `Store::inspect`, `inspect_encrypted` and `open_existing` no longer follow a link at the store path (`Broken { cause: "not-regular" }`, as the encrypted twin already did; a caller that stores through a link must give the real path); `open_existing_encrypted` checks the identity (device and inode, Unix) of the file before and after the open and answers `Unusable(Broken { cause: "changed" })` when it differs (the engine has no must-exist flag; a fresh file it made in that window is left, never deleted).
 - Fixed (AI help, Claude Sonnet 5.5, c2; card of Advisor1/Advisor4): a `meta.activity_high` that does not read is a damaged store: the write is refused (`Unavailable`) instead of minting an id that may sit below a reader's cursor.
 - Added (additive; audit card CP-1 follow-up): `v5::DiskFiles` has a most size of one file (`DEFAULT_LIMIT` 256 MiB, `with_limit`; refused on write and on read, the read never takes more than the limit into memory), `remove` (a plain file only; a missing name is fine) and `clean_parts(age)` (removes the `.part-` leftovers of cut-off writes). The owner-only Windows folder (ACL) stays a card.
 - Changed (internal; audit card): the person-kind words are no longer written out three times: `PersonArt::word`, `PersonArt::from_word` and `PERSON_ART_WORDS` of fs-kernel-types are used everywhere (v5 codec, the old store's person text, the column check list).

@@ -184,3 +184,20 @@ async fn ka13_a_foreign_sqlite_file_is_not_bootstrapped() {
     }
     assert_eq!(looks(&p, &DOMAIN).await, Broken { cause: "registry" });
 }
+
+/// A4-K2: the plain look does not follow a link at the store path either (the same rule as the encrypted twin).
+#[cfg(unix)]
+#[tokio::test]
+async fn a_link_at_the_store_path_is_not_followed() {
+    let d = dir();
+    let real = d.path().join("real.db");
+    std::fs::write(&real, b"SQLite format 3\0").unwrap();
+    let link = d.path().join("link.db");
+    std::os::unix::fs::symlink(&real, &link).unwrap();
+    assert_eq!(
+        looks(&link, &DOMAIN).await,
+        Broken {
+            cause: "not-regular"
+        }
+    );
+}

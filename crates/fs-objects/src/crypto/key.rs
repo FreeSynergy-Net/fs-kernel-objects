@@ -136,7 +136,8 @@ mod tests {
         let Err(Error::Key(msg)) = EncryptionKey::new(Cipher::Aes256Gcm, bytes) else {
             panic!("expected Error::Key");
         };
-        assert!(msg.contains("32") && msg.contains('5'), "{msg}");
+        // the cipher name carries a 5 too ("Aes256Gcm"): the length is what ends the sentence
+        assert!(msg.contains("32-byte") && msg.ends_with("got 5"), "{msg}");
         assert!(
             !msg.to_lowercase().contains("b7") && !msg.contains("183"),
             "{msg}"

@@ -44,6 +44,8 @@ mod tests {
         assert_eq!(a.expose(), b.expose());
         assert_eq!(a.expose(), (1u8..=32).collect::<Vec<_>>().as_slice());
         assert_ne!(a.expose().as_ptr(), b.expose().as_ptr());
-        assert!(!format!("{p:?}").contains("[1,"));
+        let shown = format!("{p:?}");
+        assert!(shown.contains("redacted"), "{shown}");
+        assert!(!shown.contains("[1,"), "{shown}");
     }
 }

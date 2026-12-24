@@ -1,0 +1,135 @@
+//! `v5::Store::open_existing_encrypted`: opens an existing encrypted store, never creates, a wrong key is refused without a change, a
+//! plain old file is told as `Plain` and left as it was (never encrypted in place), the key comes only through the `KeyProvider`.
+//! Pattern: Scenario test (given a file, when it is looked at, then the typed answer and the bytes). The files live under the test
+//! target (never `/tmp`) and go away on drop.
+#![cfg(feature = "v5")]
+
+use std::path::{Path, PathBuf};
+
+use fs_objects::v5::{Domain, ExistingEncrypted, Store};
+use fs_objects::{Cipher, EncryptionKey, StaticKeyProvider};
+
+const T0: i64 = 1_794_823_200_000;
+
+struct Dir(PathBuf);
+
+impl Dir {
+    fn new(name: &str) -> Self {
+        let d =
+            Path::new(env!("CARGO_TARGET_TMPDIR")).join(format!("{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&d);
+        std::fs::create_dir_all(&d).unwrap();
+        Self(d)
+    }
+
+    fn file(&self, name: &str) -> String {
+        self.0.join(name).display().to_string()
+    }
+}
+
+impl Drop for Dir {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.0);
+    }
+}
+
+/// The names in the folder, sorted.
+fn names(dir: &Dir) -> Vec<String> {
+    let mut all: Vec<String> = std::fs::read_dir(&dir.0)
+        .unwrap()
+        .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+        .collect();
+    all.sort();
+    all
+}
+
+fn keys(seed: u8) -> StaticKeyProvider {
+    let bytes: Vec<u8> = (0u8..32).map(|i| i.wrapping_add(seed)).collect();
+    StaticKeyProvider::new(EncryptionKey::new(Cipher::Aes256Gcm, bytes).unwrap())
+}
+
+const DOMAIN: Domain = Domain::new("ee", "the encrypted open-existing rows", &[], &[]);
+
+async fn existing(path: &str, seed: u8) -> ExistingEncrypted {
+    Store::open_existing_encrypted(path, &DOMAIN, T0, &keys(seed), "ee")
+        .await
+        .unwrap()
+}
+
+#[tokio::test]
+async fn a_missing_file_is_absent_and_nothing_is_created() {
+    let dir = Dir::new("ee-absent");
+    let path = dir.file("none.db");
+    assert!(matches!(
+        existing(&path, 0).await,
+        ExistingEncrypted::Absent
+    ));
+    assert!(!Path::new(&path).exists(), "nothing was created");
+}
+
+#[tokio::test]
+async fn an_encrypted_store_opens_with_its_key() {
+    let dir = Dir::new("ee-open");
+    let path = dir.file("e.db");
+    drop(
+        Store::open_encrypted(&path, T0, &keys(0), "ee")
+            .await
+            .unwrap(),
+    );
+    let ExistingEncrypted::Open(_) = existing(&path, 0).await else {
+        panic!("the right key opens the file");
+    };
+}
+
+#[tokio::test]
+async fn a_wrong_key_is_refused_and_the_file_stays_as_it_was() {
+    let dir = Dir::new("ee-wrong");
+    let path = dir.file("e.db");
+    drop(
+        Store::open_encrypted(&path, T0, &keys(0), "ee")
+            .await
+            .unwrap(),
+    );
+    let before = std::fs::read(&path).unwrap();
+    let files = names(&dir);
+    let answer = existing(&path, 7).await;
+    assert!(
+        matches!(answer, ExistingEncrypted::NotDecryptable),
+        "{answer:?}"
+    );
+    assert_eq!(std::fs::read(&path).unwrap(), before, "not a byte changed");
+    assert_eq!(
+        names(&dir),
+        files,
+        "nothing was set aside and no file appeared"
+    );
+}
+
+#[tokio::test]
+async fn a_plain_old_file_is_told_plain_and_never_encrypted_in_place() {
+    let dir = Dir::new("ee-plain");
+    let path = dir.file("p.db");
+    drop(Store::open(&path, T0).await.unwrap());
+    let before = std::fs::read(&path).unwrap();
+    let answer = existing(&path, 0).await;
+    assert!(matches!(answer, ExistingEncrypted::Plain), "{answer:?}");
+    assert_eq!(
+        std::fs::read(&path).unwrap(),
+        before,
+        "the plain file is as it was"
+    );
+}
+
+#[tokio::test]
+async fn a_file_that_is_no_store_is_not_opened() {
+    let dir = Dir::new("ee-junk");
+    let path = dir.file("j.db");
+    std::fs::write(&path, vec![0xAB_u8; 8192]).unwrap();
+    let before = std::fs::read(&path).unwrap();
+    let answer = existing(&path, 0).await;
+    assert!(
+        matches!(answer, ExistingEncrypted::NotDecryptable),
+        "{answer:?}"
+    );
+    assert_eq!(std::fs::read(&path).unwrap(), before);
+}

@@ -57,34 +57,61 @@ impl Store {
     /// Never for a broken file (that is `Broken`); the `Result` is kept for later causes (the signature is stable).
     pub async fn inspect(path: &str, domain: &Domain) -> Result<Inspect> {
         let p = Path::new(path);
-        let Ok(meta) = std::fs::symlink_metadata(p) else {
-            return Ok(Inspect::Absent);
-        };
-        let meta = if meta.file_type().is_symlink() {
-            match std::fs::metadata(p) {
-                Ok(m) => m,
-                Err(_) => {
-                    return Ok(Inspect::Broken {
-                        cause: "not-regular",
-                    });
-                }
-            }
-        } else {
-            meta
-        };
-        if !meta.is_file() {
-            return Ok(Inspect::Broken {
-                cause: "not-regular",
-            });
+        if let Some(early) = regular_file(p) {
+            return Ok(early);
         }
         if !header_ok(p) {
             return Ok(Inspect::Broken { cause: "header" });
         }
-        Ok(probe(p, domain).await)
+        Ok(probe(Builder::new_local(path), domain).await)
+    }
+
+    /// The same look at an ENCRYPTED file: no plain header is asked for (the header of an encrypted file is not the plain SQLite one),
+    /// the file is opened read-only with the key that `keys` gives for `store_name`. A key that does not fit makes the engine fail,
+    /// and that is `Broken { cause: "open" }`: the caller cannot tell a wrong key from a damaged file by this answer alone, and must
+    /// not guess (`Store::open_existing_encrypted` says it). Changes nothing; same rules for the use as `inspect`.
+    ///
+    /// # Errors
+    /// The key provider cannot give a key.
+    pub async fn inspect_encrypted(
+        path: &str,
+        domain: &Domain,
+        keys: &dyn crate::KeyProvider,
+        store_name: &str,
+    ) -> Result<Inspect> {
+        let p = Path::new(path);
+        if let Some(early) = regular_file(p) {
+            return Ok(early);
+        }
+        let builder = crate::turso::encryption::apply(Builder::new_local(path), keys, store_name)
+            .map_err(|e| super::error::Error::Unavailable(e.to_string()))?;
+        Ok(probe(builder, domain).await)
     }
 }
 
-fn header_ok(p: &Path) -> bool {
+/// `Some(answer)` where the file needs no look: it is not there, or it is not a regular file (a link is followed once).
+pub(super) fn regular_file(p: &Path) -> Option<Inspect> {
+    let Ok(meta) = std::fs::symlink_metadata(p) else {
+        return Some(Inspect::Absent);
+    };
+    let meta = if meta.file_type().is_symlink() {
+        match std::fs::metadata(p) {
+            Ok(m) => m,
+            Err(_) => {
+                return Some(Inspect::Broken {
+                    cause: "not-regular",
+                });
+            }
+        }
+    } else {
+        meta
+    };
+    (!meta.is_file()).then_some(Inspect::Broken {
+        cause: "not-regular",
+    })
+}
+
+pub(super) fn header_ok(p: &Path) -> bool {
     use std::io::Read;
     let mut head = [0_u8; 16];
     std::fs::File::open(p)
@@ -93,8 +120,7 @@ fn header_ok(p: &Path) -> bool {
         && &head == MAGIC
 }
 
-async fn probe(p: &Path, d: &Domain) -> Inspect {
-    let name = p.to_string_lossy().into_owned();
+async fn probe(builder: Builder, d: &Domain) -> Inspect {
     let prefix = d.prefix;
     let fingerprints: Vec<String> = d
         .steps
@@ -102,7 +128,7 @@ async fn probe(p: &Path, d: &Domain) -> Inspect {
         .map(super::migrate::Step::fingerprint)
         .collect();
     // A panic in the engine on a damaged copy must not take the caller down: isolate it in a task.
-    let task = tokio::spawn(async move { look(&name, prefix, &fingerprints).await });
+    let task = tokio::spawn(async move { look(builder, prefix, &fingerprints).await });
     task.await.unwrap_or(Inspect::Broken { cause: "open" })
 }
 
@@ -120,9 +146,9 @@ async fn rows(c: &Connection, sql: &str, params: Vec<Value>) -> Option<Vec<Row>>
     Some(out)
 }
 
-async fn look(path: &str, prefix: &str, prints: &[String]) -> Inspect {
+async fn look(builder: Builder, prefix: &str, prints: &[String]) -> Inspect {
     let broken = |cause| Inspect::Broken { cause };
-    let Ok(db) = Builder::new_local(path).read_only(true).build().await else {
+    let Ok(db) = builder.read_only(true).build().await else {
         return broken("open");
     };
     let Ok(c) = db.connect() else {

@@ -53,7 +53,7 @@ pub mod unit;
 pub use conn::Conn;
 pub use disk_files::DiskFiles;
 pub use error::{Error, Result};
-pub use existing::{Existing, set_aside};
+pub use existing::{Existing, ExistingEncrypted, set_aside};
 pub use id::{new_id, new_id_above};
 pub use inspect::Inspect;
 pub use migrate::Step;

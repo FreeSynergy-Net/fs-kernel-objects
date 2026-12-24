@@ -51,6 +51,68 @@ impl Store {
     }
 }
 
+/// What `Store::open_existing_encrypted` found.
+#[non_exhaustive]
+pub enum ExistingEncrypted {
+    /// The file is an encrypted store of this program that the key opens, and it is open.
+    Open(Store),
+    /// There is no file: nothing was created. (A caller that still holds a key entry for this store must NOT start a fresh one: a
+    /// lost file is not a first start.)
+    Absent,
+    /// The file is a PLAIN SQLite file (an old store from before the encryption): it is not read, not opened and never encrypted in
+    /// place; the caller sets it aside (`set_aside`) and tells the person.
+    Plain,
+    /// The file is not plain and the key does not open it: a wrong or a missing key (or a damaged first page; the answer cannot tell
+    /// them apart). Nothing was changed: the caller refuses to start and never sets the file aside on this answer alone.
+    NotDecryptable,
+    /// The key opens the file, but it is not usable for this program (newer, damaged inside, foreign): nothing was changed.
+    Unusable(Inspect),
+}
+
+impl std::fmt::Debug for ExistingEncrypted {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Open(_) => f.write_str("Open(..)"),
+            Self::Absent => f.write_str("Absent"),
+            Self::Plain => f.write_str("Plain"),
+            Self::NotDecryptable => f.write_str("NotDecryptable"),
+            Self::Unusable(i) => f.debug_tuple("Unusable").field(i).finish(),
+        }
+    }
+}
+
+impl Store {
+    /// Opens the ENCRYPTED store at `path` ONLY if it already exists, is encrypted and fits `domain`; it never creates a file and never
+    /// encrypts a plain one. The key comes only through `keys` (`store_name` names it), never as a bare value.
+    ///
+    /// # Errors
+    /// The key provider cannot give a key, or the engine's error when a file that looked usable cannot be opened.
+    pub async fn open_existing_encrypted(
+        path: &str,
+        domain: &Domain,
+        now: i64,
+        keys: &dyn crate::KeyProvider,
+        store_name: &str,
+    ) -> Result<ExistingEncrypted> {
+        let file = Path::new(path);
+        match super::inspect::regular_file(file) {
+            Some(Inspect::Absent) => return Ok(ExistingEncrypted::Absent),
+            Some(other) => return Ok(ExistingEncrypted::Unusable(other)),
+            None => {}
+        }
+        if super::inspect::header_ok(file) {
+            return Ok(ExistingEncrypted::Plain);
+        }
+        match Self::inspect_encrypted(path, domain, keys, store_name).await? {
+            Inspect::Fits { .. } => Self::open_encrypted(path, now, keys, store_name)
+                .await
+                .map(ExistingEncrypted::Open),
+            Inspect::Broken { cause: "open" } => Ok(ExistingEncrypted::NotDecryptable),
+            other => Ok(ExistingEncrypted::Unusable(other)),
+        }
+    }
+}
+
 fn named(base: &Path, n: u32) -> PathBuf {
     let mut name = base.as_os_str().to_owned();
     name.push(format!(".{ASIDE}"));

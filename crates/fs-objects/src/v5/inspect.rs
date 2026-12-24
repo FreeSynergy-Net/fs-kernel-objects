@@ -80,19 +80,27 @@ impl Store {
         store_name: &str,
     ) -> Result<Inspect> {
         let p = Path::new(path);
+        // the key first: a key that is refused (no key, a 128-bit cipher) is refused whatever the file is
+        let builder = crate::turso::encryption::apply(Builder::new_local(path), keys, store_name)
+            .map_err(|e| super::error::Error::Unavailable(e.to_string()))?;
         if let Some(early) = regular_file(p) {
             return Ok(early);
         }
-        let builder = crate::turso::encryption::apply(Builder::new_local(path), keys, store_name)
-            .map_err(|e| super::error::Error::Unavailable(e.to_string()))?;
         Ok(probe(builder, domain).await)
     }
 }
 
 /// `Some(answer)` where the file needs no look: it is not there, or it is not a regular file (a link is followed once).
 pub(super) fn regular_file(p: &Path) -> Option<Inspect> {
-    let Ok(meta) = std::fs::symlink_metadata(p) else {
-        return Some(Inspect::Absent);
+    let meta = match std::fs::symlink_metadata(p) {
+        Ok(m) => m,
+        // only "there is nothing" is Absent: any other failure (a folder that cannot be read, a name too long) is not a first start
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Some(Inspect::Absent),
+        Err(_) => {
+            return Some(Inspect::Broken {
+                cause: "not-regular",
+            });
+        }
     };
     let meta = if meta.file_type().is_symlink() {
         match std::fs::metadata(p) {
@@ -109,6 +117,11 @@ pub(super) fn regular_file(p: &Path) -> Option<Inspect> {
     (!meta.is_file()).then_some(Inspect::Broken {
         cause: "not-regular",
     })
+}
+
+/// Whether the store path is itself a link: the encrypted twin refuses one (a link can be swapped between the look and the open).
+pub(super) fn is_link(p: &Path) -> bool {
+    std::fs::symlink_metadata(p).is_ok_and(|m| m.file_type().is_symlink())
 }
 
 pub(super) fn header_ok(p: &Path) -> bool {

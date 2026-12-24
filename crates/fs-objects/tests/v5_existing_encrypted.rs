@@ -133,3 +133,52 @@ async fn a_file_that_is_no_store_is_not_opened() {
     );
     assert_eq!(std::fs::read(&path).unwrap(), before);
 }
+
+/// A 128-bit cipher is refused in the one place that applies the key to the engine (pair 1 ruling 24.12.): the open, the look and the
+/// twin all say no, and nothing is created.
+#[tokio::test]
+async fn a_128_bit_cipher_is_refused_everywhere_and_creates_nothing() {
+    let dir = Dir::new("ee-128");
+    let path = dir.file("w.db");
+    for cipher in [Cipher::Aes128Gcm, Cipher::Aegis128L] {
+        let key = EncryptionKey::new(cipher, vec![7; 16]).unwrap();
+        let weak = StaticKeyProvider::new(key);
+        assert!(
+            Store::open_encrypted(&path, T0, &weak, "ee").await.is_err(),
+            "{cipher:?} open"
+        );
+        assert!(
+            Store::inspect_encrypted(&path, &DOMAIN, &weak, "ee")
+                .await
+                .is_err(),
+            "{cipher:?} look"
+        );
+        assert!(
+            Store::open_existing_encrypted(&path, &DOMAIN, T0, &weak, "ee")
+                .await
+                .is_err(),
+            "{cipher:?} twin"
+        );
+    }
+    assert!(!Path::new(&path).exists(), "nothing was created");
+}
+
+/// The encrypted twin does not follow a link at the store path, and a name it cannot even look at is not "absent".
+#[cfg(unix)]
+#[tokio::test]
+async fn a_link_at_the_store_path_is_not_opened() {
+    let dir = Dir::new("ee-link");
+    let real = dir.file("real.db");
+    drop(
+        Store::open_encrypted(&real, T0, &keys(0), "ee")
+            .await
+            .unwrap(),
+    );
+    let link = dir.file("link.db");
+    std::os::unix::fs::symlink(&real, &link).unwrap();
+    let answer = existing(&link, 0).await;
+    assert!(
+        matches!(answer, ExistingEncrypted::Unusable(_)),
+        "{answer:?}"
+    );
+}

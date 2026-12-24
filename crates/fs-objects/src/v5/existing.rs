@@ -95,6 +95,15 @@ impl Store {
         store_name: &str,
     ) -> Result<ExistingEncrypted> {
         let file = Path::new(path);
+        // the key first: a key that is refused (no key, a 128-bit cipher) is refused whatever the file is
+        crate::turso::encryption::apply(turso::Builder::new_local(path), keys, store_name)
+            .map_err(|e| super::error::Error::Unavailable(e.to_string()))?;
+        if super::inspect::is_link(file) {
+            // no link in the encrypted twin: the file could be swapped between the look and the open
+            return Ok(ExistingEncrypted::Unusable(Inspect::Broken {
+                cause: "not-regular",
+            }));
+        }
         match super::inspect::regular_file(file) {
             Some(Inspect::Absent) => return Ok(ExistingEncrypted::Absent),
             Some(other) => return Ok(ExistingEncrypted::Unusable(other)),

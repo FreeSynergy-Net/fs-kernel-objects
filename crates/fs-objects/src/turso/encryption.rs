@@ -25,6 +25,17 @@ pub(crate) fn apply(
     store_name: &str,
 ) -> Result<turso::Builder> {
     let key = kp.key_for(store_name)?;
+    // the ONE place that decides which ciphers a store may use (pair 1 ruling 24.12.): only the 256-bit ones; this serves `open`,
+    // `open_encrypted`, `inspect_encrypted` and `open_existing_encrypted` alike
+    if !matches!(
+        key.cipher(),
+        crate::Cipher::Aes256Gcm | crate::Cipher::Aegis256
+    ) {
+        return Err(crate::Error::Key(format!(
+            "{:?} is refused for a store: use Aes256Gcm or Aegis256",
+            key.cipher()
+        )));
+    }
     let hex = key.hex();
     Ok(b.experimental_encryption(true)
         .with_encryption(turso::EncryptionOpts {

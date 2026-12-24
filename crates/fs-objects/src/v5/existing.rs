@@ -106,7 +106,13 @@ impl Store {
         if super::inspect::header_ok(file) {
             return Ok(ExistingEncrypted::Plain);
         }
+        // one identity of a REGULAR file, taken after the look (A4-K3): a link put in between has none, and on Unix none is refused
         let before = super::inspect::identity(file);
+        if cfg!(unix) && before.is_none() {
+            return Ok(ExistingEncrypted::Unusable(Inspect::Broken {
+                cause: "not-regular",
+            }));
+        }
         match Self::inspect_encrypted(path, domain, keys, store_name).await? {
             Inspect::Fits { .. } => {
                 Self::open_encrypted_same(path, now, keys, store_name, before).await
@@ -140,7 +146,8 @@ impl Store {
         Ok(ExistingEncrypted::Open(store))
     }
 
-    /// Test door of the identity rule (A4-K1): opens as `open_existing_encrypted` does, but with an identity that was taken earlier.
+    /// Test door of the identity rule (A4-K1; only with the `testing` feature, A4-K5): opens as `open_existing_encrypted` does, but with an identity that was taken earlier.
+    #[cfg(feature = "testing")]
     #[doc(hidden)]
     pub async fn open_encrypted_after_identity_for_tests(
         path: &str,
@@ -153,6 +160,7 @@ impl Store {
     }
 
     /// The identity (device, inode) of the file at `path` for the test door above.
+    #[cfg(feature = "testing")]
     #[doc(hidden)]
     #[must_use]
     pub fn file_identity_for_tests(path: &str) -> Option<(u64, u64)> {

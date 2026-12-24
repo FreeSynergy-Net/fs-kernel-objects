@@ -2,7 +2,7 @@
 //! plain old file is told as `Plain` and left as it was (never encrypted in place), the key comes only through the `KeyProvider`.
 //! Pattern: Scenario test (given a file, when it is looked at, then the typed answer and the bytes). The files live under the test
 //! target (never `/tmp`) and go away on drop.
-#![cfg(feature = "v5")]
+#![cfg(all(feature = "v5", feature = "testing"))]
 
 use std::path::{Path, PathBuf};
 
@@ -206,4 +206,25 @@ async fn a_file_that_changed_during_the_open_is_not_opened() {
             .await
             .unwrap();
     assert!(matches!(other, ExistingEncrypted::Unusable(_)), "{other:?}");
+}
+
+/// A4-K3: only a regular file has an identity: a link and a folder have none, so a link put in between is refused on Unix.
+#[cfg(unix)]
+#[tokio::test]
+async fn only_a_regular_file_has_an_identity() {
+    let dir = Dir::new("ee-identity");
+    let real = dir.file("real.db");
+    drop(
+        Store::open_encrypted(&real, T0, &keys(0), "ee")
+            .await
+            .unwrap(),
+    );
+    let link = dir.file("link.db");
+    std::os::unix::fs::symlink(&real, &link).unwrap();
+    let folder = dir.file("folder.db");
+    std::fs::create_dir(&folder).unwrap();
+    assert!(Store::file_identity_for_tests(&real).is_some());
+    assert!(Store::file_identity_for_tests(&link).is_none());
+    assert!(Store::file_identity_for_tests(&folder).is_none());
+    assert!(Store::file_identity_for_tests(&dir.file("none.db")).is_none());
 }

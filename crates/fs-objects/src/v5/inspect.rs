@@ -110,14 +110,17 @@ pub(super) fn regular_file(p: &Path) -> Option<Inspect> {
     })
 }
 
-/// The identity of the file at `p` (device and inode on Unix; `None` where the system gives none or there is no file): the same file
-/// before and after an open means the path was not swapped or removed in between (card A4-K1).
+/// The identity of the REGULAR file at `p` (device and inode on Unix; `None` for a link, a folder, no file, and on every system that
+/// gives none): the same file before and after an open means the path was not swapped or removed in between (card A4-K1). Limits (A4-K4):
+/// a swap and swap-back after the open is not seen (only an fstat of the engine's own descriptor would see it), and on Windows there is
+/// no identity (`None` on both sides), so there the check does not exist.
 pub(super) fn identity(p: &Path) -> Option<(u64, u64)> {
     #[cfg(unix)]
     {
         use std::os::unix::fs::MetadataExt;
         std::fs::symlink_metadata(p)
             .ok()
+            .filter(std::fs::Metadata::is_file)
             .map(|m| (m.dev(), m.ino()))
     }
     #[cfg(not(unix))]

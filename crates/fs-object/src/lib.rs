@@ -37,6 +37,7 @@ mod lift;
 mod marking;
 mod narrowing;
 mod object;
+mod opaque;
 mod provenance;
 mod revision;
 mod share;
@@ -66,6 +67,9 @@ pub use narrowing::{
     NarrowingRegistry,
 };
 pub use object::{Object, Planned};
+pub use opaque::{
+    BadFormatName, FormatName, MAX_OPAQUE_BYTES, MAX_OPAQUE_PARTS, OpaqueCaps, OpaqueKeep,
+};
 pub use provenance::Provenance;
 pub use revision::Revision;
 pub use share::{ShareChoices, ShareError, ShareRow, SharedView};

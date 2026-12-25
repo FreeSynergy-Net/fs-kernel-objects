@@ -4,6 +4,7 @@
 
 use std::fmt;
 
+use crate::SlotRow;
 use crate::{Kind, Marking, ObjectId, Revision};
 
 /// A record word: the one set of ways to change an object, written once for every kind.
@@ -179,6 +180,7 @@ pub struct WritePlan {
     target: ObjectId,
     revision: Revision,
     text: Option<String>,
+    rows: Vec<SlotRow>,
     marking: Marking,
 }
 
@@ -194,6 +196,7 @@ impl fmt::Debug for WritePlan {
             .field("target", &self.target)
             .field("revision", &self.revision)
             .field("text", &text)
+            .field("slot_rows", &self.rows.len())
             .finish()
     }
 }
@@ -211,8 +214,21 @@ impl WritePlan {
             target,
             revision,
             text,
+            rows: Vec::new(),
             marking,
         }
+    }
+
+    /// The same plan for a composite: it also carries the slot rows to store.
+    pub(crate) fn with_rows(mut self, rows: Vec<SlotRow>) -> Self {
+        self.rows = rows;
+        self
+    }
+
+    /// The slot rows to store for a composite (`Create`, `Change`, `Restore`); empty for a leaf object and for `Delete` and `Purge`.
+    /// A sensitive composite hands them to the door like its text: masked, never to an AI seat.
+    pub fn rows(&self) -> &[SlotRow] {
+        &self.rows
     }
 
     /// How sensitive the text of the plan is: the door masks a sensitive text and never hands it to an AI seat.

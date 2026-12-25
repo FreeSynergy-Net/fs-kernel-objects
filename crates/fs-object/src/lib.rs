@@ -23,6 +23,7 @@
 
 mod annotation;
 mod composite;
+mod composite_words;
 mod declaration;
 mod digest;
 mod envelope;
@@ -39,9 +40,10 @@ mod words;
 
 pub use annotation::{Annotation, Motivation, Target};
 pub use composite::{
-    Composite, CompositeError, CompositeKind, Held, SlotError, SlotSpec, Slots,
-    at_least_as_strict_as_its_slots,
+    Composite, CompositeError, CompositeKind, Held, RowError, SlotError, SlotRow, SlotSpec,
+    SlotValue, Slots, at_least_as_strict_as_its_slots,
 };
+pub use composite_words::{CompositePlanned, CompositeWordError};
 pub use declaration::{
     AiCeiling, Declaration, RoleName, Share, Sight, SlotRule, Widens, declaration_of,
 };

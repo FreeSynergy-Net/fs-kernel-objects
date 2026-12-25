@@ -1,5 +1,7 @@
 // A composite cannot be built around `make_from_slots`: its fields are private.
-use fs_object::{CheckToken, Composite, CompositeKind, Declared, ObjectId, Revision, SlotSpec, Slots};
+use fs_object::{
+    CheckToken, Composite, CompositeKind, Declared, ObjectId, Revision, SlotSpec, Slots,
+};
 
 struct C;
 impl Declared for C {
@@ -19,5 +21,11 @@ impl CompositeKind for C {
 }
 
 fn main() {
-    let _ = Composite::<C> { id: ObjectId::new(), revision: Revision::first(), value: String::new() };
+    let _ = Composite::<C> {
+        id: ObjectId::new(),
+        revision: Revision::first(),
+        deleted: false,
+        value: String::new(),
+        slots: Slots::new(),
+    };
 }

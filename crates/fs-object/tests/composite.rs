@@ -14,7 +14,9 @@ fn a_composite_is_made_from_checked_leaf_objects() {
         .put("phones", &leaf::<Phone>("+4930"))
         .unwrap();
     slots.put("phones", &leaf::<Phone>("+4931")).unwrap();
-    let made = Composite::<Contact>::make_from_slots(&slots).expect("a composite");
+    let made = Composite::<Contact>::make_from_slots(&slots)
+        .expect("a composite")
+        .composite;
     assert_eq!(made.text(), "Ada|+4930,+4931");
 }
 
@@ -22,7 +24,7 @@ fn a_composite_is_made_from_checked_leaf_objects() {
 fn a_required_slot_must_have_a_value_and_the_slot_rules_hold() {
     let mut slots = Slots::<Contact>::new();
     assert!(matches!(
-        Composite::<Contact>::make_from_slots(&slots),
+        Composite::<Contact>::make_from_slots(&slots).map(|p| p.composite),
         Err(CompositeError::Missing("name"))
     ));
     assert_eq!(
@@ -52,6 +54,8 @@ fn the_cross_slot_check_runs_and_a_sensitive_composite_gives_nothing_back() {
     assert!(held.problem().is_none());
     let mut ok = Slots::<Contact>::new();
     ok.put("name", &leaf::<Name>("Ada")).unwrap();
-    let made = Composite::<Contact>::make_from_slots(&ok).unwrap();
+    let made = Composite::<Contact>::make_from_slots(&ok)
+        .unwrap()
+        .composite;
     assert!(!format!("{made:?}").contains("Ada"));
 }

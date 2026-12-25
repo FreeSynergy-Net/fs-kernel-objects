@@ -2,6 +2,10 @@
 
 Open items for this repo. Done = tick the line in the same commit that does the work.
 
+- [ ] 25.12. `Object::restore_from` (and serde) REFUSE a stored text that a newer check refuses, but paper 9.5.2 says such a value stays readable as stored and is re-checked only when it changes: give the store a read form (the raw text plus the problem) before the first kind tightens its check.
+- [ ] 25.12. `Object::restore_from` is `pub`, so any crate can mint an object with any id and revision; narrow it to the store path when the guard proof (`Passed`) lands.
+- [ ] 25.12. At step 6 the store never trusts the id, revision or deleted state of a `WritePlan` without the guard proof (`Passed`); the plan names them, the proof decides.
+- [ ] 25.12. The stored slot carries the kind version (`Slot.version`): it is read but not checked yet; check it against the kind version when the first kind raises its version.
 - [ ] 21.12. Blob list alignment and envelope decision · The list of blob types allowed by the check differs from the schema (cipher files); align them and decide the AS2 envelope of the metadata before the tag
 - [ ] [no trace in this repo (checked 24.12.): the work is in the consumer repo named in the card, or the card is stale; delete when its owner confirms] 21.12. Break fixes for callers of the key type · At the next pin of the object library, callers in files, messenger examples and tests must switch to the new key and cipher API
 - [ ] 21.12. Changelog and error docs of the object library · Changelog 0.0.11 needs a blank line before the breaking paragraph and clearer wording; the encode error docs must name unknown attendee kinds; change log entries must be encoded before insert, not only relying on the transaction; types back to a tag at the bundle release

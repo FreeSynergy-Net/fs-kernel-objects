@@ -1,5 +1,6 @@
 //! Basic queries by type, context and index.
 
+use fs_object::Envelope;
 use fs_objects::*;
 use serde_json::json;
 

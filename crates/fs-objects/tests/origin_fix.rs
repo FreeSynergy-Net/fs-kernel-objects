@@ -2,6 +2,7 @@
 
 use fs_kernel_types::ChangeOrigin;
 use fs_kernel_types::{BasicValue as _, PersonArt, Reference};
+use fs_object::ObjectId;
 use fs_objects::traits::UnloggedObjects as _;
 use fs_objects::*;
 use serde_json::json;

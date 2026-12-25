@@ -2,6 +2,7 @@
 
 use async_trait::async_trait;
 use fs_kernel_types::ChangeOrigin;
+use fs_object::{ActivityId, ModelError, ObjectId};
 use fs_objects::testing::{options, owner};
 use fs_objects::*;
 use serde_json::json;

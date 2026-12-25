@@ -7,7 +7,8 @@
 use std::path::PathBuf;
 use std::result::Result;
 
-use fs_objects::{Envelope, ObjectId, Order, Query, Store, StoredObject, TursoStore};
+use fs_object::{Envelope, ObjectId};
+use fs_objects::{Order, Query, Store, StoredObject, TursoStore};
 use serde_json::Value;
 
 const ACTOR: &str = "https://local.invalid/users/owner";

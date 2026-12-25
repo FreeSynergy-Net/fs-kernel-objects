@@ -2,6 +2,7 @@
 #![allow(dead_code)]
 
 use chrono::{TimeZone, Utc};
+use fs_object::{Envelope, ObjectId};
 use fs_objects::*;
 use serde_json::json;
 

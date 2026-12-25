@@ -1,6 +1,7 @@
 //! `LargeOriginals`: the target behaviour (ignored: the Turso backend answers `Unsupported`) and the
 //! honest answer it gives today.
 
+use fs_object::ObjectId;
 use fs_objects::traits::LargeOriginals;
 use fs_objects::*;
 

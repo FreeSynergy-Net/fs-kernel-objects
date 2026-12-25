@@ -3,6 +3,7 @@
 mod common;
 
 use common::*;
+use fs_object::ObjectId;
 use fs_objects::*;
 use serde_json::json;
 

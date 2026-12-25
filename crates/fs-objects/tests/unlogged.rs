@@ -4,6 +4,7 @@ mod common;
 
 use chrono::{TimeZone, Utc};
 use common::obj;
+use fs_object::ObjectId;
 use fs_objects::traits::UnloggedObjects;
 use fs_objects::*;
 

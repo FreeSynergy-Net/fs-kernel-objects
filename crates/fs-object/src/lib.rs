@@ -1,4 +1,4 @@
-//! `fs-object-model`: the data types of the FreeSynergy object model, without a store.
+//! `fs-object`: the data types of the FreeSynergy object model, without a store.
 //!
 //! The ids ([`ObjectId`], [`ActivityId`], `UUIDv7`, ADR 0027) and the ActivityStreams 2.0 [`Envelope`]
 //! (ADR 0020). Programs and wire crates that only name an object (for example `fs-rpc`) depend on this crate and

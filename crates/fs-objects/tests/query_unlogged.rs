@@ -1,7 +1,8 @@
 //! `query_unlogged` (0.6): searches unlogged objects of the caller's types and nothing else.
 
+use fs_object::{Envelope, ObjectId};
 use fs_objects::traits::UnloggedObjects;
-use fs_objects::{Envelope, ObjectId, Query, Store, StoredObject, TursoStore};
+use fs_objects::{Query, Store, StoredObject, TursoStore};
 
 fn object(kind: &str, name: &str) -> StoredObject {
     let mut e = Envelope::new(kind, name);

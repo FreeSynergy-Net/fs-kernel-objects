@@ -1,4 +1,4 @@
-//! Data model: stored object, activity (ADR 0020, 0027, 0030, 0032). The ids and the envelope live in `fs-object-model` and are re-exported here.
+//! Data model: stored object, activity (ADR 0020, 0027, 0030, 0032). The ids and the envelope live in `fs-object` and are re-exported here.
 //!
 //! Pattern: Newtype — typed ids and values; this module only declares and re-exports.
 
@@ -10,7 +10,6 @@ mod store_id;
 mod write;
 
 pub use activity::{Activity, ActivityKind, ChangeSet};
-pub use fs_object_model::{ActivityId, DpvCategory, Envelope, ObjectId, Timestamp};
 pub use object::{Blob, IndexFields, StoredObject};
 pub use origin::By;
 pub(crate) mod origin_wire;

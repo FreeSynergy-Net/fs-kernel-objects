@@ -1,5 +1,6 @@
 //! Schema versioning and migration from 0.1.
 
+use fs_object::ObjectId;
 use fs_objects::*;
 
 mod common;

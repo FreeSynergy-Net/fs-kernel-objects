@@ -8,7 +8,7 @@ What is different here: the log is what makes undo and redo work, also after a r
 
 ## What it can do today
 
-Two packages (`fs-object-model` and `fs-objects`), from the registry `freesynergy`: `fs-objects = { version = "0.1", registry = "freesynergy" }`. A step key (`By::step_for`) acts once, but only for the same request of the same actor; anything else is `Outcome::StepReused`.
+Two packages (`fs-object` and `fs-objects`), from the registry `freesynergy`: `fs-objects = { version = "0.1", registry = "freesynergy" }`. A step key (`By::step_for`) acts once, but only for the same request of the same actor; anything else is `Outcome::StepReused`.
 
 - Store, read, query and delete objects; filter by type, context, owner and fields; order by name or time; page through results.
 - Change an object and write its log entry in one step, all or nothing.
@@ -35,8 +35,8 @@ Objects is what lets programs share the same kinds of things. It used to be call
 
 ## For developers
 
-- Workspace crates: `fs-object-model` (ids and envelope, no store) and `fs-objects` (the store). `Store` is a facade over seven small traits (`ObjectRepository`, `ObjectQuery`, `ActivityLog`, `ChangeFeed`, `UndoRedo`, `HistoryRetention`, `StoreInfo`); depend only on the one you need. First backend: `TursoStore`.
-- The shared types of the envelope live in [fs-kernel-types](https://github.com/FreeSynergy-Net/fs-kernel-types) (0.1, registry `freesynergy`). The ids and the AS2 envelope without a store are the package `fs-object-model` of this repo; `fs-objects` re-exports them.
+- Workspace crates: `fs-object` (ids and envelope, no store) and `fs-objects` (the store). `Store` is a facade over seven small traits (`ObjectRepository`, `ObjectQuery`, `ActivityLog`, `ChangeFeed`, `UndoRedo`, `HistoryRetention`, `StoreInfo`); depend only on the one you need. First backend: `TursoStore`.
+- The shared types of the envelope live in [fs-kernel-types](https://github.com/FreeSynergy-Net/fs-kernel-types) (0.1, registry `freesynergy`). The ids and the AS2 envelope without a store are the package `fs-object` of this repo; `fs-objects` re-exports them.
 - Build and test: `cargo build --workspace` and `cargo test --workspace`.
 - Design, schema and decisions: [DESIGN.md](DESIGN.md).
 - Licence: MIT OR Apache-2.0.

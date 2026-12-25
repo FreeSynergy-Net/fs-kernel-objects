@@ -43,11 +43,8 @@ pub mod v5;
 pub use crypto::{Cipher, EncryptionKey, KeyProvider, StaticKeyProvider};
 pub use error::{Error, Result};
 pub use fs_kernel_types::PersonRef;
-pub use fs_object_model::ModelError;
-pub use model::{
-    Activity, ActivityId, ActivityKind, Blob, ChangeSet, DpvCategory, Envelope, IndexFields,
-    ObjectId, StoreId, StoredObject, Timestamp,
-};
+pub(crate) use fs_object::{ActivityId, Envelope, ObjectId, Timestamp};
+pub use model::{Activity, ActivityKind, Blob, ChangeSet, IndexFields, StoreId, StoredObject};
 pub use model::{By, FieldClash, Outcome, Recorded, Write};
 pub(crate) use model::{art_word, person_from};
 pub use store::{

@@ -3,6 +3,7 @@
 
 use std::sync::Arc;
 
+use fs_object::ObjectId;
 use fs_objects::sealed::{Create, SealedError, SealedStore, lock_path};
 use fs_objects::*;
 

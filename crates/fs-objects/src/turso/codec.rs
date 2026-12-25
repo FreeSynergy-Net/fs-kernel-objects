@@ -22,7 +22,7 @@ fn owner_of(id: &Value, art: &Value) -> Result<Option<PersonRef>> {
         .ok_or_else(|| crate::Error::Backend(format!("bad owner {id}")))
 }
 
-/// The envelope of a row selected with `OBJECT_COLS`. `Envelope` is `#[non_exhaustive]` (it lives in `fs-object-model`),
+/// The envelope of a row selected with `OBJECT_COLS`. `Envelope` is `#[non_exhaustive]` (it lives in `fs-object`),
 /// so it starts from `Envelope::new` and every stored column is set over it.
 fn decode_envelope(row: &[Value], get: &dyn Fn(&str) -> Vec<String>) -> Result<Envelope> {
     let mut e = Envelope::new(text(&row[2])?, text(&row[3])?);

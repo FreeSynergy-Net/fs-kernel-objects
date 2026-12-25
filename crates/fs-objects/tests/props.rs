@@ -1,5 +1,6 @@
 //! Property tests for undo/redo and compaction invariants.
 
+use fs_object::{Envelope, ObjectId};
 use fs_objects::*;
 use proptest::prelude::*;
 use serde_json::json;

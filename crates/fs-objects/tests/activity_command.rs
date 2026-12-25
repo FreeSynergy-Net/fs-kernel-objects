@@ -2,6 +2,7 @@
 //! a write that names none leaves `None` (and so do the older rows).
 //! Pattern: Round trip over a real store in memory.
 
+use fs_object::ActivityId;
 use fs_objects::testing::{options, owner};
 use fs_objects::*;
 

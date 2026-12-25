@@ -2,6 +2,10 @@
 
 Open items for this repo. Done = tick the line in the same commit that does the work.
 
+- [ ] 25.12. One contract-wide input size bound: `Object::make` applies no limit before `Kind::check`; add ONE bound in `fs-object` as data (a kind may only lower it, never raise it) with a runtime row and a compile-fail twin; the pilot kinds email (1024 bytes) and phone (64 bytes) then keep only their lower own bounds.
+- [ ] 25.12. Sight accuracy ladder per viewer (location blur): the decision which accuracy a viewer gets, and the blurring before data leaves, is SIGHT, a sealed part of `fs-object` read by the door; the kind crate (geo point) carries only the value (position, accuracy) and never decides; a row per rung and a viewer who gets the coarsest rung by default.
+- [ ] 25.12. The record words `import` and `export` of `records.exchange@1`, the answers `Applied`, `Refused` and `Needs { fields, binding }` and the mode `probe|apply` are born in `fs-object` (import-flow paper; additive head after the first consumer). If the host serves them first, the host holds the ONE copy and it moves whole into `fs-object` in the host-dissolve wave; nothing goes into `fs-kernel-interfaces`.
+- [ ] 25.12. A masked kind (`Sensitive` or `Secret`) that declares `Sight::Everyone` contradicts itself: refuse that pair, in `declaration_of` or as a kit golden row that every kind crate carries.
 - [ ] 25.12. The composite kit (first composite kind, `fs-object-person`) runs `SlotRule::within::<Leaf>()` for EVERY slot as a kit row (a slot rule is plain data and `within` is only a call; the kit makes it a gate), or a const assertion replaces it.
 - [ ] 25.12. Door rows for the declarations: the door and guard read the compiled declaration of a kind only (never a kind name, data or the wire); an unknown `Named` role matches nobody beyond the owner; a start or kit row per installed kind: every `Named` role must exist in the installed rule set, else the host refuses to start.
 - [ ] 25.12. Every kind crate carries its golden declaration row (`declaration_of::<Kind>()` against the expected marking, sight and ceiling); a composite carries one `SlotRule::within` row per slot.

@@ -39,6 +39,7 @@ mod narrowing;
 mod object;
 mod opaque;
 mod provenance;
+mod reference;
 mod revision;
 mod share;
 mod slots;
@@ -71,6 +72,7 @@ pub use opaque::{
     BadFormatName, FormatName, MAX_OPAQUE_BYTES, MAX_OPAQUE_PARTS, OpaqueCaps, OpaqueKeep,
 };
 pub use provenance::Provenance;
+pub use reference::ReferenceSpec;
 pub use revision::Revision;
 pub use share::{ShareChoices, ShareError, ShareRow, SharedView};
 pub use slots::{RowError, SlotError, SlotRow, SlotValue, Slots};

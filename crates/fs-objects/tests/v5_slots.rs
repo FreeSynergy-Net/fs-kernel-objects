@@ -121,3 +121,50 @@ async fn the_table_refuses_a_row_with_two_values_or_none_or_a_reference_without_
     assert_eq!(count(&db, "object_slot").await, 0);
     let _ = o;
 }
+
+#[tokio::test]
+async fn a_reference_to_an_absent_trashed_or_foreign_target_reads_as_gone_and_its_row_stays() {
+    let db = store(&[]).await;
+    let target = id(T0);
+    let c = db.begin().await.unwrap();
+    let r = insert(&c, target, "address", "a", &actor(), T0).await;
+    c.finish(r).await.unwrap();
+    let reference = |id: fs_kernel_types::ObjectId, kind: &str| SlotRow {
+        slot: "home".to_owned(),
+        kind: kind.to_owned(),
+        kind_version: 1,
+        value: SlotValue::Ref {
+            id: fs_object::ObjectId::from_uuid(uuid::Uuid::from_bytes(id.0)).unwrap(),
+            kind: kind.to_owned(),
+        },
+    };
+    let live = reference(target, "address");
+    let c = db.read().await;
+    assert!(!fs_objects::v5::slots::gone(&c, &live).await.unwrap());
+    assert!(
+        fs_objects::v5::slots::gone(&c, &reference(target, "person"))
+            .await
+            .unwrap(),
+        "an object of another kind than the slot's target reads as gone"
+    );
+    assert!(
+        !fs_objects::v5::slots::gone(&c, &part("name", "name", "x"))
+            .await
+            .unwrap(),
+        "a part that is no reference is never gone"
+    );
+    drop(c);
+    let tx = db.begin().await.unwrap();
+    let r = trash(&tx, target, fs_kernel_types::Revision::read(1), T0).await;
+    tx.finish(r).await.unwrap();
+    let c = db.read().await;
+    assert!(
+        fs_objects::v5::slots::gone(&c, &live).await.unwrap(),
+        "trashed"
+    );
+    let absent = reference(id(T0 + 1), "address");
+    assert!(
+        fs_objects::v5::slots::gone(&c, &absent).await.unwrap(),
+        "absent"
+    );
+}

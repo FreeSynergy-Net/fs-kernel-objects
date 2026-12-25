@@ -126,3 +126,26 @@ pub async fn rows(c: &Conn<'_>, object: ObjectId) -> Result<Vec<SlotRow>> {
         })
         .collect()
 }
+
+/// Whether the target of a reference row reads as GONE: the object does not exist, is in the trash, or is an object of ANOTHER kind than
+/// the one the row names (all three give the same answer, so a reference never tells which). A part that is no reference is never
+/// gone. The row stays (no foreign key by design); the reader shows the slot as gone, never an error and never a value. This checks
+/// existence and kind only: the caller's own right to see the target is the reader's check (card PA-6b).
+///
+/// # Errors
+/// The engine's error.
+pub async fn gone(c: &Conn<'_>, row: &SlotRow) -> Result<bool> {
+    let SlotValue::Ref { id, kind } = &row.value else {
+        return Ok(false);
+    };
+    let found = c
+        .query(
+            "SELECT type, deleted FROM objects WHERE id = ?",
+            vec![id_value(store_id(*id))],
+        )
+        .await?;
+    Ok(match found.first() {
+        None => true,
+        Some(r) => get_text(r, 0)? != *kind || !matches!(r.get(1), Some(Value::Null) | None),
+    })
+}

@@ -27,6 +27,8 @@ pub enum SlotError {
     NotMultiple(&'static str),
     /// A stored row names a slot the kind does not declare.
     UnknownStored(String),
+    /// The slot rule is wider than the declaration of the composite it points to.
+    Wider(&'static str, crate::Widens),
     /// A stored row names another kind than the slot holds.
     WrongStoredKind {
         /// The slot.
@@ -42,6 +44,7 @@ impl fmt::Display for SlotError {
             Self::Unknown(slot) => write!(f, "no slot `{slot}`"),
             Self::WrongKind { slot, expected } => write!(f, "slot `{slot}` holds `{expected}`"),
             Self::NotMultiple(slot) => write!(f, "slot `{slot}` holds one value"),
+            Self::Wider(slot, _) => write!(f, "slot `{slot}` is wider than its target"),
             Self::UnknownStored(_) => {
                 f.write_str("a stored row names a slot the kind does not declare")
             }
@@ -105,7 +108,9 @@ impl fmt::Debug for SlotRow {
 
 /// The parts of a composite: the canonical texts of leaf objects, by slot. Debug shows names and counts, never a value.
 pub struct Slots<C: CompositeKind> {
-    parts: Vec<(&'static str, Vec<String>, Vec<u32>)>,
+    pub(crate) parts: Vec<(&'static str, Vec<String>, Vec<u32>)>,
+    /// The references of the reference slots (`reference.rs`): the slot, the target ids and the target kind's version when put.
+    pub(crate) refs: Vec<(&'static str, Vec<ObjectId>, Vec<u32>)>,
     kind: PhantomData<C>,
 }
 
@@ -113,6 +118,7 @@ impl<C: CompositeKind> Clone for Slots<C> {
     fn clone(&self) -> Self {
         Self {
             parts: self.parts.clone(),
+            refs: self.refs.clone(),
             kind: PhantomData,
         }
     }
@@ -122,6 +128,7 @@ impl<C: CompositeKind> Default for Slots<C> {
     fn default() -> Self {
         Self {
             parts: Vec::new(),
+            refs: Vec::new(),
             kind: PhantomData,
         }
     }
@@ -132,6 +139,9 @@ impl<C: CompositeKind> fmt::Debug for Slots<C> {
         let mut shown = f.debug_map();
         for (slot, texts, _) in &self.parts {
             shown.entry(slot, &texts.len());
+        }
+        for (slot, ids, _) in &self.refs {
+            shown.entry(slot, &ids.len());
         }
         shown.finish()
     }
@@ -185,7 +195,12 @@ impl<C: CompositeKind> Slots<C> {
         recheck: impl Fn(&SlotRow) -> bool,
     ) -> Result<Self, RowError> {
         let mut parts: Vec<(&'static str, Vec<String>, Vec<u32>)> = Vec::new();
+        let mut refs: Vec<(&'static str, Vec<ObjectId>, Vec<u32>)> = Vec::new();
         for (at, row) in rows.iter().enumerate() {
+            if C::REFERENCES.iter().any(|r| r.name == row.slot) {
+                crate::reference::take_row::<C>(&mut refs, row)?;
+                continue;
+            }
             let spec = C::SLOTS
                 .iter()
                 .find(|s| s.name == row.slot)
@@ -219,6 +234,7 @@ impl<C: CompositeKind> Slots<C> {
         }
         Ok(Self {
             parts,
+            refs,
             kind: PhantomData,
         })
     }
@@ -239,6 +255,7 @@ impl<C: CompositeKind> Slots<C> {
                 }
             }
         }
+        crate::reference::push_rows::<C>(&self.refs, &mut out);
         out
     }
 

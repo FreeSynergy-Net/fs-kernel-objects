@@ -29,6 +29,8 @@ pub struct SlotSpec {
 pub trait CompositeKind: Declared + Sized {
     /// The slots, in their order.
     const SLOTS: &'static [SlotSpec];
+    /// The slots that hold a REFERENCE to another composite (an address of a person), in their order; none by default.
+    const REFERENCES: &'static [crate::reference::ReferenceSpec] = &[];
     /// The places where a program may attach a narrowing (the kind registry); none by default (fail closed).
     const NARROWING_POINTS: &'static [crate::narrowing::NarrowingPoint] = &[];
     /// The parsed, trusted value of the whole.
@@ -112,6 +114,11 @@ impl<C: CompositeKind> Composite<C> {
         }
         for spec in C::SLOTS.iter().filter(|s| s.required) {
             if slots.texts(spec.name).is_empty() {
+                return Err(CompositeError::Missing(spec.name));
+            }
+        }
+        for spec in C::REFERENCES.iter().filter(|r| r.required) {
+            if slots.refs(spec.name).is_empty() {
                 return Err(CompositeError::Missing(spec.name));
             }
         }

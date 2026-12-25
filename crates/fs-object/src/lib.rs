@@ -2,7 +2,7 @@
 //!
 //! The ids ([`ObjectId`], [`ActivityId`], `UUIDv7`, ADR 0027) and the ActivityStreams 2.0 [`Envelope`]
 //! (ADR 0020). Programs and wire crates that only name an object (for example `fs-rpc`) depend on this crate and
-//! pull in no database, no runtime. The store itself is `fs-objects`, which re-exports everything here.
+//! pull in no database, no runtime. The store itself is `fs-objects`, which uses these types and does not re-export them.
 //!
 //! Pattern: Newtype + plain data — typed ids and one plain AS2 data type; the crate holds no behaviour beyond
 //! constructing and parsing them (the Facade of the store lives in `fs-objects`).

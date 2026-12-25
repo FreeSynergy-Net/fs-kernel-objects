@@ -36,7 +36,7 @@ Objects is what lets programs share the same kinds of things. It used to be call
 ## For developers
 
 - Workspace crates: `fs-object` (ids and envelope, no store) and `fs-objects` (the store). `Store` is a facade over seven small traits (`ObjectRepository`, `ObjectQuery`, `ActivityLog`, `ChangeFeed`, `UndoRedo`, `HistoryRetention`, `StoreInfo`); depend only on the one you need. First backend: `TursoStore`.
-- The shared types of the envelope live in [fs-kernel-types](https://github.com/FreeSynergy-Net/fs-kernel-types) (0.1, registry `freesynergy`). The ids and the AS2 envelope without a store are the package `fs-object` of this repo; `fs-objects` re-exports them.
+- The shared types of the envelope live in [fs-kernel-types](https://github.com/FreeSynergy-Net/fs-kernel-types) (0.1, registry `freesynergy`). The ids and the AS2 envelope without a store are the package `fs-object` of this repo; `fs-objects` does not re-export them: a program that names an id or the envelope depends on `fs-object` too.
 - Build and test: `cargo build --workspace` and `cargo test --workspace`.
 - Design, schema and decisions: [DESIGN.md](DESIGN.md).
 - Licence: MIT OR Apache-2.0.

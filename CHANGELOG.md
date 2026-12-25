@@ -3,7 +3,7 @@
 Version = tag.
 
 ## Unreleased
-- Changed (breaking; AI help, Claude Sonnet 5.5): the package `fs-object-model` is renamed `fs-object` (crate name `fs_object`): same ids, `Envelope`, `Timestamp`, `DpvCategory`, `ModelError`, nothing else changed. It becomes the base of the object contract; there is no package and no re-export under the old name. Consumers change the dependency name and the `use` path in the same wave.
+- Changed (breaking; AI help, Claude Sonnet 5.5): the package `fs-object-model` is renamed `fs-object` (crate name `fs_object`): same ids, `Envelope`, `Timestamp`, `DpvCategory`, `ModelError`, nothing else changed. BREAKING for every user of `fs-objects`: it no longer re-exports `ObjectId`, `ActivityId`, `Envelope`, `Timestamp`, `DpvCategory` and `ModelError`; a user adds `fs-object` as a dependency and changes `use fs_objects::ObjectId` (and the others) to `use fs_object::ObjectId`. It becomes the base of the object contract; there is no package and no re-export under the old name. Consumers change the dependency name and the `use` path in the same wave.
 
 ## 0.6.0
 - Changed (behaviour; AI help, Claude Sonnet 5.5): `Store::inspect`, `inspect_encrypted` and `open_existing` no longer follow a link at the store path (`Broken { cause: "not-regular" }`, as the encrypted twin already did; a caller that stores through a link must give the real path); `open_existing_encrypted` checks the identity (device and inode, Unix) of the file before and after the open and answers `Unusable(Broken { cause: "changed" })` when it differs (the identity is taken only of a regular file and, on Unix, an open without one is refused; the engine has no must-exist flag; a fresh file it made in that window is left, never deleted).

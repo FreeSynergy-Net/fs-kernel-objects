@@ -1,6 +1,6 @@
-//! Data model: stored object, activity (ADR 0020, 0027, 0030, 0032). The ids and the envelope live in `fs-object` and are re-exported here.
+//! Data model: stored object, activity (ADR 0020, 0027, 0030, 0032). The ids and the envelope live in `fs-object` and are not re-exported here.
 //!
-//! Pattern: Newtype — typed ids and values; this module only declares and re-exports.
+//! Pattern: Newtype — typed ids and values; this module only declares and re-exports its own items.
 
 mod activity;
 mod object;

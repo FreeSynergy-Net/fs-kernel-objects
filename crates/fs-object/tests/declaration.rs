@@ -55,6 +55,7 @@ fn a_kind_without_a_declaration_fails_closed() {
             marking: Marking::Open,
             sight: Sight::Owner,
             ai_ceiling: AiCeiling::None,
+            accepts: &[],
         }
     );
 }
@@ -70,6 +71,7 @@ fn the_golden_declaration_row_of_a_kind() {
             sight: Sight::Named(&[FAMILY]),
             // declared Read, but the kind is sensitive: the effective ceiling is None
             ai_ceiling: AiCeiling::None,
+            accepts: &[],
         }
     );
     assert_eq!(Phone::VERSION, 1);
@@ -136,4 +138,19 @@ fn a_slot_is_never_weaker_than_its_leaf_kind() {
         share: Share::Eligible,
     };
     assert_eq!(wider_sight.within::<Phone>(), Err(Widens::Sight));
+}
+
+/// A container kind: it names the kinds it may hold. The default of every other kind is an empty list (fail closed).
+struct Shelf;
+impl Declared for Shelf {
+    const NAME: &'static str = "shelf";
+    const VERSION: u32 = 1;
+    const ACCEPTS: &'static [&'static str] = &["book", "shelf"];
+}
+
+#[test]
+fn a_kind_accepts_nothing_unless_it_names_the_kinds() {
+    assert_eq!(declaration_of::<Phone>().accepts, &[] as &[&str]);
+    assert_eq!(declaration_of::<Colour>().accepts, &[] as &[&str]);
+    assert_eq!(declaration_of::<Shelf>().accepts, &["book", "shelf"]);
 }

@@ -11,7 +11,7 @@ use crate::v5::spec::Table;
 use crate::v5::{own, setting::tables as settings};
 
 /// Fingerprints of the steps of the store's own domain, taken BEFORE `Col::def` was drawn out of `Table::ddl`.
-const OWN: [&str; 10] = [
+const OWN: [&str; 11] = [
     "0a2bb7c0baeec7c231fe9e117768380b2447a8e6f892a13d541c7d5ef79ebf88",
     "172bae5548ed99c15885807c4d3714df4b5bbdc79db298893c29aca020cad30f",
     "e85ab7de6c18ec9bc3c3e082be9a5fa2ffc038b6287dc2592bd2313599a387bf",
@@ -22,6 +22,8 @@ const OWN: [&str; 10] = [
     "837889ff45cb4bd0f62fd63b19361c349e3284231cf52dc9c701f4547b2aaa8c",
     "19bd569bf973a32d0982a4bcd633c5f314990f855fbe9476b25415c0f61f64c8",
     "99f41ed68b34aafa937b7fb8648bb9f3673a20c4fa820884ef218c76a2040155",
+    // step 11, appended: the containment table
+    "f37804bae3fb8967b77fe4f9f38edd9c9cd56b0223a3c81daebc7167a7527bad",
 ];
 /// The same for the settings domain.
 const SETTINGS: [&str; 7] = [

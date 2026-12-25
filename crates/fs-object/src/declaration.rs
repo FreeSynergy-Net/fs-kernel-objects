@@ -106,6 +106,8 @@ pub struct Declaration {
     pub sight: Sight,
     /// How far an AI seat may go.
     pub ai_ceiling: AiCeiling,
+    /// The kind names it may contain; empty = a container of nothing (fail closed).
+    pub accepts: &'static [&'static str],
 }
 
 /// The declaration of kind `K`. The AI ceiling of a sensitive or secret kind is `None` here, whatever the kind declares: a
@@ -119,6 +121,7 @@ pub fn declaration_of<K: Declared>() -> Declaration {
         } else {
             K::AI_CEILING
         },
+        accepts: K::ACCEPTS,
     }
 }
 

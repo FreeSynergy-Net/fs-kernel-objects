@@ -14,6 +14,7 @@ mod checksum;
 pub mod codec;
 pub mod column_kind;
 pub mod conn;
+pub mod containment;
 mod disk_files;
 pub mod envelope;
 pub mod envelope_trash;

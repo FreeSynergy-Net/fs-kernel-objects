@@ -54,6 +54,9 @@ pub async fn trash(
         .checked_mul(DAY_MS)
         .and_then(|span| now.checked_add(span))
         .ok_or_else(|| invalid("setting.trash_days", "the period is too long"))?;
+    if super::containment::holds_live(c, id).await? {
+        return Err(invalid("id", "still holds objects"));
+    }
     let after = next(expected)?;
     let exp = rev_value(expected)?;
     let sql = "UPDATE objects SET rev = rev + 1, updated = ?, deleted = ?, purge_after = ? WHERE id = ? AND rev = ? AND deleted IS NULL";
@@ -82,6 +85,11 @@ pub async fn untrash(c: &Conn<'_>, id: ObjectId, now: i64) -> Result<Revision> {
     };
     if !open {
         return Err(Error::NotFound(id));
+    }
+    if let Some(up) = super::containment::container_of(c, id).await?
+        && state(c, up).await?.is_none_or(|u| u.deleted.is_some())
+    {
+        return Err(invalid("id", "its container is in the trash"));
     }
     let after = next(Revision::read(s.rev))?;
     let sql = "UPDATE objects SET rev = rev + 1, updated = ?, deleted = NULL, purge_after = NULL WHERE id = ?";

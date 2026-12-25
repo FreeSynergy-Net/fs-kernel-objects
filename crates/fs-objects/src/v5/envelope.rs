@@ -192,6 +192,9 @@ pub async fn delete_final(c: &Conn<'_>, d: &Domain, id: ObjectId) -> Result<()> 
     if s.deleted.is_none() {
         return Err(invalid("id", "not in the trash"));
     }
+    if super::containment::holds_any(c, id).await? {
+        return Err(invalid("id", "still holds objects"));
+    }
     // The dependents, then theirs, until nothing new turns up (a task with subtasks); every one leaves with its marks.
     let mut all = vec![id];
     let mut at = 0;

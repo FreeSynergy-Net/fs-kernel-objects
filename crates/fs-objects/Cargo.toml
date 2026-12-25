@@ -14,7 +14,7 @@ default = ["v5"]
 # Helpers for the tests of fs-objects and of the programs that embed it (`testing::owner()`).
 testing = []
 # The v5 typed-table layer (docs/v5-draft.md); v4 users do not pull in its OS-randomness dependency.
-v5 = ["dep:getrandom", "dep:tempfile"]
+v5 = ["dep:getrandom", "dep:tempfile", "dep:fracindex"]
 
 [dependencies]
 # Shared basic types (ADR 0085, draft rule R13): no second copy of the time, person or id types here. Required since schema 5 (the owner of every change is a `PersonRef`).
@@ -37,6 +37,8 @@ base64 = "0.22"
 thiserror = "2"
 unicode-normalization = "0.1"
 sha2 = "0.11.0"
+# The sparse order key of the "contained in" relation: the same crate the board and the planning module use.
+fracindex = { version = "0.4", optional = true }
 # The free room of the folder a snapshot goes to, the same call on every platform (no own statvfs/Windows code).
 fs4 = { version = "1", default-features = false, features = ["sync"] }
 

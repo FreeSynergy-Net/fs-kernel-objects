@@ -139,3 +139,26 @@ pub const ALL: [Table; 9] = [
     OBJECT_ORIGINAL,
     OBJECT_ORIGIN,
 ];
+
+/// Where an object is contained ("contained in"): one row per CONTAINED object, so `child` as the primary key IS the rule "exactly one
+/// container". `parent` is the container (no row, or `parent` NULL = at the top). `order_key` is the sparse order key among the siblings
+/// (a fractional index in lower-case hex: inserting between two siblings writes one row, never renumbers). The row follows its child: the
+/// final delete of the child removes it by cascade; a container that still holds rows is not deleted (checked by the store). Created by
+/// step 11; not part of [`ALL`].
+pub const OBJECT_CONTAINMENT: Table = Table {
+    name: "object_containment",
+    cols: &[
+        Col::req("child", Ref),
+        Col::opt("parent", Ref),
+        Col::req("order_key", Text),
+    ],
+    constraints: &[
+        "PRIMARY KEY (child)",
+        "FOREIGN KEY (child) REFERENCES objects(id) ON DELETE CASCADE",
+        "FOREIGN KEY (parent) REFERENCES objects(id)",
+        "CHECK (parent IS NULL OR parent <> child)",
+    ],
+    indexes: &[
+        "CREATE INDEX IF NOT EXISTS object_containment_parent ON object_containment (parent, order_key, child)",
+    ],
+};

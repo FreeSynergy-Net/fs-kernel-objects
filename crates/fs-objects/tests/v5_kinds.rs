@@ -34,7 +34,7 @@ fn the_kind_words_are_the_thirteen_as2_names_and_round_trip() {
 #[test]
 fn steps_one_to_three_keep_their_fingerprints_and_the_new_ones_are_appended() {
     let prints: Vec<String> = steps().iter().map(Step::fingerprint).collect();
-    assert_eq!(prints.len(), 10);
+    assert_eq!(prints.len(), 11);
     assert_eq!(
         &prints[..3],
         &[

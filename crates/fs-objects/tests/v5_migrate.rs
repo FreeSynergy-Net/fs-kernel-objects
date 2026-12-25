@@ -84,6 +84,7 @@ async fn adr_0086(s: &Store) {
         "context",
         "in_reply_to",
         "describes",
+        "value_ref",
         "target",
         "object_id",
     ];

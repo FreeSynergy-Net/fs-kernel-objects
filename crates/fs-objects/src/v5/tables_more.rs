@@ -162,3 +162,35 @@ pub const OBJECT_CONTAINMENT: Table = Table {
         "CREATE INDEX IF NOT EXISTS object_containment_parent ON object_containment (parent, order_key, child)",
     ],
 };
+
+/// The parts of a composite object, one row per value: the slot, the leaf kind (name and version) and ONE value column, fixed by the
+/// declared storage kind of the leaf, never guessed from the value (`value_text` for a leaf whose storage is text, `value_ref` with
+/// `value_ref_kind` for a reference to another object; whole number, decimal, instant and flag columns are ADDED when the first leaf
+/// that needs one arrives, which needs no migration). `ord` keeps the order of the parts across slots, `seq` the order inside a slot.
+/// The canonical text of the whole is computed from these rows and never stored. The rows follow their object: the final delete
+/// removes them by cascade. A reference has no foreign key: the target may be gone, and the slot then reads as gone. Created by step 12;
+/// not part of [`ALL`].
+pub const OBJECT_SLOT: Table = Table {
+    name: "object_slot",
+    cols: &[
+        Col::req("object", Ref),
+        Col::req("slot", Text),
+        Col::req("seq", Int),
+        Col::req("ord", Int),
+        Col::req("kind", Text),
+        Col::req("kind_version", Int),
+        Col::opt("value_text", Text),
+        Col::opt("value_ref", Ref),
+        Col::opt("value_ref_kind", Text),
+    ],
+    constraints: &[
+        "PRIMARY KEY (object, slot, seq)",
+        FK_OBJECT,
+        "CHECK ((value_text IS NULL) <> (value_ref IS NULL))",
+        "CHECK ((value_ref IS NULL) = (value_ref_kind IS NULL))",
+    ],
+    indexes: &[
+        "CREATE INDEX IF NOT EXISTS object_slot_ord ON object_slot (object, ord)",
+        "CREATE INDEX IF NOT EXISTS object_slot_ref ON object_slot (value_ref)",
+    ],
+};

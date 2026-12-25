@@ -29,14 +29,22 @@ async fn run(s: &Store, sql: &str) {
 async fn a_clean_store_has_no_findings() {
     let s = store(&[]).await;
     let found = rules(&s).await;
-    // The demo domain has one REF column without a foreign key (demo_cut.note): the only finding.
+    // Two REF columns have no foreign key by design: demo_cut.note (the demo domain) and object_slot.value_ref (a reference part of
+    // a composite may point at an object that is gone, and the slot then reads as gone): the only findings.
     assert_eq!(
         found,
-        vec![(
-            Rule::MissingForeignKey,
-            "demo_cut".into(),
-            Some("note".into())
-        )]
+        vec![
+            (
+                Rule::MissingForeignKey,
+                "demo_cut".into(),
+                Some("note".into())
+            ),
+            (
+                Rule::MissingForeignKey,
+                "object_slot".into(),
+                Some("value_ref".into())
+            ),
+        ]
     );
 }
 

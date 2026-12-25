@@ -40,6 +40,7 @@ pub mod registry;
 pub mod registry_rows;
 pub mod schema;
 pub mod setting;
+pub mod slots;
 pub mod spec;
 pub mod stamp;
 pub mod store;

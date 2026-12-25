@@ -1,0 +1,15 @@
+error[E0451]: fields `id`, `revision`, `deleted`, `value` and `kind` of struct `Object` are private
+  --> tests/ui/object_literal.rs:20:9
+   |
+19 |     let _ = Object::<K> {
+   |             ----------- in this type
+20 |         id: ObjectId::new(),
+   |         ^^ private field
+21 |         revision: Revision::first(),
+   |         ^^^^^^^^ private field
+22 |         deleted: false,
+   |         ^^^^^^^ private field
+23 |         value: String::new(),
+   |         ^^^^^ private field
+24 |         kind: std::marker::PhantomData,
+   |         ^^^^ private field

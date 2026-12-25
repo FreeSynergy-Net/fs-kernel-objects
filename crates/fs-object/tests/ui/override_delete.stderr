@@ -1,0 +1,7 @@
+error[E0407]: method `delete` is not a member of trait `Kind`
+  --> tests/ui/override_delete.rs:16:5
+   |
+16 | /     fn delete(object: &Object<Self>) {
+17 | |         let _ = object;
+18 | |     }
+   | |_____^ not a member of trait `Kind`

@@ -1,0 +1,5 @@
+error[E0451]: field `_private` of struct `CheckToken` is private
+  --> tests/ui/outside_calls_check.rs:19:30
+   |
+19 |     let token = CheckToken { _private: () };
+   |                              ^^^^^^^^ private field

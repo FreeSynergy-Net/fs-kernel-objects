@@ -2,6 +2,10 @@
 
 Version = tag.
 
+## Unreleased
+- Added (additive; AI help, Claude Sonnet 5.5): the first part of the object contract in `fs-object`. `Kind` (name, version, parsed value, problem, `check`, `text`), the sealed `CheckToken` (a kind implements `check`, but no code outside the crate can call it: the token cannot be built), `Object<K>` (private fields, no `Default`; made only by `Object::make`, read back only by `Object::restore_from` or serde, both of which run the check), `Revision`, the record words `Word` (create, change, delete, restore, purge) as inherent methods of `Object` (a kind cannot override them) that return a `Planned` with a `WritePlan` and touch NO store (a store write without the guard proof stays in the host until the guard step), and `Refused`/`WordError`. A stored `Revision` of 0 is refused. Tests: runtime rows (`tests/contract.rs`) and compile-fail rows with their `.stderr` (`tests/sealed.rs`, trybuild pinned with `=`; a toolchain bump regenerates the `.stderr` files in the same head).
+- Changed (internal): `docs/v5-entwurf.md` is renamed `docs/v5-draft.md`.
+
 ## 0.7.0
 - Changed (breaking; AI help, Claude Sonnet 5.5): the package `fs-object-model` is renamed `fs-object` (crate name `fs_object`): same ids, `Envelope`, `Timestamp`, `DpvCategory`, `ModelError`, nothing else changed. BREAKING for every user of `fs-objects`: it no longer re-exports `ObjectId`, `ActivityId`, `Envelope`, `Timestamp`, `DpvCategory` and `ModelError`; a user adds `fs-object` as a dependency and changes `use fs_objects::ObjectId` (and the others) to `use fs_object::ObjectId`. It becomes the base of the object contract; there is no package and no re-export under the old name. Consumers change the dependency name and the `use` path in the same wave.
 

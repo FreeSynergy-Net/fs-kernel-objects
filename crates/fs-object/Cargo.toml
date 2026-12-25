@@ -21,3 +21,5 @@ uuid = { version = "1", default-features = false, features = ["js"] }
 
 [dev-dependencies]
 serde_json = "1"
+# Exception to the "no =" rule (named, A4): the compile-fail rows keep their .stderr, a toolchain bump regenerates them in the same head.
+trybuild = "=1.0.128"

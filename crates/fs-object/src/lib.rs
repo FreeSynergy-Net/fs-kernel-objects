@@ -4,8 +4,14 @@
 //! (ADR 0020). Programs and wire crates that only name an object (for example `fs-rpc`) depend on this crate and
 //! pull in no database, no runtime. The store itself is `fs-objects`, which uses these types and does not re-export them.
 //!
-//! Pattern: Newtype + plain data — typed ids and one plain AS2 data type; the crate holds no behaviour beyond
-//! constructing and parsing them (the Facade of the store lives in `fs-objects`).
+//! The object contract (additive since 0.7.1): a [`Kind`] brings a name, a version and a built-in check; an [`Object`]
+//! is made only through [`Object::make`] (or read back through [`Object::restore_from`] and serde, which run the
+//! check again), and the record words ([`Word`]: create, change, delete, restore, purge) are inherent methods of
+//! `Object` that return a [`WritePlan`] and touch no store. The check is sealed by a [`CheckToken`] that only the
+//! contract can build. The rules of rights, sight, history and lock are sealed parts that arrive in later steps.
+//!
+//! Pattern: Newtype + plain data for the ids and the envelope; Smart constructor + sealed Template method for the
+//! contract (a kind implements the check, only the contract calls it).
 
 #![deny(missing_docs)]
 #![warn(clippy::pedantic)]
@@ -18,7 +24,15 @@
 mod envelope;
 mod error;
 mod ids;
+mod kind;
+mod object;
+mod revision;
+mod words;
 
 pub use envelope::{DpvCategory, Envelope, Timestamp};
 pub use error::{ModelError, Result};
 pub use ids::{ActivityId, ObjectId};
+pub use kind::{CheckToken, Kind};
+pub use object::{Object, Planned};
+pub use revision::Revision;
+pub use words::{Refused, Word, WordError, WritePlan};

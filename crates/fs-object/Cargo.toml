@@ -13,6 +13,7 @@ publish = ["freesynergy"]
 serde = { version = "1", features = ["derive"] }
 uuid = { version = "1", features = ["v7", "serde"] }
 chrono = { version = "0.4", default-features = false, features = ["std", "clock", "serde"] }
+sha2 = "0.11.0"
 
 # Browser only (wasm32-unknown-unknown): ids get their random bytes from Web Crypto (`globalThis.crypto.getRandomValues`).
 # No weak fallback: without it the call panics. No effect on other targets.

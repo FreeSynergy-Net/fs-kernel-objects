@@ -21,17 +21,23 @@
     clippy::module_name_repetitions
 )]
 
+mod annotation;
 mod composite;
 mod declaration;
+mod digest;
 mod envelope;
 mod error;
 mod ids;
 mod kind;
+mod lens;
+mod lift;
 mod marking;
 mod object;
+mod provenance;
 mod revision;
 mod words;
 
+pub use annotation::{Annotation, Motivation, Target};
 pub use composite::{
     Composite, CompositeError, CompositeKind, Held, SlotError, SlotSpec, Slots,
     at_least_as_strict_as_its_slots,
@@ -39,11 +45,15 @@ pub use composite::{
 pub use declaration::{
     AiCeiling, Declaration, RoleName, Share, Sight, SlotRule, Widens, declaration_of,
 };
+pub use digest::{BadDigest, BlockDigest, BlockDigestError, BlockParts, block_digest};
 pub use envelope::{DpvCategory, Envelope, Timestamp};
 pub use error::{ModelError, Result};
 pub use ids::{ActivityId, ObjectId};
 pub use kind::{CheckToken, Declared, Kind};
+pub use lens::{Lens, round_trip_holds};
+pub use lift::{Acting, Lift, PutBack, PutBackError};
 pub use marking::Marking;
 pub use object::{Object, Planned};
+pub use provenance::Provenance;
 pub use revision::Revision;
 pub use words::{MakeError, Refusal, Refused, Word, WordError, WritePlan};

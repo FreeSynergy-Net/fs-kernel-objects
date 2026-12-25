@@ -1,4 +1,4 @@
-//! What the embedded engine (turso 0.8.3) can do that the v5 draft (`docs/v5-entwurf.md`, requirement R5) relies on.
+//! What the embedded engine (turso 0.8.3) can do that the v5 draft (`docs/v5-draft.md`, requirement R5) relies on.
 //!
 //! Not a feature test of fs-objects: each probe runs plain SQL on a scratch connection and asserts what the
 //! engine did when this was written. If the engine changes and a probe flips, the draft's table in section 8

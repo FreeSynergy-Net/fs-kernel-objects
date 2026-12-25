@@ -1,4 +1,4 @@
-//! Migrator probe for the v5 draft (`docs/v5-entwurf.md` section 7 step 6, case (b)): the v4 rows "log purged, then
+//! Migrator probe for the v5 draft (`docs/v5-draft.md` section 7 step 6, case (b)): the v4 rows "log purged, then
 //! deleted" are recognized by one `SELECT`; the `redacted` activities are not copied (the v5 FK refuses them) and are
 //! only counted for the report. Turso 0.8.3, in-memory. The migrator itself does not exist yet: this pins the rule.
 

@@ -1,4 +1,4 @@
-//! The v5 typed-table layer (`docs/v5-entwurf.md`): what every program needs before it has a table of its own.
+//! The v5 typed-table layer (`docs/v5-draft.md`): what every program needs before it has a table of its own.
 //!
 //! Pattern: Facade over a small registry: a program reports its table family ([`Domain`]: prefix, schema version as
 //! the number of steps, ordered migration [`Step`]s) and gets a [`Store`] with a transaction guard ([`Conn`]),

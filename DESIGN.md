@@ -48,7 +48,7 @@ for the same concrete type in one scope (calls become ambiguous); use `dyn Objec
 
 ## State
 
-Version 0.1.1 (schema version 6; the v5 layer is its own). Two packages: `fs-object` (`ObjectId`, `ActivityId`, `Timestamp`, `DpvCategory`, `Envelope`, `ModelError`; no store, no runtime; Pattern: Newtype + plain data) and `fs-objects` (the store; it does not re-export the items of `fs-object`: a user depends on `fs-object` itself). `StoreId` stays in `fs-objects`: only the backends make one (`generate` is crate-private) and no wire crate needs it.
+Version 0.7.0 (schema version 6; the v5 layer is its own). Two packages: `fs-object` (`ObjectId`, `ActivityId`, `Timestamp`, `DpvCategory`, `Envelope`, `ModelError`; no store, no runtime; Pattern: Newtype + plain data) and `fs-objects` (the store; it does not re-export the items of `fs-object`: a user depends on `fs-object` itself). `StoreId` stays in `fs-objects`: only the backends make one (`generate` is crate-private) and no wire crate needs it.
 
 | Area | State |
 |---|---|
@@ -287,7 +287,7 @@ threads; it fails with "database is locked" without the retry).
 
 ## Schema v5 (draft)
 
-* `docs/v5-entwurf.md` (2026-11-16, draft, no code): typed tables instead of JSON `content` (ADR 0086), the requirement list of the first user (fs-calendars) and the second (fs-tasks), the migration sketch v4 -> v5, and what the embedded engine can do (`tests/v5_probe.rs`). The reviewed draft is built step by step in `src/v5/` (see below).
+* `docs/v5-draft.md` (2026-11-16, draft, no code): typed tables instead of JSON `content` (ADR 0086), the requirement list of the first user (fs-calendars) and the second (fs-tasks), the migration sketch v4 -> v5, and what the embedded engine can do (`tests/v5_probe.rs`). The reviewed draft is built step by step in `src/v5/` (see below).
 
 ### v5 layer, step L1 (state v0.0.3; the tag follows through the strategy; feature `v5` is off by default)
 

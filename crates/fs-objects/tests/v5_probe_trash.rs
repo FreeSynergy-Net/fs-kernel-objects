@@ -1,4 +1,4 @@
-//! Fourth set of engine probes for the v5 draft (`docs/v5-entwurf.md`, R4 and 2.1): log purge versus final delete,
+//! Fourth set of engine probes for the v5 draft (`docs/v5-draft.md`, R4 and 2.1): log purge versus final delete,
 //! the trash CHECK, the lower-case hex CHECK of `sha256`, v4 cases of the migration. Turso 0.8.3.
 
 use turso::{Builder, Connection, Value};

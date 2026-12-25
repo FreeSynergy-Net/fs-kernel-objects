@@ -1,4 +1,4 @@
-//! Third set of engine probes for the v5 draft (`docs/v5-entwurf.md`, R4 and 2.1): REPLACE and cascade, activity of a
+//! Third set of engine probes for the v5 draft (`docs/v5-draft.md`, R4 and 2.1): REPLACE and cascade, activity of a
 //! v4 row that was deleted but not purged, NaN in a REAL column. Plain SQL on scratch connections, turso 0.8.3.
 
 use turso::{Builder, Connection, Value};

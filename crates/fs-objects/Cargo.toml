@@ -13,7 +13,7 @@ publish = ["freesynergy"]
 default = ["v5"]
 # Helpers for the tests of fs-objects and of the programs that embed it (`testing::owner()`).
 testing = []
-# The v5 typed-table layer (docs/v5-entwurf.md); v4 users do not pull in its OS-randomness dependency.
+# The v5 typed-table layer (docs/v5-draft.md); v4 users do not pull in its OS-randomness dependency.
 v5 = ["dep:getrandom", "dep:tempfile"]
 
 [dependencies]

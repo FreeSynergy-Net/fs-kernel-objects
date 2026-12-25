@@ -1,4 +1,4 @@
-//! Second set of engine probes for the v5 draft (`docs/v5-entwurf.md`, section 8): the shapes the real schema uses
+//! Second set of engine probes for the v5 draft (`docs/v5-draft.md`, section 8): the shapes the real schema uses
 //! (TEXT keys, self-referencing keys, cascades over several levels, a second connection, STRICT together with
 //! CHECK + FK + partial index, rollback after an error). Plain SQL on scratch connections, turso 0.8.3.
 

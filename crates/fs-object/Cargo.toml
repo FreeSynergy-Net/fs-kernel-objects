@@ -8,6 +8,10 @@ repository.workspace = true
 rust-version.workspace = true
 publish = ["freesynergy"]
 
+[features]
+# The door's proofs (`DoorProof`, `InPerson`, `StoreProof`) can be minted only with this feature: a gate, not the type system. Never default; only the object host enables it in a release build (the doors check reads every manifest and the resolved features).
+door-mint = []
+
 [dependencies]
 # No store, no runtime, no database: only the data types and their JSON names.
 serde = { version = "1", features = ["derive"] }
@@ -21,6 +25,8 @@ sha2 = "0.11.0"
 uuid = { version = "1", default-features = false, features = ["js"] }
 
 [dev-dependencies]
+# The tests of this crate act as the door: the self dependency enables the mint feature for them only.
+fs-object = { path = ".", features = ["door-mint"] }
 serde_json = "1"
 # A named exception to the "no =" rule: the compile-fail rows keep their .stderr files, which pin the exact compiler message; a floating version would change them without a head. A toolchain bump regenerates and reviews them in the same head.
 trybuild = "=1.0.128"

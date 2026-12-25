@@ -6,7 +6,8 @@
 
 use std::fmt;
 
-use crate::composite::{Composite, CompositeError, CompositeKind, Slots};
+use crate::composite::{Composite, CompositeError, CompositeKind};
+use crate::slots::Slots;
 use crate::words::{Refused, Word, WritePlan};
 use crate::{ObjectId, Revision};
 

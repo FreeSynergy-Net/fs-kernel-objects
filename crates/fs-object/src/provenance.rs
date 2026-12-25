@@ -5,7 +5,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::{BlockDigest, Lift, ObjectId, Timestamp};
+use crate::{ActorId, BlockDigest, Lift, ObjectId, Timestamp};
 
 /// The origin of a copied block.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -17,7 +17,7 @@ pub struct Provenance {
     /// The version of the block that was copied.
     pub version: BlockDigest,
     /// Who copied it.
-    pub who: String,
+    pub who: ActorId,
     /// When it was copied.
     pub at: Timestamp,
 }
@@ -25,12 +25,12 @@ pub struct Provenance {
 impl Lift {
     /// The provenance of a copy of this lift made now by `who`. The copy is a new object with its own id; this lift is not used
     /// again for it and the copy cannot be put back.
-    pub fn provenance(&self, who: impl Into<String>, at: Timestamp) -> Provenance {
+    pub fn provenance(&self, who: ActorId, at: Timestamp) -> Provenance {
         Provenance {
             source_home: self.home(),
             source_block: self.block().to_owned(),
             version: *self.expect(),
-            who: who.into(),
+            who,
             at,
         }
     }

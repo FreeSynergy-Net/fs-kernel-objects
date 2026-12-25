@@ -12,4 +12,10 @@ fn the_sealed_parts_hold() {
     rows.compile_fail("tests/ui/override_delete.rs");
     rows.compile_fail("tests/ui/bad_role_name.rs");
     rows.compile_fail("tests/ui/composite_literal.rs");
+    rows.compile_fail("tests/ui/declaration_literal.rs");
+    rows.compile_fail("tests/ui/seat_literal.rs");
+    rows.compile_fail("tests/ui/person_without_in_person.rs");
+    rows.compile_fail("tests/ui/proof_clone.rs");
+    rows.compile_fail("tests/ui/annotation_deserialize.rs");
+    rows.compile_fail("tests/ui/accept_twice.rs");
 }

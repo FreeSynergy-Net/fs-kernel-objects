@@ -21,11 +21,13 @@
     clippy::module_name_repetitions
 )]
 
+mod actor;
 mod annotation;
 mod composite;
 mod composite_words;
 mod declaration;
 mod digest;
+mod door;
 mod envelope;
 mod error;
 mod ids;
@@ -36,26 +38,29 @@ mod marking;
 mod object;
 mod provenance;
 mod revision;
+mod slots;
 mod words;
 
-pub use annotation::{Annotation, Motivation, Target};
+pub use actor::ActorId;
+pub use annotation::{Annotation, AnnotationParts, Motivation, StoredAnnotation, Target};
 pub use composite::{
-    Composite, CompositeError, CompositeKind, Held, RowError, SlotError, SlotRow, SlotSpec,
-    SlotValue, Slots, at_least_as_strict_as_its_slots,
+    Composite, CompositeError, CompositeKind, Held, SlotSpec, at_least_as_strict_as_its_slots,
 };
 pub use composite_words::{CompositePlanned, CompositeWordError};
 pub use declaration::{
     AiCeiling, Declaration, RoleName, Share, Sight, SlotRule, Widens, declaration_of,
 };
 pub use digest::{BadDigest, BlockDigest, BlockDigestError, BlockParts, block_digest};
+pub use door::{Acting, DoorProof, InPerson, Seat, StoreProof};
 pub use envelope::{DpvCategory, Envelope, Timestamp};
 pub use error::{ModelError, Result};
 pub use ids::{ActivityId, ObjectId};
 pub use kind::{CheckToken, Declared, Kind};
 pub use lens::{Lens, round_trip_holds};
-pub use lift::{Acting, Lift, PutBack, PutBackError};
+pub use lift::{Lift, PutBack, PutBackError};
 pub use marking::Marking;
 pub use object::{Object, Planned};
 pub use provenance::Provenance;
 pub use revision::Revision;
+pub use slots::{RowError, SlotError, SlotRow, SlotValue, Slots};
 pub use words::{MakeError, Refusal, Refused, Word, WordError, WritePlan};

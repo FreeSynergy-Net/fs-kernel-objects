@@ -1,0 +1,5 @@
+error[E0599]: no method named `clone` found for struct `DoorProof` in the current scope
+ --> tests/ui/proof_clone.rs:6:24
+  |
+6 |     let _again = proof.clone();
+  |                        ^^^^^ method not found in `DoorProof`

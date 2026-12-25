@@ -98,7 +98,11 @@ pub enum Share {
 }
 
 /// The declaration of one kind, as the door reads it: the golden row of a kind compares it with its expected value.
+///
+/// `#[non_exhaustive]` with readable fields: a later field never breaks a golden row, because the row builds the expected value with
+/// [`Declaration::new`] (and [`Declaration::with_accepts`]). RULE: every later field has a fail-closed default, so adding one is additive.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[non_exhaustive]
 pub struct Declaration {
     /// How sensitive the value is.
     pub marking: Marking,
@@ -108,6 +112,25 @@ pub struct Declaration {
     pub ai_ceiling: AiCeiling,
     /// The kind names it may contain; empty = a container of nothing (fail closed).
     pub accepts: &'static [&'static str],
+}
+
+impl Declaration {
+    /// The declaration of a kind that holds nothing: `accepts` is empty (fail closed).
+    pub const fn new(marking: Marking, sight: Sight, ai_ceiling: AiCeiling) -> Self {
+        Self {
+            marking,
+            sight,
+            ai_ceiling,
+            accepts: &[],
+        }
+    }
+
+    /// The same declaration of a container, naming the kinds it may hold.
+    #[must_use]
+    pub const fn with_accepts(mut self, accepts: &'static [&'static str]) -> Self {
+        self.accepts = accepts;
+        self
+    }
 }
 
 /// The declaration of kind `K`. The AI ceiling of a sensitive or secret kind is `None` here, whatever the kind declares: a

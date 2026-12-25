@@ -1,0 +1,9 @@
+error[E0451]: fields `actor`, `acting`, `run`, `home` and `may_write_home` of struct `Seat` are private
+ --> tests/ui/seat_literal.rs:7:20
+  |
+7 |     let _ = Seat { actor, acting: Acting::Person, run: None, home, may_write_home: true };
+  |                    ^^^^^  ^^^^^^                  ^^^        ^^^^  ^^^^^^^^^^^^^^ private field
+  |                    |      |                       |          |
+  |                    |      |                       |          private field
+  |                    |      private field           private field
+  |                    private field

@@ -51,12 +51,7 @@ impl Kind for Colour {
 fn a_kind_without_a_declaration_fails_closed() {
     assert_eq!(
         declaration_of::<Digits>(),
-        Declaration {
-            marking: Marking::Open,
-            sight: Sight::Owner,
-            ai_ceiling: AiCeiling::None,
-            accepts: &[],
-        }
+        Declaration::new(Marking::Open, Sight::Owner, AiCeiling::None)
     );
 }
 
@@ -66,13 +61,7 @@ fn a_kind_without_a_declaration_fails_closed() {
 fn the_golden_declaration_row_of_a_kind() {
     assert_eq!(
         declaration_of::<Phone>(),
-        Declaration {
-            marking: Marking::Sensitive,
-            sight: Sight::Named(&[FAMILY]),
-            // declared Read, but the kind is sensitive: the effective ceiling is None
-            ai_ceiling: AiCeiling::None,
-            accepts: &[],
-        }
+        Declaration::new(Marking::Sensitive, Sight::Named(&[FAMILY]), AiCeiling::None)
     );
     assert_eq!(Phone::VERSION, 1);
     assert_eq!(declaration_of::<Colour>().ai_ceiling, AiCeiling::Read);
@@ -153,4 +142,9 @@ fn a_kind_accepts_nothing_unless_it_names_the_kinds() {
     assert_eq!(declaration_of::<Phone>().accepts, &[] as &[&str]);
     assert_eq!(declaration_of::<Colour>().accepts, &[] as &[&str]);
     assert_eq!(declaration_of::<Shelf>().accepts, &["book", "shelf"]);
+    assert_eq!(
+        declaration_of::<Shelf>(),
+        Declaration::new(Marking::Open, Sight::Owner, AiCeiling::None)
+            .with_accepts(&["book", "shelf"])
+    );
 }

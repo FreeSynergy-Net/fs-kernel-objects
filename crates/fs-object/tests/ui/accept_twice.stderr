@@ -1,0 +1,15 @@
+error[E0382]: use of moved value: `note`
+  --> tests/ui/accept_twice.rs:11:19
+   |
+ 9 |     let note = Annotation::propose(&seat, "b".into(), digest, "x".into()).unwrap();
+   |         ---- move occurs because `note` has type `Annotation`, which does not implement the `Copy` trait
+10 |     let _first = note.accept(&seat, &digest);
+   |                       ---------------------- `note` moved due to this method call
+11 |     let _second = note.accept(&seat, &digest);
+   |                   ^^^^ value used here after move
+   |
+note: `fs_object::Annotation::accept` takes ownership of the receiver `self`, which moves `note`
+  --> src/annotation.rs
+   |
+   |     pub fn accept(self, seat: &Seat, current: &BlockDigest) -> Result<PutBack, PutBackError> {
+   |                   ^^^^

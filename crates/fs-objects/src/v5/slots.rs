@@ -7,7 +7,7 @@
 //! again and never repaired. A reference has no foreign key: a deleted target leaves the slot reading as gone.
 
 use fs_kernel_types::ObjectId;
-use fs_object::{SlotRow, SlotValue};
+use fs_object::{SlotRow, SlotValue, Word, WritePlan};
 use turso::Value;
 use uuid::Uuid;
 
@@ -28,8 +28,22 @@ fn contract_id(id: ObjectId) -> Result<fs_object::ObjectId> {
     fs_object::ObjectId::from_uuid(Uuid::from_bytes(id.0)).map_err(|_| damaged("slot reference"))
 }
 
+/// Write the parts a plan of the record words asks for, inside the transaction of the record write. THE rule, in one place:
+/// `Create`, `Change` and `Restore` carry the parts and replace the stored ones; a soft `Delete` touches NOTHING (the parts stay, so
+/// a `Restore` finds them and rebuilds the same slots); `Purge` clears them; the final delete of the record removes them by cascade.
+///
+/// # Errors
+/// As [`replace`] and [`clear`].
+pub async fn apply(c: &Conn<'_>, object: ObjectId, plan: &WritePlan) -> Result<()> {
+    match plan.word() {
+        Word::Delete => Ok(()),
+        Word::Purge => clear(c, object).await,
+        _ => replace(c, object, plan.rows()).await,
+    }
+}
+
 /// Replace the parts of `object` by `rows` (in the order given). Told inside the transaction of the record write; an empty list
-/// clears them (`Delete` and `Purge` plans carry none).
+/// clears them. Do not call it for a soft `Delete` (use [`apply`], which knows the rule).
 ///
 /// # Errors
 /// `Invalid` when the record does not exist (foreign key), a slot repeats a position, or a part has a value this store cannot keep;

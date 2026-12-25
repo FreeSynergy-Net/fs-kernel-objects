@@ -38,6 +38,7 @@ mod marking;
 mod object;
 mod provenance;
 mod revision;
+mod share;
 mod slots;
 mod words;
 
@@ -62,5 +63,6 @@ pub use marking::Marking;
 pub use object::{Object, Planned};
 pub use provenance::Provenance;
 pub use revision::Revision;
+pub use share::{ShareChoices, ShareError, ShareRow, SharedView};
 pub use slots::{RowError, SlotError, SlotRow, SlotValue, Slots};
 pub use words::{MakeError, Refusal, Refused, Word, WordError, WritePlan};

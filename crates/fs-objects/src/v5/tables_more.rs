@@ -194,3 +194,18 @@ pub const OBJECT_SLOT: Table = Table {
         "CREATE INDEX IF NOT EXISTS object_slot_ref ON object_slot (value_ref)",
     ],
 };
+
+/// The person's share choices per part of a composite: one row per (object, slot, seq) with the flag. DATA of the record that the door
+/// reads; the kind only declares what MAY be shared, so a `Never` slot is refused by the contract before a row is written. No row = not
+/// shared (fail closed). The rows follow their object: the final delete removes them by cascade. Created by step 13; not part of [`ALL`].
+pub const OBJECT_SHARE: Table = Table {
+    name: "object_share",
+    cols: &[
+        Col::req("object", Ref),
+        Col::req("slot", Text),
+        Col::req("seq", Int),
+        Col::req("shared", Bool),
+    ],
+    constraints: &["PRIMARY KEY (object, slot, seq)", FK_OBJECT],
+    indexes: &[],
+};

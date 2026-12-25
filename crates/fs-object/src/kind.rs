@@ -6,6 +6,8 @@
 
 use std::fmt;
 
+use crate::Marking;
+
 /// The proof that a check is run by the contract. Only [`crate::Object`] builds one.
 ///
 /// A kind receives it in [`Kind::check`] and cannot make another; an outside crate cannot call `check` at all.
@@ -30,6 +32,9 @@ pub trait Kind: Sized + 'static {
     const NAME: &'static str;
     /// The version of the kind. Accepting more is a minor; refusing what was accepted before is breaking.
     const VERSION: u32;
+    /// How sensitive the value is. DECLARED here (compile time), ENFORCED by the contract: `Debug`, plans and errors
+    /// mask a sensitive or secret value, and an object of a secret kind is refused until the vault path exists.
+    const MARKING: Marking = Marking::Open;
     /// The parsed, trusted value of the kind.
     type Value: Clone + fmt::Debug + PartialEq;
     /// Why a raw text is no value of this kind.

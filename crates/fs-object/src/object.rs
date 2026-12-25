@@ -11,8 +11,8 @@ use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::kind::{CheckToken, Kind};
-use crate::words::{Refused, Word, WordError, WritePlan};
-use crate::{ObjectId, Revision};
+use crate::words::{MakeError, Refused, Word, WordError, WritePlan};
+use crate::{Marking, ObjectId, Revision};
 
 /// An object after a record word, together with what the word wants written.
 pub struct Planned<K: Kind> {
@@ -72,13 +72,19 @@ impl<K: Kind> Clone for Object<K> {
 
 impl<K: Kind> fmt::Debug for Object<K> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.debug_struct("Object")
+        let mask = K::MARKING.mask();
+        let mut shown = f.debug_struct("Object");
+        shown
             .field("kind", &K::NAME)
             .field("id", &self.id)
             .field("revision", &self.revision)
-            .field("deleted", &self.deleted)
-            .field("value", &self.value)
-            .finish()
+            .field("deleted", &self.deleted);
+        if K::MARKING.is_masked() {
+            shown.field("value", &mask);
+        } else {
+            shown.field("value", &self.value);
+        }
+        shown.finish()
     }
 }
 
@@ -93,8 +99,11 @@ impl<K: Kind> PartialEq for Object<K> {
 
 impl<K: Kind> Object<K> {
     /// Make a new object from a raw text: runs the check of the kind once; a text that fails makes no object.
-    pub fn make(raw: &str) -> Result<Planned<K>, K::Problem> {
-        let value = K::check(&CheckToken::new(), raw)?;
+    pub fn make(raw: &str) -> Result<Planned<K>, MakeError<K>> {
+        if K::MARKING == Marking::Secret {
+            return Err(MakeError::SecretNeedsVault);
+        }
+        let value = K::check(&CheckToken::new(), raw).map_err(MakeError::Problem)?;
         let object = Self {
             id: ObjectId::new(),
             revision: Revision::first(),
@@ -114,8 +123,11 @@ impl<K: Kind> Object<K> {
         revision: Revision,
         deleted: bool,
         text: &str,
-    ) -> Result<Self, K::Problem> {
-        let value = K::check(&CheckToken::new(), text)?;
+    ) -> Result<Self, MakeError<K>> {
+        if K::MARKING == Marking::Secret {
+            return Err(MakeError::SecretNeedsVault);
+        }
+        let value = K::check(&CheckToken::new(), text).map_err(MakeError::Problem)?;
         Ok(Self {
             id,
             revision,
@@ -147,7 +159,10 @@ impl<K: Kind> Object<K> {
     }
 
     /// Record word `Change`: a new value for a live object; the new text is checked.
-    pub fn change(&self, raw: &str) -> Result<Planned<K>, WordError<K::Problem>> {
+    pub fn change(&self, raw: &str) -> Result<Planned<K>, WordError<K>> {
+        if K::MARKING == Marking::Secret {
+            return Err(WordError::SecretNeedsVault);
+        }
         if self.deleted {
             return Err(WordError::State(Refused::Deleted));
         }
@@ -198,7 +213,13 @@ impl<K: Kind> Object<K> {
     }
 
     fn plan(&self, word: Word, with_text: bool) -> WritePlan {
-        WritePlan::new(word, self.id, self.revision, with_text.then(|| self.text()))
+        WritePlan::new(
+            word,
+            self.id,
+            self.revision,
+            with_text.then(|| self.text()),
+            K::MARKING,
+        )
     }
 }
 

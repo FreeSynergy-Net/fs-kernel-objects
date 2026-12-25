@@ -4,7 +4,7 @@
 mod common;
 
 use common::{Digits, NotDigits};
-use fs_object::{Object, ObjectId, Refused, Revision, Word, WordError};
+use fs_object::{MakeError, Object, ObjectId, Refused, Revision, Word, WordError};
 
 #[test]
 fn make_runs_the_check_and_a_failing_text_makes_no_object() {
@@ -13,10 +13,10 @@ fn make_runs_the_check_and_a_failing_text_makes_no_object() {
     assert_eq!(planned.object.revision(), Revision::first());
     assert_eq!(planned.plan.word(), Word::Create);
     assert_eq!(planned.plan.text(), Some("1234"));
-    assert_eq!(
-        Object::<Digits>::make("12a4").unwrap_err(),
-        NotDigits("12a4".into())
-    );
+    assert!(matches!(
+        Object::<Digits>::make("12a4"),
+        Err(MakeError::Problem(NotDigits(raw))) if raw == "12a4"
+    ));
     assert!(Object::<Digits>::make("").is_err());
     assert!(Object::<Digits>::make("123456789").is_err());
 }

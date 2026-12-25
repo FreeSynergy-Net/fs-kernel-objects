@@ -4,7 +4,7 @@
 
 use std::fmt;
 
-use crate::{ObjectId, Revision};
+use crate::{Kind, Marking, ObjectId, Revision};
 
 /// A record word: the one set of ways to change an object, written once for every kind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -43,36 +43,111 @@ impl fmt::Display for Refused {
 
 impl std::error::Error for Refused {}
 
-/// Why a record word on an object failed: the state refuses it, or the new value fails the check.
-#[derive(Debug)]
+/// Why a record word on an object failed: the state refuses it, the new value fails the check, or the kind is secret.
+///
+/// `Debug` and `Display` of a problem of a sensitive or secret kind are masked: a check that echoes its raw input
+/// cannot leak the value through an error.
 #[non_exhaustive]
-pub enum WordError<P> {
+pub enum WordError<K: Kind> {
     /// The state of the object refuses the word.
     State(Refused),
     /// The new value is no value of the kind.
-    Problem(P),
+    Problem(K::Problem),
+    /// The kind is secret and the vault path does not exist yet; the raw text is dropped at once.
+    SecretNeedsVault,
 }
 
-impl<P: fmt::Display> fmt::Display for WordError<P> {
+impl<K: Kind> fmt::Debug for WordError<K> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::State(why) => write!(f, "{why}"),
-            Self::Problem(why) => write!(f, "{why}"),
+            Self::State(why) => f.debug_tuple("State").field(why).finish(),
+            Self::Problem(why) if K::MARKING.is_masked() => {
+                f.debug_tuple("Problem").field(&K::MARKING.mask()).finish()
+            }
+            Self::Problem(why) => f.debug_tuple("Problem").field(why).finish(),
+            Self::SecretNeedsVault => f.write_str("SecretNeedsVault"),
         }
     }
 }
 
-impl<P: fmt::Debug + fmt::Display> std::error::Error for WordError<P> {}
+impl<K: Kind> fmt::Display for WordError<K> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::State(why) => write!(f, "{why}"),
+            Self::Problem(_) if K::MARKING.is_masked() => {
+                write!(f, "the value is no value of the kind `{}` (masked)", K::NAME)
+            }
+            Self::Problem(why) => write!(f, "{why}"),
+            Self::SecretNeedsVault => write!(f, "secret-needs-vault: kind `{}`", K::NAME),
+        }
+    }
+}
+
+impl<K: Kind> std::error::Error for WordError<K> {}
+
+/// Why an object could not be made or read back: the text fails the check, or the kind is secret.
+///
+/// Masked like [`WordError`] for sensitive and secret kinds.
+#[non_exhaustive]
+pub enum MakeError<K: Kind> {
+    /// The text is no value of the kind.
+    Problem(K::Problem),
+    /// The kind is secret and the vault path does not exist yet; the raw text is dropped at once.
+    SecretNeedsVault,
+}
+
+impl<K: Kind> fmt::Debug for MakeError<K> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Problem(_) if K::MARKING.is_masked() => {
+                f.debug_tuple("Problem").field(&K::MARKING.mask()).finish()
+            }
+            Self::Problem(why) => f.debug_tuple("Problem").field(why).finish(),
+            Self::SecretNeedsVault => f.write_str("SecretNeedsVault"),
+        }
+    }
+}
+
+impl<K: Kind> fmt::Display for MakeError<K> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Problem(_) if K::MARKING.is_masked() => {
+                write!(f, "the value is no value of the kind `{}` (masked)", K::NAME)
+            }
+            Self::Problem(why) => write!(f, "{why}"),
+            Self::SecretNeedsVault => write!(f, "secret-needs-vault: kind `{}`", K::NAME),
+        }
+    }
+}
+
+impl<K: Kind> std::error::Error for MakeError<K> {}
 
 /// What a record word wants written: nothing is written by the word itself.
 ///
 /// The store takes a plan only together with the proof of the guard step (a later step of the contract).
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct WritePlan {
     word: Word,
     target: ObjectId,
     revision: Revision,
     text: Option<String>,
+    marking: Marking,
+}
+
+impl fmt::Debug for WritePlan {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let text = match (&self.text, self.marking.is_masked()) {
+            (Some(_), true) => Some(self.marking.mask()),
+            (Some(text), false) => Some(text.as_str()),
+            (None, _) => None,
+        };
+        f.debug_struct("WritePlan")
+            .field("word", &self.word)
+            .field("target", &self.target)
+            .field("revision", &self.revision)
+            .field("text", &text)
+            .finish()
+    }
 }
 
 impl WritePlan {
@@ -81,13 +156,20 @@ impl WritePlan {
         target: ObjectId,
         revision: Revision,
         text: Option<String>,
+        marking: Marking,
     ) -> Self {
         Self {
             word,
             target,
             revision,
             text,
+            marking,
         }
+    }
+
+    /// How sensitive the text of the plan is: the door masks a sensitive text and never hands it to an AI seat.
+    pub fn marking(&self) -> Marking {
+        self.marking
     }
 
     /// The record word.

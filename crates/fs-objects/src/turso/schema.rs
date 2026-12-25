@@ -2,8 +2,8 @@
 //!
 //! Pattern: none (declarative data) — kept apart so the migration can reuse it.
 
-/// Current schema version (table `schema_version`). 1 = fs-objects 0.1 (no version table), 2 = 0.2/0.3, 3 = unreleased (purge, unlogged marks), 4 = 0.4 (store identity), 5 = owner, revision and origin (this is the SQL version of the v4 file, not the `v5` table layer), 6 = `activities.step_print` (fingerprint of the request behind a step), 7 = `activities.command` (the key of the command behind the head of a unit), 8 = `activities.owner_seq` (the number of a row in its owner's log, gap-free per owner) and the table `activity_counters` (the high-water mark of each owner's numbers).
-pub const SCHEMA_VERSION: i64 = 8;
+/// Current schema version (table `schema_version`). 1 = fs-objects 0.1 (no version table), 2 = 0.2/0.3, 3 = unreleased (purge, unlogged marks), 4 = 0.4 (store identity), 5 = owner, revision and origin (this is the SQL version of the v4 file, not the `v5` table layer), 6 = `activities.step_print` (fingerprint of the request behind a step), 7 = `activities.command` (the key of the command behind the head of a unit), 8 = `activities.owner_seq` (the number of a row in its owner's log, gap-free per owner) and the table `activity_counters` (the high-water mark of each owner's numbers), 9 = the table `shared_objects` (objects that were ever shared; every object that exists at the migration counts as shared).
+pub const SCHEMA_VERSION: i64 = 9;
 
 pub(super) const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL);
@@ -63,6 +63,7 @@ CREATE TABLE IF NOT EXISTS activity_counters (
 );
 CREATE TABLE IF NOT EXISTS unlogged_ids (object_id TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS purged_objects (object_id TEXT PRIMARY KEY);
+CREATE TABLE IF NOT EXISTS shared_objects (object_id TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS index_fields (
     object_id TEXT NOT NULL,
     key TEXT NOT NULL,
@@ -146,4 +147,9 @@ CREATE TABLE IF NOT EXISTS activity_counters (
     high INTEGER NOT NULL,
     PRIMARY KEY (owner_id, owner_art)
 );
+";
+
+/// The table of version 9: the objects that were ever shared (set by the store, never cleared).
+pub(super) const V9_TABLES: &str = "
+CREATE TABLE IF NOT EXISTS shared_objects (object_id TEXT PRIMARY KEY);
 ";

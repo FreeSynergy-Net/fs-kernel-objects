@@ -85,7 +85,7 @@ async fn migration_4_to_5_fills_the_columns() {
         .with_migration_allowed()
         .with_owner(owner());
     let s = TursoStore::open_with(&path, opts).await.unwrap();
-    assert_eq!(s.schema_version(), 8);
+    assert_eq!(s.schema_version(), 9);
     let old = s.get(OLD_OBJECT.parse().unwrap()).await.unwrap().unwrap();
     assert_eq!(old.owner, Some(owner()));
     assert_eq!(old.rev, 1);

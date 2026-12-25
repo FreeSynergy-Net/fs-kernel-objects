@@ -93,6 +93,16 @@ pub trait HistoryRetention: Send + Sync {
     /// Returns the number of entries newly marked.
     async fn mark_synced(&self, up_to: ActivityId) -> Result<usize>;
 
+    /// Whether the object was EVER shared: addressed to somebody, or handed to the hub (a sync export). Set by the store in the
+    /// same transaction as the write that widened who can see it and never cleared; an object that existed before the store kept
+    /// this mark counts as shared; an object the store never heard of reads as shared too (the safe answer). Default: unsupported.
+    async fn shared_ever(&self, id: ObjectId) -> Result<bool> {
+        let _ = id;
+        Err(Error::Backend(
+            "shared_ever is not supported by this store".into(),
+        ))
+    }
+
     /// Remove **every** log entry of one object (ADR 0029: an object marked sensitive afterwards must not
     /// keep its old content in a log): `Create`, `Update`, `Delete`, `Undo` and log-only extras, synced or
     /// not. The object itself is not touched. Undo and redo: the entries go together, so no `Undo` is left

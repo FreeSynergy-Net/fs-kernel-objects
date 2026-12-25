@@ -114,6 +114,9 @@ impl HistoryRetention for SealedStore {
     async fn purge_object(&self, id: ObjectId) -> Result<PurgeReport> {
         HistoryRetention::purge_object(&*self.open()?, id).await
     }
+    async fn shared_ever(&self, id: ObjectId) -> Result<bool> {
+        HistoryRetention::shared_ever(&*self.open()?, id).await
+    }
     async fn clean_files(&self) -> Result<bool> {
         HistoryRetention::clean_files(&*self.open()?).await
     }

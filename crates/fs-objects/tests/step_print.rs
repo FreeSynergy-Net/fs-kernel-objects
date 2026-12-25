@@ -105,7 +105,7 @@ async fn schema_5_file_gets_the_column_and_repeats() {
             .unwrap();
     }
     let s = TursoStore::open_with(&path, options()).await.unwrap();
-    assert_eq!(s.schema_version(), 8);
+    assert_eq!(s.schema_version(), 9);
     let again = done(
         s.write_by(&by(ME, b"x"), vec![put(obj("Note", "b"))])
             .await

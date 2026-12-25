@@ -59,7 +59,7 @@ async fn an_old_file_is_not_opened_without_consent_and_nothing_changes() {
     let before = std::fs::read(&path).unwrap();
     let r = TursoStore::open_with(&path, plain()).await;
     assert!(
-        matches!(r, Err(Error::MigrationNeedsConsent { from: 3, to: 8 })),
+        matches!(r, Err(Error::MigrationNeedsConsent { from: 3, to: 9 })),
         "asked first: {:?}",
         r.err()
     );
@@ -80,9 +80,9 @@ async fn an_old_file_is_not_opened_without_consent_and_nothing_changes() {
 async fn consent_to_exactly_this_plan_migrates_after_a_snapshot_that_still_reads_the_old_version() {
     let dir = tempfile::tempdir().unwrap();
     let path = old_file(dir.path()).await;
-    let opts = plain().with_migration_consent(MigrationConsent::between(3, 8));
+    let opts = plain().with_migration_consent(MigrationConsent::between(3, 9));
     let s = TursoStore::open_with(&path, opts).await.unwrap();
-    assert_eq!(s.schema_version(), 8);
+    assert_eq!(s.schema_version(), 9);
     assert_old_rows_survive(&s).await;
     drop(s);
     let snaps = snapshots_of(dir.path());
@@ -108,7 +108,7 @@ async fn a_consent_for_another_plan_does_not_count() {
     let dir = tempfile::tempdir().unwrap();
     let path = old_file(dir.path()).await;
     for wrong in [
-        MigrationConsent::between(5, 8),
+        MigrationConsent::between(5, 9),
         MigrationConsent::between(3, 6),
     ] {
         let r = TursoStore::open_with(&path, plain().with_migration_consent(wrong)).await;
@@ -127,7 +127,7 @@ async fn allow_asks_nothing_but_still_keeps_the_way_back() {
     let s = TursoStore::open_with(&path, plain().with_migration_allowed())
         .await
         .unwrap();
-    assert_eq!(s.schema_version(), 8);
+    assert_eq!(s.schema_version(), 9);
     drop(s);
     assert_eq!(snapshots_of(dir.path()), ["old.db.pre-v3.snap"]);
 }
@@ -137,7 +137,7 @@ async fn a_new_file_needs_no_consent_and_no_snapshot() {
     let dir = tempfile::tempdir().unwrap();
     let path = dir.path().join("new.db");
     let s = TursoStore::open_with(&path, plain()).await.unwrap();
-    assert_eq!(s.schema_version(), 8);
+    assert_eq!(s.schema_version(), 9);
     drop(s);
     assert_eq!(snapshots_of(dir.path()), Vec::<String>::new());
     // and a file that is already current is opened again without a question

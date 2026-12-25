@@ -6,7 +6,7 @@ use turso::{Connection, Value};
 
 use super::migration::add_missing_columns;
 use super::rows::int;
-use super::schema::{V8_ALTER, V8_TABLES};
+use super::schema::{V8_ALTER, V8_TABLES, V9_TABLES};
 use super::sql::{collect, exec};
 use crate::Result;
 
@@ -62,5 +62,24 @@ pub(super) async fn v7_to_v8(c: &Connection) -> Result<()> {
         )
         .await?;
     }
+    Ok(())
+}
+
+/// 8 -> 9: the table `shared_objects`. The history before this version is unknown, so EVERY object that exists (in `objects` or in
+/// the log) counts as ever shared: the safe direction, nothing on it is erased, only anonymised. One-way, like every version.
+pub(super) async fn v8_to_v9(c: &Connection) -> Result<()> {
+    c.execute_batch(V9_TABLES).await?;
+    exec(
+        c,
+        "INSERT INTO shared_objects (object_id) SELECT id FROM objects WHERE id NOT IN (SELECT object_id FROM shared_objects)",
+        vec![],
+    )
+    .await?;
+    exec(
+        c,
+        "INSERT INTO shared_objects (object_id) SELECT DISTINCT object_id FROM activities WHERE object_id NOT IN (SELECT object_id FROM shared_objects)",
+        vec![],
+    )
+    .await?;
     Ok(())
 }

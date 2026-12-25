@@ -99,6 +99,12 @@ pub(super) async fn write_object(c: &Connection, o: &StoredObject) -> Result<()>
         ],
     )
     .await?;
+    if [&e.to, &e.cc, &e.bto, &e.bcc, &e.audience]
+        .iter()
+        .any(|a| !a.is_empty())
+    {
+        super::shared::mark_shared(c, e.id).await?;
+    }
     for (k, vals) in &o.index {
         for v in vals {
             exec(

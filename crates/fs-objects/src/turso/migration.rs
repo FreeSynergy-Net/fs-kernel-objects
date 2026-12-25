@@ -119,6 +119,7 @@ async fn migrate_in_tx(c: &Connection, owner: Option<&PersonRef>) -> Result<()> 
             v5_to_v6(c).await?;
             v6_to_v7(c).await?;
             super::migration_v8::v7_to_v8(c).await?;
+            super::migration_v8::v8_to_v9(c).await?;
         }
         ensure_identity(c).await?;
         c.execute_batch(INDEXES).await?;

@@ -111,6 +111,13 @@ pub trait Store: Send + Sync {
             "purge_object is not supported by this store".into(),
         ))
     }
+    /// See [`HistoryRetention::shared_ever`]. Default: unsupported.
+    async fn shared_ever(&self, id: ObjectId) -> Result<bool> {
+        let _ = id;
+        Err(crate::Error::Backend(
+            "shared_ever is not supported by this store".into(),
+        ))
+    }
 }
 
 #[async_trait]
@@ -215,5 +222,8 @@ where
     }
     async fn purge_object(&self, id: ObjectId) -> Result<PurgeReport> {
         HistoryRetention::purge_object(self, id).await
+    }
+    async fn shared_ever(&self, id: ObjectId) -> Result<bool> {
+        HistoryRetention::shared_ever(self, id).await
     }
 }

@@ -30,6 +30,7 @@ mod retention;
 mod revert_by;
 mod rows;
 mod schema;
+mod shared;
 mod sql;
 mod step;
 mod store;

@@ -58,6 +58,7 @@ impl HistoryRetention for TursoStore {
 
     async fn mark_synced(&self, up_to: ActivityId) -> Result<usize> {
         let inner = self.inner.lock().await;
+        super::shared::mark_shared_by_sync(&inner.conn, &up_to.to_string()).await?;
         let n = exec(
             &inner.conn,
             "UPDATE activities SET synced = 1 WHERE synced = 0 AND id <= ?",
@@ -69,6 +70,11 @@ impl HistoryRetention for TursoStore {
 
     async fn purge_object(&self, id: ObjectId) -> Result<PurgeReport> {
         self.purge(id).await
+    }
+
+    async fn shared_ever(&self, id: ObjectId) -> Result<bool> {
+        let inner = self.inner.lock().await;
+        super::shared::shared_ever(&inner.conn, id).await
     }
 
     async fn clean_files(&self) -> Result<bool> {

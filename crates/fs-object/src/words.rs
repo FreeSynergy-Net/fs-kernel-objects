@@ -43,6 +43,52 @@ impl fmt::Display for Refused {
 
 impl std::error::Error for Refused {}
 
+/// The problem a check found, held so that a caller cannot print the payload of a masked (sensitive or secret) kind.
+///
+/// `Debug` and `Display` never show the payload of a masked kind (a check that echoes its raw input cannot leak through an
+/// error), and [`Refusal::problem`] gives `None` for it.
+pub struct Refusal<K: Kind>(K::Problem);
+
+impl<K: Kind> Refusal<K> {
+    pub(crate) fn new(problem: K::Problem) -> Self {
+        Self(problem)
+    }
+
+    /// The problem of the check; `None` for a sensitive or secret kind (the payload may hold the value).
+    pub fn problem(&self) -> Option<&K::Problem> {
+        (!K::MARKING.is_masked()).then_some(&self.0)
+    }
+
+    /// The problem of the check by value; `None` for a sensitive or secret kind.
+    pub fn into_problem(self) -> Option<K::Problem> {
+        (!K::MARKING.is_masked()).then_some(self.0)
+    }
+}
+
+impl<K: Kind> fmt::Debug for Refusal<K> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if K::MARKING.is_masked() {
+            f.write_str(K::MARKING.mask())
+        } else {
+            fmt::Debug::fmt(&self.0, f)
+        }
+    }
+}
+
+impl<K: Kind> fmt::Display for Refusal<K> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        if K::MARKING.is_masked() {
+            write!(
+                f,
+                "the value is no value of the kind `{}` (masked)",
+                K::NAME
+            )
+        } else {
+            fmt::Display::fmt(&self.0, f)
+        }
+    }
+}
+
 /// Why a record word on an object failed: the state refuses it, the new value fails the check, or the kind is secret.
 ///
 /// `Debug` and `Display` of a problem of a sensitive or secret kind are masked: a check that echoes its raw input
@@ -52,7 +98,7 @@ pub enum WordError<K: Kind> {
     /// The state of the object refuses the word.
     State(Refused),
     /// The new value is no value of the kind.
-    Problem(K::Problem),
+    Problem(Refusal<K>),
     /// The kind is secret and the vault path does not exist yet; the raw text is dropped at once.
     SecretNeedsVault,
 }
@@ -61,9 +107,6 @@ impl<K: Kind> fmt::Debug for WordError<K> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::State(why) => f.debug_tuple("State").field(why).finish(),
-            Self::Problem(why) if K::MARKING.is_masked() => {
-                f.debug_tuple("Problem").field(&K::MARKING.mask()).finish()
-            }
             Self::Problem(why) => f.debug_tuple("Problem").field(why).finish(),
             Self::SecretNeedsVault => f.write_str("SecretNeedsVault"),
         }
@@ -95,7 +138,7 @@ impl<K: Kind> std::error::Error for WordError<K> {}
 #[non_exhaustive]
 pub enum MakeError<K: Kind> {
     /// The text is no value of the kind.
-    Problem(K::Problem),
+    Problem(Refusal<K>),
     /// The kind is secret and the vault path does not exist yet; the raw text is dropped at once.
     SecretNeedsVault,
 }
@@ -103,9 +146,6 @@ pub enum MakeError<K: Kind> {
 impl<K: Kind> fmt::Debug for MakeError<K> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            Self::Problem(_) if K::MARKING.is_masked() => {
-                f.debug_tuple("Problem").field(&K::MARKING.mask()).finish()
-            }
             Self::Problem(why) => f.debug_tuple("Problem").field(why).finish(),
             Self::SecretNeedsVault => f.write_str("SecretNeedsVault"),
         }

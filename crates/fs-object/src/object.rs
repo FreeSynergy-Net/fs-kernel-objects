@@ -11,7 +11,7 @@ use serde::de::Error as _;
 use serde::{Deserialize, Deserializer, Serialize, Serializer};
 
 use crate::kind::{CheckToken, Kind};
-use crate::words::{MakeError, Refused, Word, WordError, WritePlan};
+use crate::words::{MakeError, Refusal, Refused, Word, WordError, WritePlan};
 use crate::{Marking, ObjectId, Revision};
 
 /// An object after a record word, together with what the word wants written.
@@ -103,7 +103,8 @@ impl<K: Kind> Object<K> {
         if K::MARKING == Marking::Secret {
             return Err(MakeError::SecretNeedsVault);
         }
-        let value = K::check(&CheckToken::new(), raw).map_err(MakeError::Problem)?;
+        let value = K::check(&CheckToken::new(), raw)
+            .map_err(|why| MakeError::Problem(Refusal::new(why)))?;
         let object = Self {
             id: ObjectId::new(),
             revision: Revision::first(),
@@ -127,7 +128,8 @@ impl<K: Kind> Object<K> {
         if K::MARKING == Marking::Secret {
             return Err(MakeError::SecretNeedsVault);
         }
-        let value = K::check(&CheckToken::new(), text).map_err(MakeError::Problem)?;
+        let value = K::check(&CheckToken::new(), text)
+            .map_err(|why| MakeError::Problem(Refusal::new(why)))?;
         Ok(Self {
             id,
             revision,
@@ -166,7 +168,8 @@ impl<K: Kind> Object<K> {
         if self.deleted {
             return Err(WordError::State(Refused::Deleted));
         }
-        let value = K::check(&CheckToken::new(), raw).map_err(WordError::Problem)?;
+        let value = K::check(&CheckToken::new(), raw)
+            .map_err(|why| WordError::Problem(Refusal::new(why)))?;
         let next = self.next(self.deleted, value);
         let plan = next.plan(Word::Change, true);
         Ok(Planned { object: next, plan })

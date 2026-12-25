@@ -2,6 +2,7 @@
 
 Open items for this repo. Done = tick the line in the same commit that does the work.
 
+- [ ] 25.12. The composite kit (first composite kind, `fs-object-person`) runs `SlotRule::within::<Leaf>()` for EVERY slot as a kit row (a slot rule is plain data and `within` is only a call; the kit makes it a gate), or a const assertion replaces it.
 - [ ] 25.12. Door rows for the declarations: the door and guard read the compiled declaration of a kind only (never a kind name, data or the wire); an unknown `Named` role matches nobody beyond the owner; a start or kit row per installed kind: every `Named` role must exist in the installed rule set, else the host refuses to start.
 - [ ] 25.12. Every kind crate carries its golden declaration row (`declaration_of::<Kind>()` against the expected marking, sight and ceiling); a composite carries one `SlotRule::within` row per slot.
 - [ ] 25.12. `Object::restore_from` (and serde) REFUSE a stored text that a newer check refuses, but paper 9.5.2 says such a value stays readable as stored and is re-checked only when it changes: give the store a read form (the raw text plus the problem) before the first kind tightens its check.

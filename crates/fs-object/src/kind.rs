@@ -37,7 +37,8 @@ pub trait Kind: Sized + 'static {
     const MARKING: Marking = Marking::Open;
     /// Who may see the value; the default is the owner only (fail closed). The door reads the compiled declaration only.
     const SIGHT: Sight = Sight::Owner;
-    /// How far an AI seat may go; the default is no access. A ceiling the kind cannot raise at run time.
+    /// How far an AI seat may go; the default is no access. A ceiling the kind cannot raise at run time; for a sensitive or
+    /// secret kind the effective ceiling is `None` whatever is declared (see `declaration_of`).
     const AI_CEILING: AiCeiling = AiCeiling::None;
     /// The parsed, trusted value of the kind.
     type Value: Clone + fmt::Debug + PartialEq;

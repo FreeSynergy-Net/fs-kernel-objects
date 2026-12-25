@@ -27,6 +27,21 @@ impl Kind for Phone {
     }
 }
 
+struct Colour;
+impl Kind for Colour {
+    const NAME: &'static str = "colour";
+    const VERSION: u32 = 1;
+    const AI_CEILING: AiCeiling = AiCeiling::Read;
+    type Value = String;
+    type Problem = String;
+    fn check(_token: &fs_object::CheckToken, raw: &str) -> Result<String, String> {
+        Ok(raw.to_owned())
+    }
+    fn text(value: &String) -> String {
+        value.clone()
+    }
+}
+
 #[test]
 fn a_kind_without_a_declaration_fails_closed() {
     assert_eq!(
@@ -48,10 +63,12 @@ fn the_golden_declaration_row_of_a_kind() {
         Declaration {
             marking: Marking::Sensitive,
             sight: Sight::Named(&[FAMILY]),
-            ai_ceiling: AiCeiling::Read,
+            // declared Read, but the kind is sensitive: the effective ceiling is None
+            ai_ceiling: AiCeiling::None,
         }
     );
     assert_eq!(Phone::VERSION, 1);
+    assert_eq!(declaration_of::<Colour>().ai_ceiling, AiCeiling::Read);
 }
 
 #[test]

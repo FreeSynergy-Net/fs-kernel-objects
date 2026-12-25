@@ -41,4 +41,4 @@ pub use kind::{CheckToken, Kind};
 pub use marking::Marking;
 pub use object::{Object, Planned};
 pub use revision::Revision;
-pub use words::{MakeError, Refused, Word, WordError, WritePlan};
+pub use words::{MakeError, Refusal, Refused, Word, WordError, WritePlan};

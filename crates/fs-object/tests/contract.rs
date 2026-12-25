@@ -15,7 +15,7 @@ fn make_runs_the_check_and_a_failing_text_makes_no_object() {
     assert_eq!(planned.plan.text(), Some("1234"));
     assert!(matches!(
         Object::<Digits>::make("12a4"),
-        Err(MakeError::Problem(NotDigits(raw))) if raw == "12a4"
+        Err(MakeError::Problem(refusal)) if refusal.problem() == Some(&NotDigits("12a4".into()))
     ));
     assert!(Object::<Digits>::make("").is_err());
     assert!(Object::<Digits>::make("123456789").is_err());

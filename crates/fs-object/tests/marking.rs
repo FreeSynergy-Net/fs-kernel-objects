@@ -61,7 +61,8 @@ fn a_problem_of_a_sensitive_kind_never_echoes_the_raw_text() {
 
     let object = Object::<Pin>::make("1234").unwrap().object;
     let changed = object.change("55y5").unwrap_err();
-    assert!(matches!(changed, WordError::Problem(_)));
+    assert!(matches!(&changed, WordError::Problem(refusal) if refusal.problem().is_none()));
+    assert!(matches!(&made, MakeError::Problem(refusal) if refusal.problem().is_none()));
     assert!(!format!("{changed}").contains("55y5"));
     assert!(!format!("{changed:?}").contains("55y5"));
 }

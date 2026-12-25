@@ -105,12 +105,17 @@ pub struct Declaration {
     pub ai_ceiling: AiCeiling,
 }
 
-/// The declaration of kind `K`.
+/// The declaration of kind `K`. The AI ceiling of a sensitive or secret kind is `None` here, whatever the kind declares: a
+/// masked value is never handed to an AI seat.
 pub fn declaration_of<K: Kind>() -> Declaration {
     Declaration {
         marking: K::MARKING,
         sight: K::SIGHT,
-        ai_ceiling: K::AI_CEILING,
+        ai_ceiling: if K::MARKING.is_masked() {
+            AiCeiling::None
+        } else {
+            K::AI_CEILING
+        },
     }
 }
 

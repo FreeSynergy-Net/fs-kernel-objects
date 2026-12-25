@@ -56,14 +56,17 @@ pub enum Sight {
     Owner,
     /// The owner and the people of these roles; the door resolves the names, an unknown name matches nobody.
     Named(&'static [RoleName]),
+    /// Everybody who may see the module's data at all: the widest sight, for plain vocabulary kinds (a currency, a date).
+    /// It is declared, never listed: a list of "all roles" would go stale with every new role.
+    Everyone,
 }
 
 impl Sight {
     /// Whether this sight is equal to or narrower than `wider` (every reader of this one is a reader of the other).
     pub fn is_within(&self, wider: &Self) -> bool {
         match (self, wider) {
-            (Self::Owner, _) => true,
-            (Self::Named(_), Self::Owner) => false,
+            (Self::Owner, _) | (_, Self::Everyone) => true,
+            (Self::Named(_), Self::Owner) | (Self::Everyone, _) => false,
             (Self::Named(mine), Self::Named(theirs)) => {
                 mine.iter().all(|role| theirs.contains(role))
             }

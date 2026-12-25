@@ -111,24 +111,28 @@ fn a_slot_is_never_weaker_than_its_leaf_kind() {
     let same = SlotRule {
         marking: Marking::Sensitive,
         sight: Sight::Named(&[FAMILY]),
+        ai_ceiling: AiCeiling::None,
         share: Share::Eligible,
     };
     assert_eq!(same.within::<Phone>(), Ok(()));
     let stricter = SlotRule {
         marking: Marking::Secret,
         sight: Sight::Owner,
+        ai_ceiling: AiCeiling::None,
         share: Share::Never,
     };
     assert_eq!(stricter.within::<Phone>(), Ok(()));
     let weaker_marking = SlotRule {
         marking: Marking::Open,
         sight: Sight::Owner,
+        ai_ceiling: AiCeiling::None,
         share: Share::Eligible,
     };
     assert_eq!(weaker_marking.within::<Phone>(), Err(Widens::Marking));
     let wider_sight = SlotRule {
         marking: Marking::Sensitive,
         sight: Sight::Named(&[FAMILY, FRIENDS]),
+        ai_ceiling: AiCeiling::None,
         share: Share::Eligible,
     };
     assert_eq!(wider_sight.within::<Phone>(), Err(Widens::Sight));

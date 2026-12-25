@@ -11,4 +11,5 @@ fn the_sealed_parts_hold() {
     rows.compile_fail("tests/ui/object_literal.rs");
     rows.compile_fail("tests/ui/override_delete.rs");
     rows.compile_fail("tests/ui/bad_role_name.rs");
+    rows.compile_fail("tests/ui/composite_literal.rs");
 }

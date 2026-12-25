@@ -1,0 +1,5 @@
+error[E0451]: fields `id`, `revision` and `value` of struct `Composite` are private
+  --> tests/ui/composite_literal.rs:22:30
+   |
+22 |     let _ = Composite::<C> { id: ObjectId::new(), revision: Revision::first(), value: String::new() };
+   |                              ^^ private field     ^^^^^^^^ private field       ^^^^^ private field

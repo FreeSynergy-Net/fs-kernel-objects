@@ -67,6 +67,7 @@ fn a_slot_over_an_everyone_leaf_may_narrow_but_never_widen() {
         let rule = SlotRule {
             marking: Marking::Open,
             sight: narrower,
+            ai_ceiling: AiCeiling::None,
             share: Share::Eligible,
         };
         assert_eq!(rule.within::<Currency>(), Ok(()));
@@ -75,12 +76,14 @@ fn a_slot_over_an_everyone_leaf_may_narrow_but_never_widen() {
     let widened = SlotRule {
         marking: Marking::Open,
         sight: Sight::Everyone,
+        ai_ceiling: AiCeiling::None,
         share: Share::Eligible,
     };
     assert_eq!(widened.within::<Narrow>(), Err(Widens::Sight));
     let named = SlotRule {
         marking: Marking::Open,
         sight: Sight::Named(&[FAMILY]),
+        ai_ceiling: AiCeiling::None,
         share: Share::Eligible,
     };
     assert_eq!(named.within::<Narrow>(), Err(Widens::Sight));

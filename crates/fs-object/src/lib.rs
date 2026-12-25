@@ -21,6 +21,7 @@
     clippy::module_name_repetitions
 )]
 
+mod composite;
 mod declaration;
 mod envelope;
 mod error;
@@ -31,6 +32,10 @@ mod object;
 mod revision;
 mod words;
 
+pub use composite::{
+    Composite, CompositeError, CompositeKind, Held, SlotError, SlotSpec, Slots,
+    at_least_as_strict_as_its_slots,
+};
 pub use declaration::{
     AiCeiling, Declaration, RoleName, Share, Sight, SlotRule, Widens, declaration_of,
 };

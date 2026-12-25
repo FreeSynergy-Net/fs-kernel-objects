@@ -129,6 +129,8 @@ pub struct SlotRule {
     pub marking: Marking,
     /// Who may see the slot (equal to or narrower than the leaf kind's sight).
     pub sight: Sight,
+    /// How far an AI seat may go with the slot (never wider than the leaf kind's effective ceiling).
+    pub ai_ceiling: AiCeiling,
     /// Whether the slot may be shared.
     pub share: Share,
 }
@@ -141,6 +143,8 @@ pub enum Widens {
     Marking,
     /// The slot sight is wider than the leaf kind's.
     Sight,
+    /// The slot AI ceiling is wider than the leaf kind's effective ceiling.
+    AiCeiling,
 }
 
 impl SlotRule {
@@ -152,6 +156,9 @@ impl SlotRule {
         }
         if !self.sight.is_within(&leaf.sight) {
             return Err(Widens::Sight);
+        }
+        if self.ai_ceiling > leaf.ai_ceiling {
+            return Err(Widens::AiCeiling);
         }
         Ok(())
     }

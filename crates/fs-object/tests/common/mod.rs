@@ -1,6 +1,6 @@
 //! A tiny kind for the contract tests: a text of ASCII digits, at most 8 long.
 #![allow(dead_code)]
-
+pub mod composite_kit;
 use fs_object::{CheckToken, Declared, Kind};
 
 pub struct Digits;

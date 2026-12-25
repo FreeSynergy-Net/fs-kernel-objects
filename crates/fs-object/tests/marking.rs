@@ -84,6 +84,9 @@ fn a_secret_kind_is_refused_loudly_and_the_raw_text_is_nowhere() {
 fn the_markings_order_and_the_strictest_wins() {
     assert!(Marking::Open < Marking::Sensitive && Marking::Sensitive < Marking::Secret);
     assert_eq!(Marking::Open.strictest(Marking::Secret), Marking::Secret);
-    assert_eq!(Marking::Sensitive.strictest(Marking::Open), Marking::Sensitive);
+    assert_eq!(
+        Marking::Sensitive.strictest(Marking::Open),
+        Marking::Sensitive
+    );
     assert!(!Marking::Open.is_masked() && Marking::Sensitive.is_masked());
 }

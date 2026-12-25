@@ -2,6 +2,8 @@
 
 Open items for this repo. Done = tick the line in the same commit that does the work.
 
+- [ ] 25.12. Door rows for the declarations: the door and guard read the compiled declaration of a kind only (never a kind name, data or the wire); an unknown `Named` role matches nobody beyond the owner; a start or kit row per installed kind: every `Named` role must exist in the installed rule set, else the host refuses to start.
+- [ ] 25.12. Every kind crate carries its golden declaration row (`declaration_of::<Kind>()` against the expected marking, sight and ceiling); a composite carries one `SlotRule::within` row per slot.
 - [ ] 25.12. `Object::restore_from` (and serde) REFUSE a stored text that a newer check refuses, but paper 9.5.2 says such a value stays readable as stored and is re-checked only when it changes: give the store a read form (the raw text plus the problem) before the first kind tightens its check.
 - [ ] 25.12. `Object::restore_from` is `pub`, so any crate can mint an object with any id and revision; narrow it to the store path when the guard proof (`Passed`) lands.
 - [ ] 25.12. At step 6 the store never trusts the id, revision or deleted state of a `WritePlan` without the guard proof (`Passed`); the plan names them, the proof decides.

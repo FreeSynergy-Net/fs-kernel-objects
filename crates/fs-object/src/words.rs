@@ -75,7 +75,11 @@ impl<K: Kind> fmt::Display for WordError<K> {
         match self {
             Self::State(why) => write!(f, "{why}"),
             Self::Problem(_) if K::MARKING.is_masked() => {
-                write!(f, "the value is no value of the kind `{}` (masked)", K::NAME)
+                write!(
+                    f,
+                    "the value is no value of the kind `{}` (masked)",
+                    K::NAME
+                )
             }
             Self::Problem(why) => write!(f, "{why}"),
             Self::SecretNeedsVault => write!(f, "secret-needs-vault: kind `{}`", K::NAME),
@@ -112,7 +116,11 @@ impl<K: Kind> fmt::Display for MakeError<K> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Problem(_) if K::MARKING.is_masked() => {
-                write!(f, "the value is no value of the kind `{}` (masked)", K::NAME)
+                write!(
+                    f,
+                    "the value is no value of the kind `{}` (masked)",
+                    K::NAME
+                )
             }
             Self::Problem(why) => write!(f, "{why}"),
             Self::SecretNeedsVault => write!(f, "secret-needs-vault: kind `{}`", K::NAME),

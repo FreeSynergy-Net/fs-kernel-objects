@@ -6,7 +6,7 @@
 
 use std::fmt;
 
-use crate::Marking;
+use crate::{AiCeiling, Marking, Sight};
 
 /// The proof that a check is run by the contract. Only [`crate::Object`] builds one.
 ///
@@ -35,6 +35,10 @@ pub trait Kind: Sized + 'static {
     /// How sensitive the value is. DECLARED here (compile time), ENFORCED by the contract: `Debug`, plans and errors
     /// mask a sensitive or secret value, and an object of a secret kind is refused until the vault path exists.
     const MARKING: Marking = Marking::Open;
+    /// Who may see the value; the default is the owner only (fail closed). The door reads the compiled declaration only.
+    const SIGHT: Sight = Sight::Owner;
+    /// How far an AI seat may go; the default is no access. A ceiling the kind cannot raise at run time.
+    const AI_CEILING: AiCeiling = AiCeiling::None;
     /// The parsed, trusted value of the kind.
     type Value: Clone + fmt::Debug + PartialEq;
     /// Why a raw text is no value of this kind.

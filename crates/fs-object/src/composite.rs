@@ -29,6 +29,8 @@ pub struct SlotSpec {
 pub trait CompositeKind: Declared + Sized {
     /// The slots, in their order.
     const SLOTS: &'static [SlotSpec];
+    /// The places where a program may attach a narrowing (the kind registry); none by default (fail closed).
+    const NARROWING_POINTS: &'static [crate::narrowing::NarrowingPoint] = &[];
     /// The parsed, trusted value of the whole.
     type Value: Clone + fmt::Debug + PartialEq;
     /// Why the slots are no value of this kind.

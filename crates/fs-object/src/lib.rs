@@ -35,6 +35,7 @@ mod kind;
 mod lens;
 mod lift;
 mod marking;
+mod narrowing;
 mod object;
 mod provenance;
 mod revision;
@@ -60,6 +61,10 @@ pub use kind::{CheckToken, Declared, Kind};
 pub use lens::{Lens, round_trip_holds};
 pub use lift::{Lift, PutBack, PutBackError};
 pub use marking::Marking;
+pub use narrowing::{
+    Authority, Chooser, Floor, Narrowing, NarrowingError, NarrowingPoint, NarrowingRefusal,
+    NarrowingRegistry,
+};
 pub use object::{Object, Planned};
 pub use provenance::Provenance;
 pub use revision::Revision;

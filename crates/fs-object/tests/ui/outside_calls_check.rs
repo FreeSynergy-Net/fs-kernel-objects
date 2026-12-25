@@ -1,10 +1,12 @@
 // An outside crate cannot run a check by hand: the token cannot be built.
-use fs_object::{CheckToken, Kind};
+use fs_object::{CheckToken, Declared, Kind};
 
 struct K;
-impl Kind for K {
+impl Declared for K {
     const NAME: &'static str = "k";
     const VERSION: u32 = 1;
+}
+impl Kind for K {
     type Value = String;
     type Problem = String;
     fn check(_token: &CheckToken, raw: &str) -> Result<String, String> {

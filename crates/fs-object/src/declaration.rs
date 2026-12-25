@@ -5,7 +5,7 @@
 //! compiled declaration only and decides; an unknown role name means nobody beyond the owner (fail closed). A weakening is a
 //! breaking change of the kind: one golden declaration row per kind turns red and forces the `VERSION` step in the same head.
 
-use crate::{Kind, Marking};
+use crate::{Declared, Marking};
 
 /// The name of a role the door resolves (for example `family`). Opaque to this crate: no group semantics here.
 ///
@@ -110,7 +110,7 @@ pub struct Declaration {
 
 /// The declaration of kind `K`. The AI ceiling of a sensitive or secret kind is `None` here, whatever the kind declares: a
 /// masked value is never handed to an AI seat.
-pub fn declaration_of<K: Kind>() -> Declaration {
+pub fn declaration_of<K: Declared>() -> Declaration {
     Declaration {
         marking: K::MARKING,
         sight: K::SIGHT,
@@ -145,7 +145,7 @@ pub enum Widens {
 
 impl SlotRule {
     /// Whether the slot is equal to or stricter than the leaf kind `K`; the strictest of slot and leaf wins.
-    pub fn within<K: Kind>(&self) -> Result<(), Widens> {
+    pub fn within<K: Declared>(&self) -> Result<(), Widens> {
         let leaf = declaration_of::<K>();
         if self.marking < leaf.marking {
             return Err(Widens::Marking);

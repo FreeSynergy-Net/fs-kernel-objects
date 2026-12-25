@@ -4,19 +4,22 @@ mod common;
 
 use common::Digits;
 use fs_object::{
-    AiCeiling, Declaration, Kind, Marking, RoleName, Share, Sight, SlotRule, Widens, declaration_of,
+    AiCeiling, Declaration, Declared, Kind, Marking, RoleName, Share, Sight, SlotRule, Widens,
+    declaration_of,
 };
 
 const FAMILY: RoleName = RoleName::new("family");
 const FRIENDS: RoleName = RoleName::new("friends-2");
 
 struct Phone;
-impl Kind for Phone {
+impl Declared for Phone {
     const NAME: &'static str = "phone";
     const VERSION: u32 = 1;
     const MARKING: Marking = Marking::Sensitive;
     const SIGHT: Sight = Sight::Named(&[FAMILY]);
     const AI_CEILING: AiCeiling = AiCeiling::Read;
+}
+impl Kind for Phone {
     type Value = String;
     type Problem = String;
     fn check(_token: &fs_object::CheckToken, raw: &str) -> Result<String, String> {
@@ -28,10 +31,12 @@ impl Kind for Phone {
 }
 
 struct Colour;
-impl Kind for Colour {
+impl Declared for Colour {
     const NAME: &'static str = "colour";
     const VERSION: u32 = 1;
     const AI_CEILING: AiCeiling = AiCeiling::Read;
+}
+impl Kind for Colour {
     type Value = String;
     type Problem = String;
     fn check(_token: &fs_object::CheckToken, raw: &str) -> Result<String, String> {

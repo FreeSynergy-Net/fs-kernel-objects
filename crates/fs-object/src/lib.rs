@@ -37,7 +37,7 @@ pub use declaration::{
 pub use envelope::{DpvCategory, Envelope, Timestamp};
 pub use error::{ModelError, Result};
 pub use ids::{ActivityId, ObjectId};
-pub use kind::{CheckToken, Kind};
+pub use kind::{CheckToken, Declared, Kind};
 pub use marking::Marking;
 pub use object::{Object, Planned};
 pub use revision::Revision;

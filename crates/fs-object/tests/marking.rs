@@ -1,12 +1,14 @@
 //! The marking at run time: a sensitive value is masked in Debug, plans and errors; a secret kind is refused loudly.
 
-use fs_object::{CheckToken, Kind, MakeError, Marking, Object, WordError};
+use fs_object::{CheckToken, Declared, Kind, MakeError, Marking, Object, WordError};
 
 struct Pin;
-impl Kind for Pin {
+impl Declared for Pin {
     const NAME: &'static str = "pin";
     const VERSION: u32 = 1;
     const MARKING: Marking = Marking::Sensitive;
+}
+impl Kind for Pin {
     type Value = String;
     type Problem = String;
     fn check(_token: &CheckToken, raw: &str) -> Result<String, String> {
@@ -23,10 +25,12 @@ impl Kind for Pin {
 }
 
 struct Token;
-impl Kind for Token {
+impl Declared for Token {
     const NAME: &'static str = "token";
     const VERSION: u32 = 1;
     const MARKING: Marking = Marking::Secret;
+}
+impl Kind for Token {
     type Value = String;
     type Problem = String;
     fn check(_token: &CheckToken, raw: &str) -> Result<String, String> {

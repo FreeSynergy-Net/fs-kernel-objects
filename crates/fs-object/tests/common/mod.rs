@@ -1,7 +1,7 @@
 //! A tiny kind for the contract tests: a text of ASCII digits, at most 8 long.
 #![allow(dead_code)]
 
-use fs_object::{CheckToken, Kind};
+use fs_object::{CheckToken, Declared, Kind};
 
 pub struct Digits;
 
@@ -14,9 +14,11 @@ impl std::fmt::Display for NotDigits {
     }
 }
 
-impl Kind for Digits {
+impl Declared for Digits {
     const NAME: &'static str = "digits";
     const VERSION: u32 = 1;
+}
+impl Kind for Digits {
     type Value = String;
     type Problem = NotDigits;
 

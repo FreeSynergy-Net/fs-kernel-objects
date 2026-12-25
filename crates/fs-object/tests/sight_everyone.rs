@@ -3,16 +3,18 @@
 mod common;
 
 use fs_object::{
-    AiCeiling, Kind, Marking, RoleName, Share, Sight, SlotRule, Widens, declaration_of,
+    AiCeiling, Declared, Kind, Marking, RoleName, Share, Sight, SlotRule, Widens, declaration_of,
 };
 
 const FAMILY: RoleName = RoleName::new("family");
 
 struct Currency;
-impl Kind for Currency {
+impl Declared for Currency {
     const NAME: &'static str = "currency-code";
     const VERSION: u32 = 1;
     const SIGHT: Sight = Sight::Everyone;
+}
+impl Kind for Currency {
     type Value = String;
     type Problem = String;
     fn check(_token: &fs_object::CheckToken, raw: &str) -> Result<String, String> {
@@ -25,9 +27,11 @@ impl Kind for Currency {
 
 /// A leaf that keeps the default (owner-only) sight.
 struct Narrow;
-impl Kind for Narrow {
+impl Declared for Narrow {
     const NAME: &'static str = "narrow";
     const VERSION: u32 = 1;
+}
+impl Kind for Narrow {
     type Value = String;
     type Problem = String;
     fn check(_token: &fs_object::CheckToken, raw: &str) -> Result<String, String> {

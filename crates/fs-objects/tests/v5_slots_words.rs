@@ -146,9 +146,12 @@ async fn the_text_of_a_sensitive_slot_is_found_in_no_table_but_the_slot_rows() {
             .query(&format!("SELECT * FROM {name}"), Vec::new())
             .await
             .unwrap();
-        let hit = all
-            .iter()
-            .any(|row| row.iter().any(|v| format!("{v:?}").contains(MARKER)));
+        let hit = all.iter().any(|row| {
+            row.iter().any(|v| match v {
+                Value::Blob(b) => b.windows(MARKER.len()).any(|w| w == MARKER.as_bytes()),
+                other => format!("{other:?}").contains(MARKER),
+            })
+        });
         assert_eq!(hit, name == "object_slot", "{name}");
         seen += usize::from(hit);
     }

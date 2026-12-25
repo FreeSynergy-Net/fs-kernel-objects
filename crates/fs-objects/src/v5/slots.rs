@@ -38,7 +38,9 @@ pub async fn apply(c: &Conn<'_>, object: ObjectId, plan: &WritePlan) -> Result<(
     match plan.word() {
         Word::Delete => Ok(()),
         Word::Purge => clear(c, object).await,
-        _ => replace(c, object, plan.rows()).await,
+        Word::Create | Word::Change | Word::Restore => replace(c, object, plan.rows()).await,
+        // `Word` is non-exhaustive: a word this store does not know is refused, never treated as a replace.
+        _ => Err(invalid("plan.word", "unknown record word")),
     }
 }
 

@@ -60,7 +60,7 @@ async fn migrates_a_0_1_database() {
         let s = TursoStore::open_with(&path, fs_objects::testing::options())
             .await
             .unwrap();
-        assert_eq!(s.schema_version(), 7);
+        assert_eq!(s.schema_version(), 8);
         let o = s.get(id).await.unwrap().unwrap();
         assert_eq!(o.envelope.name, "Émile Old");
         assert_eq!(o.envelope.start_time, None);

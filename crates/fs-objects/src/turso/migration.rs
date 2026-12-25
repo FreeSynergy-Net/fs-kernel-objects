@@ -118,6 +118,7 @@ async fn migrate_in_tx(c: &Connection, owner: Option<&PersonRef>) -> Result<()> 
             }
             v5_to_v6(c).await?;
             v6_to_v7(c).await?;
+            super::migration_v8::v7_to_v8(c).await?;
         }
         ensure_identity(c).await?;
         c.execute_batch(INDEXES).await?;
@@ -239,7 +240,7 @@ async fn v6_to_v7(c: &Connection) -> Result<()> {
 
 /// Run each `ALTER TABLE <t> ADD COLUMN <c> ...` only if the column is missing (a file that was opened half-way, or a
 /// test file with a lowered version).
-async fn add_missing_columns(c: &Connection, alters: &[&str]) -> Result<()> {
+pub(super) async fn add_missing_columns(c: &Connection, alters: &[&str]) -> Result<()> {
     for sql in alters {
         let mut words = sql.split_whitespace().skip(2);
         let (table, column) = (

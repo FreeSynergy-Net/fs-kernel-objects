@@ -3,6 +3,7 @@
 Version = tag.
 
 ## Unreleased
+- Changed (behaviour, one-way; AI help, Claude Sonnet 5.5): SQL schema version 7 -> 8. Every activity row takes the next number of its owner's log (`activities.owner_seq`), from a per-owner high-water counter (table `activity_counters`) that is raised in the transaction of the insert and never lowered, so a number is not used twice, not even after rows were erased. The number is a storage column and is never part of an `Activity` a reader gets. The migration numbers every old row that has an owner, ascending by id, each owner from 1; an old row without an owner stays un-numbered and outside every gap proof. A row without an owner is refused from now on. An older fs-objects refuses a file of schema 8 as "newer".
 - Added (additive; AI help, Claude Sonnet 5.5): `Sight::Everyone`, the widest sight, for plain vocabulary kinds (currency, date, GTIN) that have no reason to hide from any reader of the module. The order is Owner (narrowest), Named(roles), Everyone (widest): `Owner` and every `Named` are within `Everyone`, `Everyone` is within only `Everyone`; a composite slot over an `Everyone` leaf may be narrowed to `Named` or `Owner` and never the other way round (`SlotRule::within` answers `Widens::Sight`). A list of all role names is no substitute: it goes stale with every new role. Rows: `tests/sight_everyone.rs`.
 
 ## 0.7.1

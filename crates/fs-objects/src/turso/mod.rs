@@ -15,6 +15,7 @@ mod identity;
 mod info;
 mod log_impl;
 mod migration;
+mod migration_v8;
 mod objects;
 mod open;
 mod options;

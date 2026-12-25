@@ -2,8 +2,8 @@
 //!
 //! Pattern: none (declarative data) — kept apart so the migration can reuse it.
 
-/// Current schema version (table `schema_version`). 1 = fs-objects 0.1 (no version table), 2 = 0.2/0.3, 3 = unreleased (purge, unlogged marks), 4 = 0.4 (store identity), 5 = owner, revision and origin (this is the SQL version of the v4 file, not the `v5` table layer), 6 = `activities.step_print` (fingerprint of the request behind a step), 7 = `activities.command` (the key of the command behind the head of a unit).
-pub const SCHEMA_VERSION: i64 = 7;
+/// Current schema version (table `schema_version`). 1 = fs-objects 0.1 (no version table), 2 = 0.2/0.3, 3 = unreleased (purge, unlogged marks), 4 = 0.4 (store identity), 5 = owner, revision and origin (this is the SQL version of the v4 file, not the `v5` table layer), 6 = `activities.step_print` (fingerprint of the request behind a step), 7 = `activities.command` (the key of the command behind the head of a unit), 8 = `activities.owner_seq` (the number of a row in its owner's log, gap-free per owner) and the table `activity_counters` (the high-water mark of each owner's numbers).
+pub const SCHEMA_VERSION: i64 = 8;
 
 pub(super) const SCHEMA: &str = "
 CREATE TABLE IF NOT EXISTS schema_version (version INTEGER NOT NULL);
@@ -52,7 +52,14 @@ CREATE TABLE IF NOT EXISTS activities (
     unit TEXT,
     revision INTEGER NOT NULL DEFAULT 0,
     step_print TEXT,
-    command TEXT
+    command TEXT,
+    owner_seq INTEGER
+);
+CREATE TABLE IF NOT EXISTS activity_counters (
+    owner_id TEXT NOT NULL,
+    owner_art TEXT NOT NULL,
+    high INTEGER NOT NULL,
+    PRIMARY KEY (owner_id, owner_art)
 );
 CREATE TABLE IF NOT EXISTS unlogged_ids (object_id TEXT PRIMARY KEY);
 CREATE TABLE IF NOT EXISTS purged_objects (object_id TEXT PRIMARY KEY);
@@ -91,6 +98,7 @@ CREATE INDEX IF NOT EXISTS index_fields_obj ON index_fields (object_id);
 CREATE UNIQUE INDEX IF NOT EXISTS activities_step ON activities (context, step) WHERE step IS NOT NULL;
 CREATE INDEX IF NOT EXISTS activities_program ON activities (origin_program, id) WHERE unit IS NULL;
 CREATE INDEX IF NOT EXISTS activities_unit ON activities (unit);
+CREATE UNIQUE INDEX IF NOT EXISTS activities_owner_seq ON activities (owner_id, owner_art, owner_seq) WHERE owner_seq IS NOT NULL;
 ";
 
 /// Column list of `objects`, in the order [`super::codec::decode_object`] expects.
@@ -126,3 +134,16 @@ pub(super) const V6_ALTER: [&str; 1] = ["ALTER TABLE activities ADD COLUMN step_
 /// Column added to `activities` in version 7 (run by the migration from 6 and older): the key of the command behind the HEAD of a unit
 /// (what the host's `command_of` answers for a revert); NULL on older rows and on the other members of a unit.
 pub(super) const V7_ALTER: [&str; 1] = ["ALTER TABLE activities ADD COLUMN command TEXT"];
+
+/// Column and table added in version 8 (run by the migration from 7 and older).
+pub(super) const V8_ALTER: [&str; 1] = ["ALTER TABLE activities ADD COLUMN owner_seq INTEGER"];
+
+/// The table of version 8: per owner, the highest number ever given; raised in the transaction of the insert and never lowered.
+pub(super) const V8_TABLES: &str = "
+CREATE TABLE IF NOT EXISTS activity_counters (
+    owner_id TEXT NOT NULL,
+    owner_art TEXT NOT NULL,
+    high INTEGER NOT NULL,
+    PRIMARY KEY (owner_id, owner_art)
+);
+";

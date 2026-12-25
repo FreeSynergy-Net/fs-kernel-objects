@@ -10,7 +10,7 @@ use super::rows::{int, opt_text, text};
 use super::schema::ACTIVITY_COLS;
 use super::sql::{collect, exec};
 use crate::history::Step;
-use crate::{Activity, ActivityId, Result, art_word};
+use crate::{Activity, ActivityId, Error, Result, art_word};
 
 /// Load one activity by id.
 pub(super) async fn load_activity(c: &Connection, id: ActivityId) -> Result<Option<Activity>> {
@@ -24,15 +24,26 @@ pub(super) async fn load_activity(c: &Connection, id: ActivityId) -> Result<Opti
 }
 
 /// Append an activity row. `print` = the fingerprint of the request behind the step (only the head of a unit has one).
+///
+/// The row takes the next number of its owner's log (`owner_seq`, from the per-owner high-water counter, raised here in the
+/// transaction of the insert and never lowered, so a number is never used twice, not even after rows were erased). A row without
+/// an owner is refused: from schema 8 on every activity belongs to a person.
 pub(super) async fn insert_activity(
     c: &Connection,
     a: &Activity,
     print: Option<&str>,
 ) -> Result<()> {
+    let Some(owner) = a.owner.as_ref() else {
+        return Err(Error::Invalid(
+            "an activity needs an owner (the store has none)".into(),
+        ));
+    };
+    let (owner_id, owner_art) = (owner.id.canonical(), art_word(owner.art)?);
+    let seq = take_owner_seq(c, &owner_id, owner_art).await?;
     exec(
         c,
         &format!(
-            "INSERT INTO activities ({ACTIVITY_COLS}, step_print) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+            "INSERT INTO activities ({ACTIVITY_COLS}, step_print, owner_seq) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
         ),
         vec![
             Value::Text(a.id.to_string()),
@@ -65,10 +76,44 @@ pub(super) async fn insert_activity(
             Value::Integer(a.revision as i64),
             a.command.clone().map_or(Value::Null, Value::Text),
             print.map_or(Value::Null, |p| Value::Text(p.into())),
+            Value::Integer(seq),
         ],
     )
     .await?;
     Ok(())
+}
+
+/// The next number of one owner's log: the high-water counter plus one, written back at once (the caller holds the writer
+/// transaction). The unique index on `(owner_id, owner_art, owner_seq)` refuses a duplicate even if that ever failed.
+async fn take_owner_seq(c: &Connection, owner_id: &str, owner_art: &str) -> Result<i64> {
+    let keys = || vec![Value::Text(owner_id.into()), Value::Text(owner_art.into())];
+    let rows = collect(
+        c,
+        "SELECT high FROM activity_counters WHERE owner_id = ? AND owner_art = ?",
+        keys(),
+    )
+    .await?;
+    if let Some(r) = rows.first() {
+        let next = int(&r[0])? + 1;
+        let mut args = vec![Value::Integer(next)];
+        args.extend(keys());
+        exec(
+            c,
+            "UPDATE activity_counters SET high = ? WHERE owner_id = ? AND owner_art = ?",
+            args,
+        )
+        .await?;
+        return Ok(next);
+    }
+    let mut args = keys();
+    args.push(Value::Integer(1));
+    exec(
+        c,
+        "INSERT INTO activity_counters (owner_id, owner_art, high) VALUES (?, ?, ?)",
+        args,
+    )
+    .await?;
+    Ok(1)
 }
 
 /// The state-changing steps of one actor in log order (input of `history::compute`).
